@@ -18,6 +18,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "ViewNavigator"
 apiLang: "ssjs"
+cover: "/covers/ssjs-viewnavigator.webp"
+coverStyle: "pencil-sketch"
 ---
 
 XPages needs to walk a **categorized view**: build a tree the user can expand, pull the documents under one category, or quickly count a category. You reach for [`ViewNavigator`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_ViewNavigator.html) — in the docs, it "provides access to all or a subset of the entries in a view."

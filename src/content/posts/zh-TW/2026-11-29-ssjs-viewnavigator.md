@@ -18,6 +18,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "ViewNavigator"
 apiLang: "ssjs"
+cover: "/covers/ssjs-viewnavigator.webp"
+coverStyle: "pencil-sketch"
 ---
 
 XPages 要走一個**分類視圖**:建一棵分類樹給使用者展開、把某個分類底下的文件撈出來、或快速數某分類有幾筆。你用 [`ViewNavigator`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_ViewNavigator.html) —— 官方「provides access to all or a subset of the entries in a view.」。
