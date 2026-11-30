@@ -17,6 +17,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "Registration"
 apiLang: "java"
+cover: "/covers/java-registration.webp"
+coverStyle: "watercolor"
 ---
 
 To register users programmatically — onboarding automation, scripted provisioning of a whole batch of accounts — Domino's [`Registration`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESREGISTRATION_CLASS_JAVA.html) class does it. The definition is one line: "Represents the creation or administration of an ID file."

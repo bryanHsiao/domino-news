@@ -17,6 +17,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "Registration"
 apiLang: "java"
+cover: "/covers/java-registration.webp"
+coverStyle: "watercolor"
 ---
 
 要用程式**批次註冊使用者** —— 入職自動化、腳本化佈建一整批帳號 —— Domino 的 [`Registration`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESREGISTRATION_CLASS_JAVA.html) 類別做得到。官方定義就一句「Represents the creation or administration of an ID file.」。
