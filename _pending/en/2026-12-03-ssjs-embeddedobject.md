@@ -22,7 +22,7 @@ apiLang: "ssjs"
 
 An XPages app needs to work with the files attached to a document — list them, show their sizes, extract one to disk. The obvious reach is `document.getEmbeddedObjects()`, and it comes back **without your attachments**. That looks like a bug. It isn't — it's documented behaviour, and it's the single most common way people get this wrong.
 
-The [`NotesEmbeddedObject`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_EmbeddedObject.html) class "Represents any one of the following: An embedded object / An object link / A file attachment." Three different things share one class — and the method you'd instinctively call to enumerate them only sees *some* of them. This covers which handle actually sees attachments, how to get the real filename (it's not the obvious property), `extractFile`, and how to tell an attachment from an OLE object.
+The [`NotesEmbeddedObject`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_EmbeddedObject.html) class represents "any one of the following" — an embedded object, an object link, or a file attachment. Three different things share one class — and the method you'd instinctively call to enumerate them only sees *some* of them. This covers which handle actually sees attachments, how to get the real filename (it's not the obvious property), `extractFile`, and how to tell an attachment from an OLE object.
 
 ---
 
@@ -36,7 +36,7 @@ There are three ways to reach embedded objects from a document, and they do **no
 | `richTextItem.getEmbeddedObjects()` | `Vector` | **yes** |
 | `document.getAttachment(name)` | one `NotesEmbeddedObject` | **yes** (by name) |
 
-- [`document.getEmbeddedObjects()`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_Document_EmbeddedObjects.html) is the trap. Straight from the docs: "Unlike the EmbeddedObjects property in NotesRichTextItem, this property does not include file attachments, nor OLE/1 objects created in Notes Release 3." So on a document whose only embedded content is a couple of attached PDFs, this returns an empty Vector — exactly as designed.
+- [`document.getEmbeddedObjects()`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_Document_EmbeddedObjects.html) is the trap. Straight from the docs: "Unlike the EmbeddedObjects property in NotesRichTextItem, this property does not include file attachments, nor OLE/1 objects created in Notes® Release 3." So on a document whose only embedded content is a couple of attached PDFs, this returns an empty Vector — exactly as designed.
 - `richTextItem.getEmbeddedObjects()` is the one that *does* include them: "This property includes OLE/1 and OLE/2 embedded objects and object links as well as file attachments." If you have the rich text item that holds the attachments (usually the Body), iterate this.
 - [`document.getAttachment(name)`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_Document_getAttachment.html) fetches one attachment by filename, and it's the most robust door: "You can use this method to find file attachments that are not contained in a rich text item (such as an attachment in a Release 2 database) as well as file attachments that are contained in a rich text item." It returns null if the name isn't found. (One quirk: the returned object's `Parent` is null, "since it was not accessed through a NotesRichTextItem.")
 
@@ -58,7 +58,7 @@ var objs:java.util.Vector = body.getEmbeddedObjects();
 var it = objs.iterator();
 while (it.hasNext()) {
   var eo:NotesEmbeddedObject = it.next();
-  if (eo.getType() == NotesEmbeddedObject.EMBED_ATTACHMENT) {
+  if (eo.getType() == EmbeddedObject.EMBED_ATTACHMENT) {
     eo.extractFile("C:\\temp\\" + eo.getSource());   // Source = real filename
   }
 }
@@ -74,7 +74,7 @@ Because one class covers three kinds of thing, you check which kind you're holdi
 - `getFileSize()` is "The size of a file attachment, in bytes." and "Returns 0 for embedded objects and links." — so a non-zero size also tells you it's an attachment.
 - `getClassName()` "For file attachments, this property returns an empty string." — it carries the OLE class name only for OLE objects.
 
-And the OLE-only methods (`activate`, `doVerb`, `getVerbs`) all throw if you call them on a file attachment — the symmetric trap to `extractFile` throwing on an OLE object. Check `Type` and you avoid both.
+And of the OLE-only methods, `activate` and `getVerbs` throw if you call them on a file attachment (the `activate` page states it throws "an exception if you invoke it on an EmbeddedObject that is a file attachment") — the symmetric trap to `extractFile` throwing on an OLE object. Check `Type` and you avoid both.
 
 ## What about LotusScript and Java?
 

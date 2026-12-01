@@ -29,9 +29,9 @@ This covers the queue model, the return value that proves it, why `moveUserInHie
 
 ## The queue model, and the receipt you get back
 
-You create the object from a session — "To create an AdministrationProcess object, call createAdministrationProcess in Session." — passing the server whose administration requests you're filing. Then every method you call files one request. Read the method summaries on the class page and they're all the same shape: "Enters a request in the Administration Requests database to..." delete a user, rename a group, create a replica, recertify a user.
+You create the object from a session — "To create an AdministrationProcess object, call createAdministrationProcess in Session." — passing the server whose administration requests you're filing. Then every method you call files one request. Read the method summaries on the class page and they mostly take the same shape: "Enters a request in the Administration Requests database to..." delete a user, rename a group, create a replica, recertify a user.
 
-The return value is the giveaway. From the method pages, each returns a `String`: "The note ID of an entry created in the Administration Requests database, or an empty string if the certificate authority processes the request." That is a **receipt** — the note ID of the request document you just created — not a result. It tells you the request was filed, not that the action happened. (Walk away expecting the return to confirm the deletion and you've misread the whole class.)
+The return value is the giveaway. From the method pages, each returns a `String`: "The note ID of an entry created in the Administration Requests database." That is a **receipt** — the note ID of the request document you just created — not a result. The identity-certifying methods (rename, move-in-hierarchy) add one more case: "or an empty string if the certificate authority processes the request." — an empty string when the CA handles it; deleteUser doesn't certify, so its return has no such clause. It tells you the request was filed, not that the action happened. (Walk away expecting the return to confirm the deletion and you've misread the whole class.)
 
 One hard requirement up front: "All AdministrationProcess methods require unrestricted server access." This is privileged server automation; the ID running it needs that access on the target server.
 
@@ -61,7 +61,7 @@ Two ways to satisfy that. Either point at a certifier ID file — `CertifierFile
 Two you'll reach for, with their sharp edges:
 
 - [`deleteUser`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_DELETEUSER_METHOD_ADMINP_JAVA.html) is `deleteUser(username, boolean immediate, int mailfileaction, String denygroup)`. The `mailfileaction` is a constant — `AdministrationProcess.MAILFILE_DELETE_ALL` "deletes the mail file on the user's home server and all replicas," with `MAILFILE_DELETE_HOME` and `MAILFILE_DELETE_NONE` as the narrower choices. `immediate` true "delete[s] all references to the user in the Domino Directory before issuing an administration process request." Note there's no "give their mail file to someone" parameter here — transferring a mail file's ownership is a separate request (`delegateMailFile`, which "changes the ACLs of the mail file").
-- `renameNotesUser(username, lastname, firstname, middleinitial, orgunit)` (with longer overloads) has a parameter convention worth memorising: "An empty string means just that. An asterisk (*) means no change." — so to change only the last name you pass the new last name and `*` for the rest; passing `""` would blank a field. And "You must specify at least one of these parameters."
+- `renameNotesUser(username, lastname, firstname, middleinitial, orgunit)` (with longer overloads) has a parameter convention worth memorising: "An empty string means just that. An asterisk (*) means no change." — so to change only the last name you pass the new last name and `*` for the rest; passing `""` would blank a field. And "You must specify at least one of these parameters".
 
 ## What about LotusScript and SSJS?
 

@@ -7,8 +7,8 @@ tags: ["Java"]
 status: staged
 requester: 使用者（排 12/1-12/7 Java/SSJS 續寫）
 author_model: Opus 4.8
-review_model:
-review_result:
+review_model: general-purpose (獨立 fact-check subagent)
+review_result: "PASS;6 頁全 200。關鍵歸屬過關:TimeZone 正負慣例三段逐字掛 DateTime 頁(非 International 頁);isDST 格式旗標 vs DateTime 當下狀態、server-not-user、全唯讀皆確認。"
 created: 2026-12-01
 updated: 2026-12-01
 ---
@@ -50,7 +50,11 @@ updated: 2026-12-01
 
 ## 獨立審查 (review)
 
-本篇未跑獨立審查模型;官方逐條查證 + 自我驗證清單。review 欄留空。
+2026-12-01 補跑管線第 6 步:獨立 fact-check subagent(general-purpose,重抓官方頁逐條核對)。
+
+VERDICT：PASS
+
+6 個官方頁全 HTTP 200。最關鍵的引用歸屬檢查通過:TimeZone 正負慣例三段逐字(「the number of hours that must be added...to get Greenwich Mean Time」/「when daylight-saving time is not in effect」/「May be positive or negative.」)確實掛在 DateTime TimeZone 頁、不是 International 頁;International TimeZone 頁只有「The UTS/GMT value of the time zone.」。isDST 格式旗標 vs DateTime 當下狀態、server-not-user(有 IIOP + local-computer 雙據)、全唯讀、不 parse 字串皆確認。1 低風險 nit(幾個小屬性引用未逐一另抓頁,但與 class 頁列法一致)無需改。
 
 ## 查證 checklist
 
@@ -73,3 +77,4 @@ updated: 2026-12-01
 ## 異動日誌
 
 - 2026-12-01 建檔 / web-fetch agent 研究官方 Java reference（修正地點/isDST/TimeZone/parse 等假設）/ 寫雙語草稿 / 進 _pending
+- 2026-12-01 補跑獨立 fact-check(general-purpose subagent,重抓 6 官方頁)→ PASS,TimeZone 引用歸屬正確、無需改

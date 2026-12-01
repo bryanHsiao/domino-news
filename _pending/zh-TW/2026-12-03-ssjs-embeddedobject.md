@@ -22,7 +22,7 @@ apiLang: "ssjs"
 
 XPages 要處理一份文件的附件 —— 列出來、看大小、把某一個抽出來。直覺會呼叫 `document.getEmbeddedObjects()`,結果回來**沒有你的附件**。看起來像 bug,其實不是 —— 這是官方明訂的行為,也是大家最常搞錯的一點。
 
-[`NotesEmbeddedObject`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_EmbeddedObject.html) 類別「Represents any one of the following: An embedded object / An object link / A file attachment.」。三種不同的東西共用一個類別 —— 而你直覺拿來列舉它們的那個方法,只看得到其中一部分。這篇講哪個 handle 才看得到附件、怎麼拿到真正的檔名(不是那個直覺的屬性)、`extractFile`,以及怎麼分辨附件和 OLE 物件。
+[`NotesEmbeddedObject`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_EmbeddedObject.html) 類別代表「any one of the following」三種東西之一:embedded object、object link、或 file attachment。三種不同的東西共用一個類別 —— 而你直覺拿來列舉它們的那個方法,只看得到其中一部分。這篇講哪個 handle 才看得到附件、怎麼拿到真正的檔名(不是那個直覺的屬性)、`extractFile`,以及怎麼分辨附件和 OLE 物件。
 
 ---
 
@@ -36,7 +36,7 @@ XPages 要處理一份文件的附件 —— 列出來、看大小、把某一�
 | `richTextItem.getEmbeddedObjects()` | `Vector` | **含** |
 | `document.getAttachment(name)` | 單一 `NotesEmbeddedObject` | **含**(按名字) |
 
-- [`document.getEmbeddedObjects()`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_Document_EmbeddedObjects.html) 是那個坑。官方原句:「Unlike the EmbeddedObjects property in NotesRichTextItem, this property does not include file attachments, nor OLE/1 objects created in Notes Release 3.」。所以一份只夾了幾個 PDF 的文件,這個方法回的是空 Vector —— 完全照設計走。
+- [`document.getEmbeddedObjects()`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_Document_EmbeddedObjects.html) 是那個坑。官方原句:「Unlike the EmbeddedObjects property in NotesRichTextItem, this property does not include file attachments, nor OLE/1 objects created in Notes® Release 3.」。所以一份只夾了幾個 PDF 的文件,這個方法回的是空 Vector —— 完全照設計走。
 - `richTextItem.getEmbeddedObjects()` 才是**含**附件的那個:「This property includes OLE/1 and OLE/2 embedded objects and object links as well as file attachments.」。你手上有存附件的那個 rich text item(通常是 Body)的話,迭代這個。
 - [`document.getAttachment(name)`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_Document_getAttachment.html) 按檔名拿一個附件,而且是最穩的一條路:「You can use this method to find file attachments that are not contained in a rich text item (such as an attachment in a Release 2 database) as well as file attachments that are contained in a rich text item.」。找不到該名字回 null。(一個小特性:回傳物件的 `Parent` 是 null,「since it was not accessed through a NotesRichTextItem.」。)
 
@@ -58,7 +58,7 @@ var objs:java.util.Vector = body.getEmbeddedObjects();
 var it = objs.iterator();
 while (it.hasNext()) {
   var eo:NotesEmbeddedObject = it.next();
-  if (eo.getType() == NotesEmbeddedObject.EMBED_ATTACHMENT) {
+  if (eo.getType() == EmbeddedObject.EMBED_ATTACHMENT) {
     eo.extractFile("C:\\temp\\" + eo.getSource());   // Source = 真正檔名
   }
 }
@@ -74,7 +74,7 @@ while (it.hasNext()) {
 - `getFileSize()` 是「The size of a file attachment, in bytes.」,而且「Returns 0 for embedded objects and links.」—— 所以非零的大小也等於告訴你它是附件。
 - `getClassName()`「For file attachments, this property returns an empty string.」—— 只有 OLE 物件才帶 OLE class name。
 
-而「只給 OLE」的方法(`activate`、`doVerb`、`getVerbs`)對 file attachment 呼叫全都會丟例外 —— 跟 `extractFile` 對 OLE 物件丟例外對稱。先檢查 `Type`,兩邊都避得開。
+而「只給 OLE」的方法裡,`activate` 和 `getVerbs` 對 file attachment 呼叫會丟例外(`activate` 那頁明寫「throws an exception if you invoke it on an EmbeddedObject that is a file attachment」)—— 跟 `extractFile` 對 OLE 物件丟例外對稱。先檢查 `Type`,兩邊都避得開。
 
 ## 同類別在其他語言
 

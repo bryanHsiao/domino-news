@@ -7,8 +7,8 @@ tags: ["XPages", "SSJS"]
 status: staged
 requester: 使用者（排 12/1-12/7 Java/SSJS 續寫）
 author_model: Opus 4.8
-review_model:
-review_result:
+review_model: general-purpose (獨立 fact-check subagent)
+review_result: "ISSUES→已修;13 頁全 200。修 2 minor(doVerb 官方頁未載 throw→從清單移除、code 常數對齊 EmbeddedObject.EMBED_ATTACHMENT)+ 2 nit(補 Notes®、三項 list 不以斜線串當逐字)。getEmbeddedObjects 不含附件為官方原話、Type 常數官方無數值皆確認。"
 created: 2026-12-01
 updated: 2026-12-01
 ---
@@ -54,7 +54,15 @@ updated: 2026-12-01
 
 ## 獨立審查 (review)
 
-本篇未跑獨立審查模型;官方逐條查證 + 自我驗證清單。review 欄留空。
+2026-12-01 補跑管線第 6 步:獨立 fact-check subagent(general-purpose,重抓官方頁逐條核對)。
+
+VERDICT：ISSUES(已修)
+
+13 頁官方全 HTTP 200。抓到 2 minor + 2 nit,皆已修:
+- minor:`doVerb` 官方頁並未記載對 file attachment 會 throw(只 `activate` / `getVerbs` 有)→ 從「會 throw」清單移除 doVerb、改引 activate 官方句。
+- minor:code sample 的常數 `NotesEmbeddedObject.EMBED_ATTACHMENT` → 對齊官方頁與內文的 `EmbeddedObject.EMBED_ATTACHMENT`。
+- nit:引用補回 `Notes®` 的 ®;class 定義三項改以「any one of the following」+ 項目列舉呈現,不以斜線串當逐字引用。
+正面確認:`document.getEmbeddedObjects()` 不含附件為官方原話(非過度宣稱)、Type 常數官方頁確實無數值。
 
 ## 查證 checklist
 
@@ -77,3 +85,4 @@ updated: 2026-12-01
 ## 異動日誌
 
 - 2026-12-01 建檔 / web-fetch agent 研究官方 SSJS reference（修正 Type 數值、V4.6、streaming 三處假設）/ 寫雙語草稿 / 進 _pending
+- 2026-12-01 補跑獨立 fact-check(general-purpose subagent,重抓 13 官方頁)→ ISSUES,2 minor(doVerb throw 過度宣稱、code 常數命名空間)+ 2 nit 已修

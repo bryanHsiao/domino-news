@@ -1,6 +1,6 @@
 ---
 title: "Bulk Field Edits in XPages: stampAll Writes to Storage Without save() — and Your In-Memory Docs Won't See It"
-description: "You need to set Status to archived on 5,000 matching documents in XPages. Looping getDocument / replaceItemValue / save is slow and heavy. ViewEntryCollection.stampAll does it in one call — but read the fine print: the values are written straight to storage so you don't call save(), yet it does not touch your in-memory NotesDocument objects (retrieve them again to see the change), and any pending edits of your own must be saved before you call it. This covers getting a collection, stampAll, FTSearch narrowing (by relevance, not view order), the intersect / merge / subtract set operations, and updateAll being a no-op in SSJS."
+description: "You need to set Status to archived on 5,000 matching documents in XPages. Looping getDocument / replaceItemValue / save is slow and heavy. ViewEntryCollection.stampAll does it in one call — but read the fine print: the values are written straight to storage so you don't call save(), yet it does not touch your in-memory NotesDocument objects (retrieve them again to see the change), and any pending edits of your own must be saved before you call it. This covers getting a collection, stampAll, FTSearch narrowing (by relevance, not view order), the intersect / merge / subtract set operations, and updateAll not being useful in SSJS."
 pubDate: 2026-12-05T07:30:00+08:00
 lang: en
 slug: ssjs-viewentrycollection
@@ -22,7 +22,7 @@ apiLang: "ssjs"
 
 You need to set `Status` to `"archived"` on every document matching a key — five thousand of them. The obvious loop (`getNextDocument` → `replaceItemValue` → `save` → repeat) works, but it opens, rewrites, and saves five thousand documents one at a time. [`NotesViewEntryCollection`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_ViewEntryCollection.html) has a one-call answer: `stampAll`.
 
-But `stampAll` has fine print that catches people, and it's the kind that produces a confusing "I set the value but it's still the old one" afterwards. The values go **straight to storage** — so you don't call `save()` — but the method "does not modify existing NotesDocument objects," so anything you're holding in memory still shows the old value. This covers getting a collection, `stampAll` and its three caveats, narrowing with `FTSearch`, the set operations, and one method that looks useful but is a no-op in SSJS.
+But `stampAll` has fine print that catches people, and it's the kind that produces a confusing "I set the value but it's still the old one" afterwards. The values go **straight to storage** — so you don't call `save()` — but the method "does not modify existing NotesDocument objects," so anything you're holding in memory still shows the old value. This covers getting a collection, `stampAll` and its three caveats, narrowing with `FTSearch`, the set operations, and one method that looks useful but the docs call "not useful" in SSJS.
 
 ---
 
@@ -58,7 +58,7 @@ Once you have a collection you can reshape it in place — all of these return `
 
 So you can `getAllEntriesByKey`, then `FTSearch` to narrow further, then `stampAll` the survivors — a precise bulk edit without ever opening a document yourself.
 
-## Batch actions — and one that does nothing in SSJS
+## Batch actions — and one that isn't useful in SSJS
 
 Other collection-wide actions:
 
@@ -79,4 +79,4 @@ The same `NotesViewEntryCollection`:
 
 - **LotusScript**: `NotesViewEntryCollection`, with the same `StampAll`, `FTSearch`, `Intersect` / `Merge` / `Subtract`, `RemoveAll`. `StampAll` has the same "written immediately to storage, no Save needed" semantics.
 - **Java**: `ViewEntryCollection`, the same API — the full treatment is in [the Java ViewEntryCollection piece](/domino-news/posts/java-viewentrycollection/), which also covers recycling entries.
-- **What's SSJS-specific** isn't the API (it's shared) — it's the setting: in XPages you'll build the collection with [`getAllEntriesByKey`](/domino-news/posts/ssjs-view/), stamp or fold it, and pair it with [`ViewEntry`](/domino-news/posts/ssjs-viewentry/) for reading columns. Remember `stampAll` writes straight to storage (re-fetch to see it, save your own edits first), `FTSearch` reorders by relevance, and `updateAll` is a no-op here.
+- **What's SSJS-specific** isn't the API (it's shared) — it's the setting: in XPages you'll build the collection with [`getAllEntriesByKey`](/domino-news/posts/ssjs-view/), stamp or fold it, and pair it with [`ViewEntry`](/domino-news/posts/ssjs-viewentry/) for reading columns. Remember `stampAll` writes straight to storage (re-fetch to see it, save your own edits first), `FTSearch` reorders by relevance, and `updateAll` isn't useful here.

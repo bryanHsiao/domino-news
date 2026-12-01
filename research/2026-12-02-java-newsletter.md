@@ -7,8 +7,8 @@ tags: ["Java"]
 status: staged
 requester: 使用者（排 12/1-12/7 Java/SSJS 續寫）
 author_model: Opus 4.8
-review_model:
-review_result:
+review_model: general-purpose (獨立 fact-check subagent)
+review_result: "PASS;7 官方頁全 200,引用逐字、簽章正確、code 有效,save/send 需求為官方明載非推論。修 1 nit:DoScore 條件貼回官方「sorted collection」措辭。"
 created: 2026-12-01
 updated: 2026-12-01
 ---
@@ -48,7 +48,11 @@ updated: 2026-12-01
 
 ## 獨立審查 (review)
 
-本篇未跑獨立審查模型;官方逐條查證 + 自我驗證清單。review 欄留空。
+2026-12-01 補跑管線第 6 步:獨立 fact-check subagent(general-purpose,重抓官方頁逐條核對)。
+
+VERDICT：PASS
+
+7 個官方頁(class / createNewsletter / formatMsgWithDoclinks / formatDocument / DoScore / DoSubject / SubjectItemName)全 HTTP 200,每句官方引用逐字核對無誤、簽章與 code 全正確。save/send 需求確認為官方明載(非作者推論)。1 nit 已修:DoScore「sorted collection」措辭貼回官方。
 
 ## 查證 checklist
 
@@ -72,3 +76,4 @@ updated: 2026-12-01
 ## 異動日誌
 
 - 2026-12-01 建檔 / web-fetch agent 研究官方 Java reference / 寫雙語草稿 / 進 _pending
+- 2026-12-01 補跑獨立 fact-check(general-purpose subagent,重抓 7 官方頁)→ PASS,1 nit 已修(DoScore sorted 措辭)

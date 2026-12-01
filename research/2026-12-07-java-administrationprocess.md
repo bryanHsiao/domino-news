@@ -7,8 +7,8 @@ tags: ["Java"]
 status: staged
 requester: 使用者（排 12/1-12/7 Java/SSJS 續寫）
 author_model: Opus 4.8
-review_model:
-review_result:
+review_model: general-purpose (獨立 fact-check subagent)
+review_result: "ISSUES→已修;7 頁全 200(_ADMINP_JAVA 後綴)。修 2 minor(回傳 CA 空字串子句改歸 move/rename 頁、deleteUser 只回前半;renameNotesUser 引用標點移出引號)+ 1 nit(「same shape」軟化)。admin4.nsf/asynchronous 非官方引述、處理誠實確認。"
 created: 2026-12-01
 updated: 2026-12-01
 ---
@@ -55,7 +55,15 @@ note ID)證明之。插旗 `coversClass: AdministrationProcess` ＋ `apiLang: ja
 
 ## 獨立審查 (review)
 
-本篇未跑獨立審查模型;官方逐條查證 + 自我驗證清單。review 欄留空。
+2026-12-01 補跑管線第 6 步:獨立 fact-check subagent(general-purpose,重抓官方頁逐條核對)。
+
+VERDICT：ISSUES(已修)
+
+7 個官方頁(_ADMINP_JAVA 後綴)全 HTTP 200。核心論點全站得住:每個方法「Enters a request...」、回傳 note ID、兩段式 move、certifier 先設、unrestricted access 皆逐字確認。抓到 2 minor + 1 nit,皆已修:
+- minor:回傳值那句「...or an empty string if the certificate authority processes the request」在 move/rename 頁逐字正確,但 deleteUser 頁回傳只有前半句(不認證,無 CA 空字串情境)→ 把完整 CA 子句改歸會認證的 move/rename 方法,並註明 deleteUser 只回前半。
+- minor:renameNotesUser 引的「You must specify at least one of these parameters」官方是冒號接參數清單、非句號 → 標點移出引號,引用收在自然邊界。
+- nit:「they're all the same shape / 形狀全都一樣」對 class 頁略為一般化(delegateMailFile 措辭不同)→ 軟化為「大同小異 / mostly the same shape」。
+關鍵歸屬檢查:`admin4.nsf` / `asynchronous` 確認不在官方頁、文章也沒用引號冒充官方,處理誠實。
 
 ## 查證 checklist
 
@@ -78,3 +86,4 @@ note ID)證明之。插旗 `coversClass: AdministrationProcess` ＋ `apiLang: ja
 ## 異動日誌
 
 - 2026-12-01 建檔 / web-fetch agent 研究官方 Java reference（_ADMINP 後綴校正、admin4.nsf 脈絡界定）/ 寫雙語草稿 / 進 _pending
+- 2026-12-01 補跑獨立 fact-check(general-purpose subagent,重抓 7 官方頁)→ ISSUES,2 minor(deleteUser 回傳句過度一般化、renameNotesUser 標點)+ 1 nit 已修

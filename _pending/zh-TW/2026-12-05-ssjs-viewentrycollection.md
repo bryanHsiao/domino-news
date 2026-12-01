@@ -58,7 +58,7 @@ vc.stampAll("Status", "archived");   // 每一份符合的文件,一次呼叫
 
 所以你可以 `getAllEntriesByKey`、再 `FTSearch` 進一步窄化、再 `stampAll` 剩下的那些 —— 一次精準的批次編輯,自己完全不用開任何一份文件。
 
-## 批次動作 —— 以及一個在 SSJS 什麼都不做的
+## 批次動作 —— 以及一個在 SSJS 沒有用途的
 
 其他整批動作:
 

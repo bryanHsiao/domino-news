@@ -7,8 +7,8 @@ tags: ["Java"]
 status: staged
 requester: 使用者（排 12/1-12/7 Java/SSJS 續寫）
 author_model: Opus 4.8
-review_model:
-review_result:
+review_model: general-purpose (獨立 fact-check subagent)
+review_result: "PASS;3 source + replicate 全 200,四招牌坑全中(getReplicationInfo 設定非觸發、不 save 丟改、CutoffInterval=long、CutoffDate 唯讀),「You call save for ReplicationEntry not Replication」逐字且掛對頁。"
 created: 2026-12-01
 updated: 2026-12-01
 ---
@@ -52,7 +52,11 @@ save()（「You call save for ReplicationEntry not Replication」)。插旗 `cov
 
 ## 獨立審查 (review)
 
-本篇未跑獨立審查模型;官方逐條查證 + 自我驗證清單。review 欄留空。
+2026-12-01 補跑管線第 6 步:獨立 fact-check subagent(general-purpose,重抓官方頁逐條核對)。
+
+VERDICT：PASS
+
+3 個 source URL + Database.replicate 全 HTTP 200,引用逐字、型別與讀寫狀態正確、兩段 code 有效。四個招牌坑全站得住:getReplicationInfo 回設定物件非觸發、改完不 save() 就丟、`CutoffInterval` 確為 `long`、`CutoffDate` 唯讀。「You call save for ReplicationEntry not Replication.」逐字找到且掛在 ReplicationEntry 頁(未掛錯)。2 nit(引用為逐字片段、Priority 過時註記歸屬正確)無需改。
 
 ## 查證 checklist
 
@@ -76,3 +80,4 @@ save()（「You call save for ReplicationEntry not Replication」)。插旗 `cov
 ## 異動日誌
 
 - 2026-12-01 建檔 / web-fetch agent 研究官方 Java reference（修正 long/唯讀/get-set/常數/404 等）/ 寫雙語草稿 / 進 _pending
+- 2026-12-01 補跑獨立 fact-check(general-purpose subagent,重抓官方頁)→ PASS,四招牌坑全中、無需改

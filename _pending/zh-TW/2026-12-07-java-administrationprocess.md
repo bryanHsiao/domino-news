@@ -29,9 +29,9 @@ apiLang: "java"
 
 ## 佇列模型,以及你拿回的收據
 
-你從 session 建這個物件 ——「To create an AdministrationProcess object, call createAdministrationProcess in Session.」—— 傳入你要歸檔管理請求的那台 server。之後你呼叫的每個方法都歸檔一筆請求。看 class 頁上的方法摘要,形狀全都一樣:「Enters a request in the Administration Requests database to...」刪使用者、改群組名、建 replica、recertify 使用者。
+你從 session 建這個物件 ——「To create an AdministrationProcess object, call createAdministrationProcess in Session.」—— 傳入你要歸檔管理請求的那台 server。之後你呼叫的每個方法都歸檔一筆請求。看 class 頁上的方法摘要,形狀大同小異:「Enters a request in the Administration Requests database to...」刪使用者、改群組名、建 replica、recertify 使用者。
 
-回傳值露了餡。從方法頁看,每個都回一個 `String`:「The note ID of an entry created in the Administration Requests database, or an empty string if the certificate authority processes the request.」。那是張**收據** —— 你剛建的那筆請求文件的 note ID —— 不是結果。它告訴你請求歸檔了,不是動作發生了。(以為回傳值會確認刪除完成,你就整個把這類別讀錯了。)
+回傳值露了餡。從方法頁看,每個都回一個 `String`,就是「The note ID of an entry created in the Administration Requests database」—— 那是張**收據**,你剛建的那筆請求文件的 note ID,不是結果。會認證身分的那幾個方法(改名、搬移階層)還多一種情況:「or an empty string if the certificate authority processes the request.」——CA 代為處理時回空字串;deleteUser 不認證,所以它的回傳沒有這段。它告訴你請求歸檔了,不是動作發生了。(以為回傳值會確認刪除完成,你就整個把這類別讀錯了。)
 
 一個前提先講:「All AdministrationProcess methods require unrestricted server access.」。這是特權等級的 server 自動化;跑它的 ID 在目標 server 上要有那個存取權。
 
@@ -61,7 +61,7 @@ ap.moveUserInHierarchyComplete(reqId);
 兩個你會用到的,連同它們的利邊:
 
 - [`deleteUser`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_DELETEUSER_METHOD_ADMINP_JAVA.html) 是 `deleteUser(username, boolean immediate, int mailfileaction, String denygroup)`。`mailfileaction` 是常數 —— `AdministrationProcess.MAILFILE_DELETE_ALL`「deletes the mail file on the user's home server and all replicas」,另有較窄的 `MAILFILE_DELETE_HOME` 和 `MAILFILE_DELETE_NONE`。`immediate` 為 true 會「delete all references to the user in the Domino Directory before issuing an administration process request」。注意這裡**沒有**「把 mail file 交給誰」的參數 —— 轉移 mail file 所有權是另一筆請求(`delegateMailFile`,它「changes the ACLs of the mail file」)。
-- `renameNotesUser(username, lastname, firstname, middleinitial, orgunit)`(還有更長的多載)有個值得記的參數慣例:「An empty string means just that. An asterisk (*) means no change.」—— 所以只改姓,你傳新的姓、其餘傳 `*`;傳 `""` 會把欄位清空。而且「You must specify at least one of these parameters.」。
+- `renameNotesUser(username, lastname, firstname, middleinitial, orgunit)`(還有更長的多載)有個值得記的參數慣例:「An empty string means just that. An asterisk (*) means no change.」—— 所以只改姓,你傳新的姓、其餘傳 `*`;傳 `""` 會把欄位清空。而且官方明訂「You must specify at least one of these parameters」(至少要給一個)。
 
 ## 同類別在其他語言
 

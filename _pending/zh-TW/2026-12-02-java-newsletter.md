@@ -75,7 +75,7 @@ for (int j = 1; j <= dc.getCount(); j++) {
 
 這三個屬性決定 `formatMsgWithDoclinks` 在 body 放什麼。**它們對 `formatDocument` 無效** —— 每一頁官方文件都明寫這點。其中兩個還有「沒滿足就悄悄失效」的前提:
 
-- [`DoScore`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_DOSCORE_PROPERTY_JAVA.html)(`isDoScore` / `setDoScore`,預設 **true**)——「indicates if the newsletter includes the relevance score for each document.」。但它「applies only to newsletters with sorted collections」——「If a newsletter collection is unsorted, this property has no effect.」。collection 只有來自 `FTSearch` 時才有相關度分數;用別的方式建的,`DoScore` 什麼都不做。
+- [`DoScore`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_DOSCORE_PROPERTY_JAVA.html)(`isDoScore` / `setDoScore`,預設 **true**)——「indicates if the newsletter includes the relevance score for each document.」。但它「applies only to newsletters with sorted collections」——「If a newsletter collection is unsorted, this property has no effect.」。相關度分數要 collection 有排序才有(官方舉的例子就是來自 `FTSearch` 的 collection);沒排序的 collection,`DoScore` 不起作用。
 - `DoSubject`(`isDoSubject` / `setDoSubject`,預設 **true**)—— 每份文件放一行 subject,但「must be used in conjunction with the SubjectItemName property.」。沒設 `SubjectItemName`,`DoSubject` 就沒作用。
 - `SubjectItemName`(`setSubjectItemName`)——「the name of the item on the documents of a newsletter that contains the text」,也就是要拿哪個 item 當每份文件的 subject。官方**沒有標示預設值**,所以別假設是 `"Subject"`,明確設它。
 
