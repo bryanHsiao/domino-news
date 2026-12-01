@@ -146,6 +146,9 @@ const catches = [
   { slug: 'java-dql-dominoquery', title: 'DQL from Java', find: '<code>session.createDominoQuery()</code> 的假設', note: '寫作模型原本假設從 Session 取得；WebFetch 當場擋下——其實在 Database 上。' },
   { slug: 'java-recycle-memory', title: 'recycle()', find: '漏掉的「遠端 IIOP 可跨執行緒」例外', note: '規則 2「同執行緒」被寫成絕對；官方文件另有遠端例外，reviewer 補上。' },
   { slug: 'java-agent-anatomy', title: 'Java agent 骨架', find: '把非逐字敘述當引號呈現', note: 'getUnprocessedDocuments 的描述被當逐字引用，但不在該類別頁；去引號改 paraphrase。' },
+  { slug: 'ssjs-embeddedobject', title: 'XPages 讀附件', find: '<code>doVerb</code> 其實不會 throw', note: '文章把 activate／doVerb／getVerbs 寫成「對檔案附件都會 throw」，但 doVerb 官方頁根本沒記這個例外——只有 activate／getVerbs 有。reviewer 擋下這個過度宣稱。' },
+  { slug: 'java-administrationprocess', title: 'AdministrationProcess', find: 'CA 空字串子句套錯到 <code>deleteUser</code>', note: '「回傳空字串，若由 CA 處理」這句只在會認證的 move／rename 頁上成立；deleteUser 不認證、回傳只有前半句。reviewer 把子句改歸對的方法。' },
+  { slug: 'ssjs-viewentrycollection', title: 'XPages 批次改欄位', find: '<code>updateAll</code>：no-op → 官方只說「not useful」', note: '文章斷言 updateAll 在 SSJS「什麼都不做」，但官方只寫「not useful」、沒描述 runtime 行為。依「別假託官方」收斂措辭。' },
 ];
 const pipeline = [
   { n: 1, t: '選題', d: 'coverage 缺口 / 系列 arc' },
@@ -250,6 +253,10 @@ const bodyHtml = `<div id="him">
     </div>
   </header>
   <section class="sec">
+    <h2 class="sh">每篇的研究軌跡</h2>
+    <div class="acards">${articleCards}</div>
+  </section>
+  <section class="sec">
     <h2 class="sh">內容管線</h2>
     <div class="pipe">${pipeline.map((s, i) => `<div class="step${s.n === 6 || s.n === 7 ? ' hi' : ''}"><span class="sn">${s.n}</span><span class="st">${esc(s.t)}</span><span class="sd">${esc(s.d)}</span></div>${i < pipeline.length - 1 ? '<span class="sep">→</span>' : ''}`).join('')}</div>
     <p class="pipe-note">第 6 步是關鍵：審查由<strong>不同於寫作的模型</strong>（Sonnet）重新抓官方文件、逐條 fact-check，<strong>抓到錯才算過</strong>——不是同一個模型自己說 OK。第 7 步同理：標題不出第一版，<strong>先列多角度候選再擇優</strong>（下一段是真實案例）。</p>
@@ -270,10 +277,6 @@ const bodyHtml = `<div id="him">
         <div class="twhy">${esc(c.why)}</div>
       </li>`).join('')}</ol>
     </div>`).join('')}</div>
-  </section>
-  <section class="sec">
-    <h2 class="sh">每篇的研究軌跡</h2>
-    <div class="acards">${articleCards}</div>
   </section>
   <section class="sec provs">${posts.map(card).join('')}</section>
   <footer class="him-foot">從 <code>research/&lt;date&gt;-&lt;slug&gt;.md</code> 自動渲染 · 與部落格讀者內容分開的方法論展示 · <a href="${BASE}/">回 HCL Domino 日報 →</a></footer>
