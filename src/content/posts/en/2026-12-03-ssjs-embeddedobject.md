@@ -18,6 +18,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "EmbeddedObject"
 apiLang: "ssjs"
+cover: "/covers/ssjs-embeddedobject.webp"
+coverStyle: "art-deco"
 ---
 
 An XPages app needs to work with the files attached to a document — list them, show their sizes, extract one to disk. The obvious reach is `document.getEmbeddedObjects()`, and it comes back **without your attachments**. That looks like a bug. It isn't — it's documented behaviour, and it's the single most common way people get this wrong.

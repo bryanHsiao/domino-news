@@ -18,6 +18,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "EmbeddedObject"
 apiLang: "ssjs"
+cover: "/covers/ssjs-embeddedobject.webp"
+coverStyle: "art-deco"
 ---
 
 XPages 要處理一份文件的附件 —— 列出來、看大小、把某一個抽出來。直覺會呼叫 `document.getEmbeddedObjects()`,結果回來**沒有你的附件**。看起來像 bug,其實不是 —— 這是官方明訂的行為,也是大家最常搞錯的一點。
