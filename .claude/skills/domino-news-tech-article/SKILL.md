@@ -1,7 +1,7 @@
 ---
 name: domino-news-tech-article
 description: |
-  Use this skill for any technical-deep-dive article work on the Domino News site (the repo at bryanhsiao/domino-news) — both fresh authoring AND salvaging failed daily-article drafts. The skill owns the end-to-end workflow: coverage-driven topic selection (must run `npm run coverage` first to consult docs/coverage.md), NotebookLM cross-check via the curated HCL Domino LotusScript Reference notebook, bilingual zh-TW + en writing with the site's editorial conventions (footnotes for AI acronyms, jargon localisation, identifier preservation), the inline-link diversity rule, the frontmatter schema including relatedJava / relatedSsjs cross-language fields, the salvage flow for rejected drafts in `_drafts/`, and the commit + push + backfill-covers ship sequence. Trigger this skill when the user mentions writing, drafting, "I want to write about", scheduling, or planning a Domino IQ / LotusScript / DQL / Notes class article, when they ask "what should I write next", when they ask for a deep-dive on a specific class or method, AND ALSO trigger when the user pastes an "Article validation failed" error message, asks to salvage a draft from `_drafts/`, mentions a failed cron, or refers to attempt1 / attempt2 files — those are all entry points into this same workflow. Do NOT use this skill for news articles (release notes, OpenNTF tool intros, ecosystem updates) or site infrastructure changes — those follow different flows documented in CLAUDE.md.
+  Use this skill for any technical-deep-dive article work on the Domino News site (the repo at bryanhsiao/domino-news) — both fresh authoring AND salvaging failed daily-article drafts. The skill owns the end-to-end workflow: coverage-driven topic selection (must run `npm run coverage` first to consult docs/coverage.md), NotebookLM cross-check via the curated HCL Domino LotusScript Reference notebook, bilingual zh-TW + en writing with the site's editorial conventions (footnotes for AI acronyms, jargon localisation, identifier preservation), the inline-link diversity rule, the frontmatter schema including relatedJava / relatedSsjs cross-language fields, a MANDATORY independent-model fact-check review (content-pipeline step 6) that re-fetches the official docs and hard-gates ship (a blank review_model in the sidecar blocks the commit), the salvage flow for rejected drafts in `_drafts/`, and the commit + push + backfill-covers ship sequence. Trigger this skill when the user mentions writing, drafting, "I want to write about", scheduling, or planning a Domino IQ / LotusScript / DQL / Notes class article, when they ask "what should I write next", when they ask for a deep-dive on a specific class or method, AND ALSO trigger when the user pastes an "Article validation failed" error message, asks to salvage a draft from `_drafts/`, mentions a failed cron, or refers to attempt1 / attempt2 files — those are all entry points into this same workflow. Do NOT use this skill for news articles (release notes, OpenNTF tool intros, ecosystem updates) or site infrastructure changes — those follow different flows documented in CLAUDE.md.
 ---
 
 # Domino News — Technical Deep-Dive Author Workflow
@@ -42,14 +42,23 @@ The output in either case is a bilingual `Tutorial`-tagged post.
 ## The two entry points at a glance
 
 ```
-NEW ARTICLE                            SALVAGE
-1. select   → npm run coverage         0. assess  → which attempt is worth saving
-2. research → NotebookLM + WebFetch    2. research → re-confirm facts via NotebookLM
-3. write    → zh + en + 標題優化 loop   3. rewrite → fix the validation reason
-4. validate → npm run build            4. validate → npm run build
-5. ship     → see Step 5 — two paths   5. ship     → see Step 5 — two paths
-6. refresh  → auto (Path A) or manual  6. refresh  → manual + clean _drafts/
+NEW ARTICLE                               SALVAGE
+1. select   → npm run coverage            0. assess  → which attempt is worth saving
+2. research → NotebookLM + WebFetch       2. research → re-confirm facts via NotebookLM
+3. write    → zh+en, humanizer,           3. rewrite → fix the validation reason,
+              獨立審查(pipeline 第6步), 標題              humanizer, 獨立審查, 標題
+4. validate → npm run build               4. validate → npm run build
+5. ship     → 🚫 step-6 gate, then        5. ship     → 🚫 step-6 gate, then
+              Step 5 — two paths                        Step 5 — two paths
+6. refresh  → auto (Path A) or manual     6. refresh  → manual + clean _drafts/
 ```
+
+⚠️ **The 獨立審查 (independent review) in step 3 is the content pipeline's
+step 6, and it is a HARD ship gate** — a blank `review_model` in the sidecar
+blocks the commit in step 5. See "獨立審查 — pipeline 第 6 步" under Step 3.
+(Note the two numbering schemes: this skill's own steps are 0–6; the content
+pipeline shown on `/how-its-made` is 1–9, where pipeline step 6 = 獨立審查
+and this skill's "Step 6" = coverage refresh. They are different sixes.)
 
 Steps 2–6 are shared. Step 0 (salvage assessment) and step 1 (topic
 selection) are mutually exclusive — the salvage path already has a
@@ -484,6 +493,65 @@ rewrite identifiers, HCL UI labels, or the citation-backed technical
 claims — those are load-bearing and stay verbatim. Target ≥ 45/50;
 if a section scores low, revise that section, don't gut the article.
 
+### 獨立審查 — pipeline 第 6 步 (mandatory, gates ship)
+
+This is the content pipeline's **step 6**, and it is the one that silently
+drifted: the 2026-11 → 12 Java/SSJS run shipped **25 posts with it skipped**
+(research-time self-checking only) and it had to be back-filled afterwards.
+It drifted precisely because, until now, this skill never wrote it down as a
+step — it only *mentioned* a reviewer in the 標題優化 section below. That
+gap is the bug this section closes.
+
+Why it is the highest-value gate: the author model **cannot see its own
+blind spots**. Self-verification during research (Step 2) is the author
+checking its own work — it is NOT a substitute. A *different, independent*
+reviewer re-fetching the official docs is what actually catches:
+
+- a return-clause quote over-generalised to a method the docs don't back
+  (`deleteUser` has no CA empty-string case — that's only on the certifying
+  methods)
+- a throw-on-attachment claim for `doVerb` the official page never states
+- `TimeoutSec` vs `TimeoutSecs` — the author used the wrong sibling-class
+  spelling; only a fresh read of both class pages catches it
+
+**Run it — one independent fact-check subagent per article:**
+
+1. Spawn a **`general-purpose` subagent** (the independent reviewer — a
+   fresh context, not the author's). Give it the two article files + the
+   sidecar, and instruct it: *do NOT trust the article*; re-fetch every
+   official URL yourself (via the `web-fetch` agent — it returns verbatim
+   quotes and confirms 200 vs 404) and verify every attributed claim
+   **verbatim**.
+2. Point it at the article's **hard-focus claims** — the 招牌坑 plus any
+   "assumption corrected / 矛盾修正" notes in the sidecar. That's where the
+   author most likely over-reached, so that's where to aim the reviewer.
+3. Require a **structured report**: first line `VERDICT: PASS` or
+   `VERDICT: ISSUES`, then each finding with severity
+   (BLOCKER / minor / nit), the verbatim official quote + URL, and a fix.
+   Report-only — the reviewer does not edit files; you apply fixes.
+4. A batch of N articles → **N subagents in parallel** (independent work —
+   send them in one message).
+5. **Apply the fixes** it caught (BLOCKER + minor at minimum; judge nits),
+   then record the outcome in the sidecar (next bullet).
+
+**Record it in the sidecar** — this is what un-drifts the process, because
+the Step 5 ship gate reads exactly these fields:
+
+- `review_model: general-purpose (獨立 fact-check subagent)`
+- `review_result: "<one-line PASS / ISSUES→已修 summary>"`
+- In the `## 獨立審查 (review)` section: a literal `VERDICT：PASS` or
+  `VERDICT：ISSUES（已修）` line — **fullwidth `：`**, because
+  `/how-its-made` (`src/pages/how-its-made.astro`) parses that exact token
+  for the verdict badge — plus a short paragraph of what was verified / fixed.
+- A `## 異動日誌` line noting the review ran.
+
+`/how-its-made`'s 審查模型 column and verdict badge render straight from
+these fields. A blank `review_model` means the review did not run: the page
+shows an honest blank (**never fake a PASS**) — **and Step 5 blocks the
+ship.** When the review is genuinely heavy to run (a large back-fill of
+already-published posts), that's a scheduling decision to raise with the
+user, not a step to skip silently.
+
 ### 標題優化 — 別出第一版標題 (mandatory)
 
 Added 2026-08 after two shipped titles had to be re-done post-publish:
@@ -511,9 +579,9 @@ frontmatter, run this loop:
      doesn't deliver. A clever title that oversells is a defect.
    - **好記** — is there a hook, or is it forgettable?
 3. **Judge, then let the user pick.** Either rank the candidates with
-   the independent reviewer model (the same Sonnet reviewer from the
-   review step), or present the top 2–3 to the user — **the user makes
-   the final call on the title**. Don't self-approve one silently.
+   the same independent reviewer subagent used in the 獨立審查 step
+   (above), or present the top 2–3 to the user — **the user makes the
+   final call on the title**. Don't self-approve one silently.
 4. **zh decides first, en mirrors the framing** — the en title follows
    the same angle as the chosen zh title (not a literal translation).
 
@@ -637,6 +705,37 @@ they go through the news flow, not this skill.)
 ---
 
 ## Step 5 — Build & ship
+
+> ### 🚫 Ship gate — no step 6, no ship.
+>
+> **Before ANY commit in this step**, every article being shipped must
+> have its independent review (pipeline step 6, above) recorded in its
+> sidecar: a non-blank `review_model`, a `review_result`, and a
+> `VERDICT：PASS` / `VERDICT：ISSUES（已修）` line. If a sidecar's
+> `review_model` is blank, **stop and run step 6 first** — do not `npm run
+> build`, do not stage to `_pending/`, do not commit.
+>
+> This gate exists because the 2026-11 → 12 run shipped 25 posts with the
+> review skipped. The failure mode is not laziness — it's *"I already
+> checked the docs while writing, this is right."* That feeling is exactly
+> when the gate matters, because the author can't see what it got wrong.
+> **"I'm confident" is not a pass; a recorded VERDICT is.**
+>
+> Verify every staged article before committing:
+>
+> ```bash
+> # every sidecar about to ship must have a filled review_model + a VERDICT line
+> for f in research/<YYYY-MM-DD>-<slug>.md ...; do
+>   if grep -q '^review_model:[[:space:]]*[^[:space:]]' "$f" && grep -q 'VERDICT：' "$f"; then
+>     echo "OK    $f"
+>   else
+>     echo "BLOCK $f — step 6 not recorded; run the independent review first"
+>   fi
+> done
+> ```
+>
+> Any `BLOCK` line → that article is not shippable until step 6 is run and
+> recorded. This applies to **both** paths below and to the salvage flow.
 
 There are two paths depending on whether the post's publish date is
 in the future or today/past. **Default to the pending-queue path** —
@@ -819,6 +918,14 @@ clean at the end.
 
 ## Common pitfalls
 
+- **Shipping without the independent review (pipeline step 6)** — the exact
+  drift that produced the 2026-11 → 12 back-fill of 25 posts. Research-time
+  self-checking *feels* sufficient ("I read the docs while writing"), but
+  it's the author grading its own homework; the misquotes and over-general
+  claims it misses are only caught by a fresh reviewer. The Step 5 ship gate
+  blocks on a blank `review_model` — don't route around it. One fact-check
+  subagent per article, fixes applied, VERDICT recorded in the sidecar,
+  *then* ship. See "獨立審查 — pipeline 第 6 步" under Step 3.
 - **Missing `relatedJava` / `relatedSsjs`** — easy to skip when the
   class has no Java counterpart. Always set `[]` explicitly so the
   absence is intentional, not "we forgot."

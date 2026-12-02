@@ -40,9 +40,9 @@ updated: <YYYY-MM-DD>
 
 ## 獨立審查 (review)
 
-<用「不同於寫作」的模型重抓官方文件、逐條核對技術主張。沒跑這步就把整段留空或刪掉，不要填假的。>
-- reviewer 模型：<...>
-- verdict：<PASS / ISSUES → 已修>
+<用「不同於寫作」的模型(general-purpose fact-check subagent)重抓官方文件、逐條核對技術主張。沒跑這步就把整段留空或刪掉，不要填假的——而且沒跑就不能 ship(Step 5 的 ship gate 會擋)。>
+- reviewer 模型：<...>（同時填進上方 frontmatter 的 review_model）
+- VERDICT：<PASS / ISSUES（已修）>  ← 大寫 VERDICT + 全形冒號，是 /how-its-made 徽章與 ship gate 共用的解析 token，字不要改
 - 抓到的問題：<...>
 
 ## 查證 checklist
@@ -53,7 +53,7 @@ updated: <YYYY-MM-DD>
 - [ ] inline-link diversity（每語言 3 條不重複、單一 URL < 40%）
 - [ ] build 通過
 - [ ] humanizer-zh-tw
-- [ ] 獨立審查（有跑才打勾）
+- [ ] 獨立審查（pipeline 第 6 步；沒跑不能 ship——review_model 空白 = ship gate 擋下）
 
 ## 標題候選
 
