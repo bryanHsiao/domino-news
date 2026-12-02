@@ -17,6 +17,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "Newsletter"
 apiLang: "java"
+cover: "/covers/java-newsletter.webp"
+coverStyle: "low-poly-3d"
 ---
 
 後端 Java agent 要組一封**摘要信**:把昨晚新進的 support ticket 寄出、把符合某查詢的文件做成每日彙整、一封「這週有哪些變動」的整理。Domino 的 [`Newsletter`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESNEWSLETTER_CLASS_JAVA.html) 類別就是為這件事設計的 —— 官方說它是「Document or set of documents that contains information from, or links to, several other documents.」。

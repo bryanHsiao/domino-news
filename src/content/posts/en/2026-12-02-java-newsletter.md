@@ -17,6 +17,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "Newsletter"
 apiLang: "java"
+cover: "/covers/java-newsletter.webp"
+coverStyle: "low-poly-3d"
 ---
 
 A back-end Java agent needs to build a digest: email the support tickets that came in overnight, a daily roundup of documents matching a search, a "here's what changed this week" summary. Domino's [`Newsletter`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESNEWSLETTER_CLASS_JAVA.html) class is the purpose-built tool — the docs call it a "Document or set of documents that contains information from, or links to, several other documents."
