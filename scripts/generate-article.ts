@@ -47,6 +47,9 @@ const TAGS_PRODUCT = [
   'AppDev Pack',
   'Sametime',
   'Domino IQ',
+  'Domino',
+  'DRAPI',
+  'OpenNTF',
 ] as const;
 
 const TAGS_TECH = [
@@ -58,6 +61,7 @@ const TAGS_TECH = [
   'DQL',
   'OIDC',
   'Notes UI',
+  'SSJS',
 ] as const;
 
 const TAGS_TOPIC = [
@@ -67,6 +71,8 @@ const TAGS_TOPIC = [
   'Backup',
   'DevOps',
   'Admin',
+  'AI',
+  'Container',
 ] as const;
 
 const TAGS_TYPE = ['Release Notes', 'Tutorial', 'News', 'Community'] as const;

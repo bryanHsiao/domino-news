@@ -56,6 +56,7 @@ const TAG_CATEGORIES: Record<string, TagPalette> = {
   DQL: TECH,
   OIDC: TECH,
   'Notes UI': TECH,
+  SSJS: TECH,
 
   // Topic
   Security: TOPIC,
@@ -113,6 +114,7 @@ const TAG_AXIS: Record<string, TagAxis> = {
   DQL: 'TECH',
   OIDC: 'TECH',
   'Notes UI': 'TECH',
+  SSJS: 'TECH',
 
   Security: 'TOPIC',
   Performance: 'TOPIC',

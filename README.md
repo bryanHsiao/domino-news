@@ -92,7 +92,7 @@ npm run generate:article
 | **發布排程** | `_pending/{zh-TW,en}/` 排隊 → `publish-pending.yml` cron 每天 23:30 UTC 升上 `src/content/posts/`（細節在 `CLAUDE.md` 的 Scheduling pattern 段） |
 | **寫文流程** | Claude Code + `.claude/skills/domino-news-tech-article/SKILL.md` |
 | **研究 source** | NotebookLM 5 本 + WebFetch fallback（notebook 清單見 `CLAUDE.md` 的 NotebookLM usage 段） |
-| **封面生成** | OpenAI `gpt-image-1`、12 種風格 sampling-without-replacement、`scripts/lib/cover-prompt.ts` |
+| **封面生成** | OpenAI `gpt-image-2.5-sunburst`、12 種風格 sampling-without-replacement、`scripts/lib/cover-prompt.ts` |
 | **每日 AI 產文（自動）** | `scripts/generate-article.ts` + `daily-article.yml`（目前狀態見 CLAUDE.md） |
 
 ---
@@ -107,7 +107,7 @@ Repo Settings → Secrets and variables → Actions：
 | `OPENAI_API_KEY` | Secret | ✅ | 產文 + 封面圖 |
 | `ANTHROPIC_API_KEY` | Secret | 建議 | 跨廠審稿（少了 fact-check 不致命） |
 | `OPENAI_MODEL` | Variable | 可選 | 預設 `gpt-4o` |
-| `OPENAI_IMAGE_MODEL` | Variable | 可選 | 預設 `gpt-image-1` |
+| `OPENAI_IMAGE_MODEL` | Variable | 可選 | 預設 `gpt-image-2.5-sunburst` |
 | `OPENAI_IMAGE_QUALITY` | Variable | 可選 | `low`/`medium`/`high`/`auto`、預設 `medium` |
 | `ANTHROPIC_MODEL` | Variable | 可選 | 預設 `claude-sonnet-4-6` |
 
@@ -143,10 +143,10 @@ relatedSsjs: ["className"]           # SSJS 對位、無對位寫 []
 
 | 軸 | 顏色 | 用途 | Tag |
 |---|---|---|---|
-| **產品 / 模組** | 🔴 紅 | 在講哪個東西 | `Domino Server`, `Notes Client`, `Domino Designer`, `Domino REST API`, `Volt MX`, `Nomad`, `AppDev Pack`, `Sametime`, `Domino IQ` |
-| **技術 / 語言** | 🔵 藍 | 用什麼寫的 | `LotusScript`, `Formula`, `Java`, `XPages`, `JavaScript`, `DQL`, `OIDC` |
-| **主題** | 🟣 紫 | 解決什麼問題 | `Security`, `Performance`, `Migration`, `Backup`, `DevOps`, `Admin`, `Container`, `Community` |
-| **內容類型** | ⚪ 灰 | 哪種文 | `Release Notes`, `Tutorial`, `News` |
+| **產品 / 模組** | 🔴 紅 | 在講哪個東西 | `Domino Server`, `Notes Client`, `Domino Designer`, `Domino REST API`, `Volt MX`, `Nomad`, `AppDev Pack`, `Sametime`, `Domino IQ`, `Domino`, `DRAPI`, `OpenNTF` |
+| **技術 / 語言** | 🔵 藍 | 用什麼寫的 | `LotusScript`, `Formula`, `Java`, `XPages`, `JavaScript`, `SSJS`, `DQL`, `OIDC`, `Notes UI` |
+| **主題** | 🟣 紫 | 解決什麼問題 | `Security`, `Performance`, `Migration`, `Backup`, `DevOps`, `Admin`, `AI`, `Container` |
+| **內容類型** | ⚪ 灰 | 哪種文 | `Release Notes`, `Tutorial`, `News`, `Community` |
 
 要新增 tag 三處同步：
 1. `scripts/generate-article.ts` 的 `TAGS_PRODUCT` / `TAGS_TECH` / `TAGS_TOPIC` / `TAGS_TYPE`
