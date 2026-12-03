@@ -17,6 +17,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "Replication"
 apiLang: "java"
+cover: "/covers/java-replication.webp"
+coverStyle: "ukiyo-e"
 ---
 
 Java agent 要用程式調一個資料庫的複寫設定:把封存副本停掉複寫、設 90 天 cutoff-delete 讓舊文件自己清掉、或切出 selective replication 讓資料庫只有一部分流到某台 server。[`db.getReplicationInfo()`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESREPLICATION_CLASS_JAVA.html) 給你一個 `Replication` 物件 —— 官方「Represents the replication settings of a database.」—— 上面有以上每一個旋鈕。

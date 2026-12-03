@@ -17,6 +17,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "Replication"
 apiLang: "java"
+cover: "/covers/java-replication.webp"
+coverStyle: "ukiyo-e"
 ---
 
 A Java agent needs to script a database's replication settings: disable replication on an archived copy, set a 90-day cutoff-delete so old documents purge themselves, or carve out selective replication so only part of the database flows to one server. [`db.getReplicationInfo()`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESREPLICATION_CLASS_JAVA.html) hands you a `Replication` object — "Represents the replication settings of a database." — with every one of those knobs on it.
