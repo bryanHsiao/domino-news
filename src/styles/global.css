@@ -689,6 +689,18 @@ article.post h1 {
   letter-spacing: -0.02em;
 }
 
+/* Long unbreakable identifiers (e.g. document.getEmbeddedObjects()) must
+   wrap instead of overflowing and getting clipped on narrow screens.
+   overflow-wrap only breaks a token when it would otherwise overflow, so
+   normal CJK/latin wrapping is untouched. */
+article.post h1,
+article.post .post-body h2,
+article.post .post-body h3,
+article.post .post-body h4 {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
 article.post .meta {
   color: var(--color-muted);
   font-size: 0.95rem;
