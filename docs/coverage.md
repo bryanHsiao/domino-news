@@ -1,6 +1,6 @@
 # LotusScript Class Coverage
 
-*Generated: 2026-12-03 · Posts scanned: 233 · Classes catalogued: 97*
+*Generated: 2026-12-05 · Posts scanned: 234 · Classes catalogued: 97*
 
 > Source data: [OpenNTF/ls-classmap](https://github.com/OpenNTF/ls-classmap), 14.5.1 catalogue.
 
@@ -143,7 +143,7 @@
 
 **Dedicated** = the class has its own Java / SSJS deep-dive (`coversClass` + `apiLang` frontmatter — the authoritative "already written" list). **Gap** = Java / SSJS counterparts that LS posts point to (via `relatedJava` / `relatedSsjs`) but that do **not** yet have a dedicated article — the natural pool of "topics worth a single-language deep-dive next." A `relatedJava` pointer alone is NOT an article; only `coversClass` + `apiLang` counts as written.
 
-**Summary** — Java: **29** classes have a dedicated article, **23** referenced counterparts still in the gap. SSJS: **18** dedicated, **21** in the gap, plus **13** off-shore island posts (XPages / Java-runtime, not tied to a backend class).
+**Summary** — Java: **29** classes have a dedicated article, **23** referenced counterparts still in the gap. SSJS: **19** dedicated, **20** in the gap, plus **13** off-shore island posts (XPages / Java-runtime, not tied to a backend class).
 
 ### Dedicated Java / SSJS articles
 
@@ -178,7 +178,7 @@
 | `NotesStream` | [java-stream](https://bryanhsiao.github.io/domino-news/posts/java-stream/) | [ssjs-stream](https://bryanhsiao.github.io/domino-news/posts/ssjs-stream/) |
 | `NotesView` | [java-view](https://bryanhsiao.github.io/domino-news/posts/java-view/) | [ssjs-view](https://bryanhsiao.github.io/domino-news/posts/ssjs-view/) |
 | `NotesViewEntry` | — | [ssjs-viewentry](https://bryanhsiao.github.io/domino-news/posts/ssjs-viewentry/) |
-| `NotesViewEntryCollection` | [java-viewentrycollection](https://bryanhsiao.github.io/domino-news/posts/java-viewentrycollection/) | — |
+| `NotesViewEntryCollection` | [java-viewentrycollection](https://bryanhsiao.github.io/domino-news/posts/java-viewentrycollection/) | [ssjs-viewentrycollection](https://bryanhsiao.github.io/domino-news/posts/ssjs-viewentrycollection/) |
 | `NotesViewNavigator` | [java-collection-iteration](https://bryanhsiao.github.io/domino-news/posts/java-collection-iteration/), [java-viewnavigator](https://bryanhsiao.github.io/domino-news/posts/java-viewnavigator/) | [ssjs-viewnavigator](https://bryanhsiao.github.io/domino-news/posts/ssjs-viewnavigator/) |
 
 ### Off-shore island posts (13)
@@ -229,7 +229,7 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 | `ViewColumn` | [notes-view-column](https://bryanhsiao.github.io/domino-news/posts/notes-view-column/) |
 | `ViewEntry` | [domino-web-view-start-parameter](https://bryanhsiao.github.io/domino-news/posts/domino-web-view-start-parameter/), [notes-view-entry](https://bryanhsiao.github.io/domino-news/posts/notes-view-entry/) |
 
-### SSJS counterparts still in the gap (21)
+### SSJS counterparts still in the gap (20)
 
 | SSJS class | LS posts that point to it |
 |---|---|
@@ -253,12 +253,12 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 | `RichTextTab` | [notes-rich-text-paragraph-style](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-paragraph-style/) |
 | `RichTextTable` | [notes-rich-text-table](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-table/) |
 | `ViewColumn` | [notes-view-column](https://bryanhsiao.github.io/domino-news/posts/notes-view-column/) |
-| `ViewEntryCollection` | [notes-view-entry](https://bryanhsiao.github.io/domino-news/posts/notes-view-entry/) |
 
 ## Per-post coverage summary
 
 | Post | Classes covered | Java mentions | SSJS mentions |
 |---|---|---|---|
+| [ssjs-viewentrycollection](https://bryanhsiao.github.io/domino-news/posts/ssjs-viewentrycollection/) | — | — | — |
 | [java-replication](https://bryanhsiao.github.io/domino-news/posts/java-replication/) | — | — | — |
 | [ssjs-embeddedobject](https://bryanhsiao.github.io/domino-news/posts/ssjs-embeddedobject/) | — | — | — |
 | [java-newsletter](https://bryanhsiao.github.io/domino-news/posts/java-newsletter/) | — | — | — |
