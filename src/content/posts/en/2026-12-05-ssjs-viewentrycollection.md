@@ -18,6 +18,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "ViewEntryCollection"
 apiLang: "ssjs"
+cover: "/covers/ssjs-viewentrycollection.webp"
+coverStyle: "risograph"
 ---
 
 You need to set `Status` to `"archived"` on every document matching a key — five thousand of them. The obvious loop (`getNextDocument` → `replaceItemValue` → `save` → repeat) works, but it opens, rewrites, and saves five thousand documents one at a time. [`NotesViewEntryCollection`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_ViewEntryCollection.html) has a one-call answer: `stampAll`.

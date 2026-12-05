@@ -18,6 +18,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "ViewEntryCollection"
 apiLang: "ssjs"
+cover: "/covers/ssjs-viewentrycollection.webp"
+coverStyle: "risograph"
 ---
 
 你要把符合某個 key 的每一份文件 `Status` 設成 `"archived"` —— 五千份。直覺的迴圈(`getNextDocument` → `replaceItemValue` → `save` → 重複)能跑,但它是一份一份地開、改寫、存五千次。[`NotesViewEntryCollection`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_ViewEntryCollection.html) 有一行搞定的答案:`stampAll`。
