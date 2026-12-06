@@ -17,6 +17,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "International"
 apiLang: "java"
+cover: "/covers/java-international.webp"
+coverStyle: "bw-grain"
 ---
 
 你的程式格式化一個日期,結果吐出 `12/06/2026` —— 美式月份在前 —— 明明使用者在台北、期待 `2026/12/06`。你去抓 `session.getInternational()`,想讀「使用者的」日期設定來修。這裡有個讓人繞圈子的眉角:[`International`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESINTERNATIONAL_CLASS_JAVA.html) 物件回報的是**程式執行所在的作業環境**的設定 —— 對 server agent 或 XPages 請求來說,那是 *server*。不是使用者的桌機、不是文件作者。

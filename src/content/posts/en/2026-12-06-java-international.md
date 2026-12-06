@@ -17,6 +17,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "International"
 apiLang: "java"
+cover: "/covers/java-international.webp"
+coverStyle: "bw-grain"
 ---
 
 Your code formats a date and it comes out `12/06/2026` — American month-first — even though the user is in Taipei and expects `2026/12/06`. You reach for `session.getInternational()` to read "the user's" date settings and fix it. Here's the catch that sends people in circles: the [`International`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESINTERNATIONAL_CLASS_JAVA.html) object reports the settings of the **operating environment the code runs in** — which, for a server agent or an XPages request, is the *server*. Not the end user's desktop, not the document's author.
