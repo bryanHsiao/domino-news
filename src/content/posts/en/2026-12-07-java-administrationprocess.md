@@ -17,6 +17,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "AdministrationProcess"
 apiLang: "java"
+cover: "/covers/java-administrationprocess.webp"
+coverStyle: "oil-chiaroscuro"
 ---
 
 You write a Java agent to offboard 50 leavers: loop the names, call `deleteUser` on each. It runs in a second, returns a string for every call, and when you check the directory, all 50 accounts are still there. Nothing errored. You did it right.

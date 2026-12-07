@@ -17,6 +17,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "AdministrationProcess"
 apiLang: "java"
+cover: "/covers/java-administrationprocess.webp"
+coverStyle: "oil-chiaroscuro"
 ---
 
 你寫一支 Java agent 處理 50 個離職者:跑過名單、對每個呼叫 `deleteUser`。它一秒跑完、每次呼叫都回一個字串,你去查 directory —— 50 個帳號全都還在。沒報任何錯。你做得沒錯。
