@@ -19,6 +19,8 @@ sources:
     url: "https://modelcontextprotocol.io/"
 relatedJava: []
 relatedSsjs: []
+cover: "/covers/openntf-hermes-agentic-notes.webp"
+coverStyle: "photoreal-3d"
 ---
 
 你手上有一套跑了十幾年的 Domino 應用:請假單、報價、簽核,全是 NSF 加一堆 LotusScript Agent。現在滿街都在講 AI agent 自動幫你做事,你心裡大概有個預設——那是給新系統玩的,Notes 這種東西沾不上邊。

@@ -19,6 +19,8 @@ sources:
     url: "https://modelcontextprotocol.io/"
 relatedJava: []
 relatedSsjs: []
+cover: "/covers/openntf-hermes-agentic-notes.webp"
+coverStyle: "photoreal-3d"
 ---
 
 You run a Domino app that has been alive for a decade: leave requests, quotes, approvals — all NSFs and a pile of LotusScript Agents. Everyone is talking about AI agents that get things done for you, and you probably assume that's a game for new systems. Notes? Surely not.
