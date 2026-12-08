@@ -1,6 +1,6 @@
 # LotusScript Class Coverage
 
-*Generated: 2026-12-07 · Posts scanned: 236 · Classes catalogued: 97*
+*Generated: 2026-12-08 · Posts scanned: 237 · Classes catalogued: 97*
 
 > Source data: [OpenNTF/ls-classmap](https://github.com/OpenNTF/ls-classmap), 14.5.1 catalogue.
 
@@ -258,6 +258,7 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 
 | Post | Classes covered | Java mentions | SSJS mentions |
 |---|---|---|---|
+| [openntf-hermes-agentic-notes](https://bryanhsiao.github.io/domino-news/posts/openntf-hermes-agentic-notes/) | — | — | — |
 | [java-administrationprocess](https://bryanhsiao.github.io/domino-news/posts/java-administrationprocess/) | — | — | — |
 | [java-international](https://bryanhsiao.github.io/domino-news/posts/java-international/) | — | — | — |
 | [ssjs-viewentrycollection](https://bryanhsiao.github.io/domino-news/posts/ssjs-viewentrycollection/) | — | — | — |
