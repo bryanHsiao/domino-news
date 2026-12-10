@@ -17,6 +17,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "Newsletter"
 apiLang: "ssjs"
+cover: "/covers/ssjs-newsletter.webp"
+coverStyle: "bw-grain"
 ---
 
 XPages 這端偶爾也會碰到「組一封彙整信」的需求:一支排程 agent 每天早上把新進的工單撈出來、整理成一封塞滿 doclink 的信寄給值班的人。做這件事的後端類別是 `Newsletter`——它不是 XPages 專屬的東西,而是跟 LotusScript、Java 共用的同一個後端類別。

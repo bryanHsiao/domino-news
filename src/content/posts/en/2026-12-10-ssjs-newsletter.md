@@ -17,6 +17,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "Newsletter"
 apiLang: "ssjs"
+cover: "/covers/ssjs-newsletter.webp"
+coverStyle: "bw-grain"
 ---
 
 Every so often the XPages side needs to build a digest mail: a scheduled agent pulls the day's new tickets and ships one doclink-packed message to whoever's on call. The backend class for that is `Newsletter` — not an XPages-only thing, but the same backend class LotusScript and Java use.
