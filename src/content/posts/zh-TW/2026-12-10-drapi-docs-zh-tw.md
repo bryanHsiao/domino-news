@@ -1,49 +1,50 @@
 ---
-title: "Domino REST API v1.1.8：新功能與改進"
-description: "HCL Domino REST API v1.1.8 於 2026 年 9 月 14 日發布，帶來了實驗性功能、性能提升和錯誤修復。本文將介紹此版本的主要更新內容。"
-pubDate: "2026-12-10T19:08:53+08:00"
-lang: "zh-TW"
-slug: "domino-rest-api-v1-1-8"
+title: "我把 HCL Domino REST API 官方文件做了繁體中文化（社群翻譯）"
+description: "官方 Domino REST API（DRAPI）文件只有英文，自己讀還好，帶同事或當教材時每個人都卡在同一批術語。我把整棵文件樹做了一份非官方的繁體中文社群翻譯——從 Quickstart、安裝設定、認證（Keycloak／OIDC／SAML），到 DXL Extension API、production 強化與 reference。這篇說明它涵蓋什麼、定位是什麼（非官方、以英文原文為準、目前跟到 v1.1.8），以及哪裡看。"
+pubDate: 2026-12-10T19:08:53+08:00
+lang: zh-TW
+slug: drapi-docs-zh-tw
 tags:
-  - "Release Notes"
   - "Domino REST API"
-  - "Admin"
+  - "Community"
 sources:
-  - title: "Domino REST API v1.1.8 - HCL Domino REST API Documentation"
-    url: "https://opensource.hcltechsw.com/Domino-rest-api/whatsnew/v1.1.8.html"
-  - title: "Update Domino REST API - HCL Domino REST API Documentation"
-    url: "https://opensource.hcltechsw.com/Domino-rest-api/howto/production/versionupdate.html"
-  - title: "Introducing the Domino REST API - HCL Domino REST API Documentation"
-    url: "https://opensource.hcltechsw.com/Domino-rest-api/topicguides/introducingrestapi.html"
+  - title: "HCL Domino REST API 文件（繁體中文社群翻譯）"
+    url: "https://bryanhsiao.github.io/Domino-rest-api-zh-TW/"
+  - title: "Domino REST API 官方文件（英文原文）— HCL"
+    url: "https://opensource.hcltechsw.com/Domino-rest-api/index.html"
+  - title: "繁中翻譯原始碼 — GitHub（bryanHsiao/Domino-rest-api-zh-TW）"
+    url: "https://github.com/bryanHsiao/Domino-rest-api-zh-TW"
+relatedJava: []
+relatedSsjs: []
 cover: "/covers/domino-rest-api-v1-1-8.webp"
 coverStyle: "paper-craft"
 ---
-HCL 於 2026 年 9 月 14 日發布了 Domino REST API v1.1.8，該版本引入了多項新功能和改進，旨在提升開發者體驗和系統性能。
+做 Domino REST API 整合，文件是躲不掉的——但[官方 DRAPI 文件](https://opensource.hcltechsw.com/Domino-rest-api/index.html)清一色英文。自己讀還好，要帶同事、或在團隊裡當教材時，每個人都卡在同一批術語上，效率差一截。
 
-## 實驗性功能
+所以我動手把它做成繁體中文。不是零散翻幾頁，而是照官方那棵文件樹整個搬過來：[HCL Domino REST API 文件（繁體中文社群翻譯）](https://bryanhsiao.github.io/Domino-rest-api-zh-TW/)。
 
-此版本新增了以下實驗性 API，擴展了與 Domino 應用程式和資料的整合能力：
+## 涵蓋哪些範圍
 
-- **CalDAV 擴展 API**：允許客戶端使用 CalDAV 協議存取和管理 Domino 行事曆資料。
-- **CardDAV 擴展 API**：提供基於標準的方式存取 Domino 聯絡人和地址簿資訊。
-- **DXL 擴展 API**：透過 DXL 操作，實現對 Domino 設計元素的程式化存取。
+照著官方結構走，主要幾塊：
 
-這些 API 預設為關閉狀態，供使用者試用和評估，尚未建議用於生產環境。要啟用這些功能，請參閱 [啟用 CalDAV、CardDAV 和 DXL 擴展 API](https://opensource.hcltechsw.com/Domino-rest-api/whatsnew/v1.1.8.html)。
+- **最新消息（What's new）**：release notes 從 v1.1.8 一路往回到 v1.1.2。
+- **教學（Tutorials）**：Quickstart、各 OS 與 Docker 的安裝設定、12 個 lab 的完整走查、Admin UI、Postman／curl、Swagger、OData。
+- **操作指南（How-to）**：Web 層（CORS、nginx HTTPS proxy）、IdP 串接（Keycloak、Entra ID、SAML、OIDC）、production 強化（metrics、ports、HTTPS、容量規劃）。
+- **主題指南與參考（Reference）**：configuration、access control、schema 與 scopes、security（認證、JWT、金鑰）、DXL Extension API、SDK、troubleshooting、limitations。
 
-## 改進與修復
+範圍大致就是官方那整棵樹。少數幾頁（像系統需求、幾個外部 tutorial）還是指回英文原頁，沒有硬翻。
 
-- **性能提升**：
-  - 增強了 `GET v1/info` 端點，現在 API 回應中包含 Domino 伺服器的規範名稱。
-  - 改善了從表單欄位值中檢索大量文件時的處理速度。
+## 它的定位（先講清楚）
 
-- **錯誤修復**：
-  - 修復了所有 PIM 行事曆端點的功能問題。
-  - 修正了與 Keycloak 和其他 OIDC 提供者的金鑰輪換問題。
+這是**非官方的社群翻譯**，有幾件事講在前面，免得誤會：
 
-## 更新建議
+- **以英文原文為準。** 翻譯可能落後、也可能有錯；內容若跟[官方原文](https://opensource.hcltechsw.com/Domino-rest-api/index.html)對不上，以官方那邊為準。
+- **版本**：目前跟到 **v1.1.8**。官方更新後我會盡量補，但不保證即時。
+- **出處與授權**：翻譯自 HCL 的官方文件，保留原始 copyright，採 Apache License 2.0。
+- **翻錯了請回報**：發現問題歡迎到[翻譯 repo](https://github.com/bryanHsiao/Domino-rest-api-zh-TW) 開 Issue，大家一起把它修好。
 
-建議使用者將 Domino REST API 更新至最新版本，以利用新功能和改進。更新步驟可參考 [更新 Domino REST API](https://opensource.hcltechsw.com/Domino-rest-api/howto/production/versionupdate.html)。
+## 哪裡看
 
-## 了解更多
+文件網站就在 [bryanhsiao.github.io/Domino-rest-api-zh-TW](https://bryanhsiao.github.io/Domino-rest-api-zh-TW/)，翻譯的原始碼放在 [GitHub repo](https://github.com/bryanHsiao/Domino-rest-api-zh-TW)。
 
-欲了解更多關於 Domino REST API 的資訊，請參閱 [Domino REST API 簡介](https://opensource.hcltechsw.com/Domino-rest-api/topicguides/introducingrestapi.html)。
+想看我對這個版本本身的技術拆解——實驗性的 CalDAV／CardDAV、新端點，以及升級前那幾個破壞性的行為改變——見 [Domino REST API 1.1.8 發布](/domino-news/posts/domino-rest-api-v1-1-8-release)。

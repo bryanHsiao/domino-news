@@ -69,4 +69,4 @@ coverStyle: "low-poly-3d"
 
 ## 小結
 
-DRAPI 1.1.8 的看點在**新東西**——尤其 **CalDAV／CardDAV／DXL 實驗性 API**（標準協定進場，但預設關、還在實驗），加上 PIM 的附件清單／calendar profile 端點與 cluster failover。升級時別忘了順手掃一遍那四個**行為改變**（`richTextAs` 預設 HTML、`qrp/json` 強制 `forms`、calendar profile 端點改名、行事曆項目要帶齊時間欄位）。想對照前一版做了什麼，見 [DRAPI 1.1.7 發布](/domino-news/posts/domino-rest-api-v1-1-7-release)。
+DRAPI 1.1.8 的看點在**新東西**——尤其 **CalDAV／CardDAV／DXL 實驗性 API**（標準協定進場，但預設關、還在實驗），加上 PIM 的附件清單／calendar profile 端點與 cluster failover。升級時別忘了順手掃一遍那四個**行為改變**（`richTextAs` 預設 HTML、`qrp/json` 強制 `forms`、calendar profile 端點改名、行事曆項目要帶齊時間欄位）。想對照前一版做了什麼，見 [DRAPI 1.1.7 發布](/domino-news/posts/domino-rest-api-v1-1-7-release)。另外，官方的 DRAPI 文件我做了一份[繁體中文社群翻譯](/domino-news/posts/drapi-docs-zh-tw)，中文讀者可以對照著看。
