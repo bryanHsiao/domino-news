@@ -1,6 +1,6 @@
 # LotusScript Class Coverage
 
-*Generated: 2026-12-10 · Posts scanned: 239 · Classes catalogued: 97*
+*Generated: 2026-12-11 · Posts scanned: 241 · Classes catalogued: 97*
 
 > Source data: [OpenNTF/ls-classmap](https://github.com/OpenNTF/ls-classmap), 14.5.1 catalogue.
 
@@ -143,7 +143,7 @@
 
 **Dedicated** = the class has its own Java / SSJS deep-dive (`coversClass` + `apiLang` frontmatter — the authoritative "already written" list). **Gap** = Java / SSJS counterparts that LS posts point to (via `relatedJava` / `relatedSsjs`) but that do **not** yet have a dedicated article — the natural pool of "topics worth a single-language deep-dive next." A `relatedJava` pointer alone is NOT an article; only `coversClass` + `apiLang` counts as written.
 
-**Summary** — Java: **31** classes have a dedicated article, **21** referenced counterparts still in the gap. SSJS: **20** dedicated, **19** in the gap, plus **13** off-shore island posts (XPages / Java-runtime, not tied to a backend class).
+**Summary** — Java: **31** classes have a dedicated article, **21** referenced counterparts still in the gap. SSJS: **21** dedicated, **18** in the gap, plus **13** off-shore island posts (XPages / Java-runtime, not tied to a backend class).
 
 ### Dedicated Java / SSJS articles
 
@@ -164,7 +164,7 @@
 | `NotesDXLExporter` | [java-dxl-exporter-importer](https://bryanhsiao.github.io/domino-news/posts/java-dxl-exporter-importer/) | [ssjs-dxl](https://bryanhsiao.github.io/domino-news/posts/ssjs-dxl/) |
 | `NotesDXLImporter` | [java-dxl-exporter-importer](https://bryanhsiao.github.io/domino-news/posts/java-dxl-exporter-importer/) | [ssjs-dxl](https://bryanhsiao.github.io/domino-news/posts/ssjs-dxl/) |
 | `NotesEmbeddedObject` | [java-embeddedobject](https://bryanhsiao.github.io/domino-news/posts/java-embeddedobject/) | [ssjs-embeddedobject](https://bryanhsiao.github.io/domino-news/posts/ssjs-embeddedobject/) |
-| `NotesInternational` | [java-international](https://bryanhsiao.github.io/domino-news/posts/java-international/) | — |
+| `NotesInternational` | [java-international](https://bryanhsiao.github.io/domino-news/posts/java-international/) | [ssjs-international](https://bryanhsiao.github.io/domino-news/posts/ssjs-international/) |
 | `NotesItem` | — | [ssjs-vector-multivalue](https://bryanhsiao.github.io/domino-news/posts/ssjs-vector-multivalue/) |
 | `NotesLLMRequest` | [domino-iq-timeout-java-ssjs](https://bryanhsiao.github.io/domino-news/posts/domino-iq-timeout-java-ssjs/) | — |
 | `NotesLog` | [java-log](https://bryanhsiao.github.io/domino-news/posts/java-log/) | — |
@@ -229,7 +229,7 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 | `ViewColumn` | [notes-view-column](https://bryanhsiao.github.io/domino-news/posts/notes-view-column/) |
 | `ViewEntry` | [domino-web-view-start-parameter](https://bryanhsiao.github.io/domino-news/posts/domino-web-view-start-parameter/), [notes-view-entry](https://bryanhsiao.github.io/domino-news/posts/notes-view-entry/) |
 
-### SSJS counterparts still in the gap (19)
+### SSJS counterparts still in the gap (18)
 
 | SSJS class | LS posts that point to it |
 |---|---|
@@ -238,7 +238,6 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 | `DbDirectory` | [notes-db-directory](https://bryanhsiao.github.io/domino-news/posts/notes-db-directory/) |
 | `DominoQuery` | [dql-execution-error-diagnostic](https://bryanhsiao.github.io/domino-news/posts/dql-execution-error-diagnostic/), [dql-view-date-column](https://bryanhsiao.github.io/domino-news/posts/dql-view-date-column/) |
 | `Form` | [notes-form](https://bryanhsiao.github.io/domino-news/posts/notes-form/) |
-| `International` | [notes-international](https://bryanhsiao.github.io/domino-news/posts/notes-international/) |
 | `NoteCollection` | [notes-note-collection](https://bryanhsiao.github.io/domino-news/posts/notes-note-collection/) |
 | `NotesRichTextDoclink` | [notes-rich-text-doclink](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-doclink/) |
 | `NotesRichTextSection` | [notes-rich-text-doclink](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-doclink/) |
@@ -257,6 +256,8 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 
 | Post | Classes covered | Java mentions | SSJS mentions |
 |---|---|---|---|
+| [ssjs-international](https://bryanhsiao.github.io/domino-news/posts/ssjs-international/) | — | — | — |
+| [domino-rest-api-v1-1-8](https://bryanhsiao.github.io/domino-news/posts/domino-rest-api-v1-1-8/) | — | — | — |
 | [ssjs-newsletter](https://bryanhsiao.github.io/domino-news/posts/ssjs-newsletter/) | — | — | — |
 | [domino-leap-stored-xss-cve-2025-59847](https://bryanhsiao.github.io/domino-news/posts/domino-leap-stored-xss-cve-2025-59847/) | — | — | — |
 | [openntf-hermes-agentic-notes](https://bryanhsiao.github.io/domino-news/posts/openntf-hermes-agentic-notes/) | — | — | — |
