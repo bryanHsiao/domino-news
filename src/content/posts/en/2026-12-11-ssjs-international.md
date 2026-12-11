@@ -17,6 +17,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "International"
 apiLang: "ssjs"
+cover: "/covers/ssjs-international.webp"
+coverStyle: "low-poly-3d"
 ---
 
 Your XPages app needs to show dates the way each user expects — `2026/12/11` for the Taipei user, `12/11/2026` for the US one. The reflex is `session.getInternational()`: read the "regional settings" and format accordingly.

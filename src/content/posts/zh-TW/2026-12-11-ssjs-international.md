@@ -17,6 +17,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "International"
 apiLang: "ssjs"
+cover: "/covers/ssjs-international.webp"
+coverStyle: "low-poly-3d"
 ---
 
 你的 XPages 應用要照使用者的地區習慣顯示日期——台北的使用者看 `2026/12/11`、美國的看 `12/11/2026`。直覺會去抓 `session.getInternational()`,讀「地區設定」來決定格式。
