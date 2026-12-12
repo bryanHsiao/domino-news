@@ -17,6 +17,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "NoteCollection"
 apiLang: "ssjs"
+cover: "/covers/ssjs-notecollection.webp"
+coverStyle: "collage"
 ---
 
 `DocumentCollection` 只選得到資料文件。但 XPages 的後端工具偶爾要的不只是文件:盤點一個庫有哪些設計元件、把特定的 form / view **連資料一起**選出來做選擇性 DXL 匯出、或「只要建立時間在某天之後的那些 note」。這要用 `NoteCollection`——官方定義「Represents a collection of Domino design and data elements in a database.」,**連設計 note 都選得到**。

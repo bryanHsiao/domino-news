@@ -17,6 +17,8 @@ relatedJava: []
 relatedSsjs: []
 coversClass: "NoteCollection"
 apiLang: "ssjs"
+cover: "/covers/ssjs-notecollection.webp"
+coverStyle: "collage"
 ---
 
 `DocumentCollection` only reaches data documents. But an XPages backend tool sometimes needs more than documents: inventory which design elements a database has, pull specific forms / views **together with data** for a selective DXL export, or "only the notes created after some date." That's `NoteCollection` — officially "Represents a collection of Domino design and data elements in a database.", and it **reaches design notes too**.
