@@ -61,7 +61,9 @@ sources:
 
 根因在一行程式:舊版 Axis 載入那個類別時,`Class.forName` 的 initialize 參數被寫死成 `true`,所以**類別一被載入,它的 static initializer 立刻跑**,而且此時還沒做任何型別檢查;若有 `<data>`,再透過反射呼叫該類別的 String 建構子,一樣在 `(AxisFault)` 轉型之前。官方的修補 commit(文末有連結)正是對著這條鏈改:載入時改傳 `initialize=false`、並在呼叫建構子前先用 `AxisFault.class.isAssignableFrom(...)` 把非 AxisFault 的類別擋掉。
 
-但有個限制,也是為什麼 HCL 把 in-context 壓到 **8.1 / AC:H**:攻擊者**不能載入任意程式碼,只能載入目標 classpath 上已經存在的類別**。要真的變成 RCE,得找到一個「gadget」——static initializer 或 String 建構子剛好有可被操控副作用的類別(資安圈常舉的例子是 Spring 的 `ClassPathXmlApplicationContext`,給它一個 URL 就會去抓並載入遠端 bean 定義檔)。所以這洞沒有「貼上就通殺」的 PoC,能不能打成、打到什麼程度,取決於那個 Domino 應用的 classpath 上裝了什麼;官方公告也沒附 PoC。這不代表可以輕忽——它已被列入 CISA KEV、也被評為可自動化,只是說「暴露 ≠ 一定被打穿」,中間還隔著一個 gadget。
+但有個限制,也是為什麼 HCL 把 in-context 壓到 **8.1 / AC:H**:攻擊者**不能載入任意程式碼,只能載入目標 classpath 上已經存在的類別**。打個比方:小偷進得了你家,但身上不能帶工具,只能用你家裡現有的東西;家裡剛好有一把鐵撬,他才撬得開保險箱。
+
+那把鐵撬,資安圈叫 **gadget**:伺服器上本來就有、平常無害,但一被載入或建立就會做出危險動作、因此能被攻擊者借用的類別。常舉的例子是 Spring 的 `ClassPathXmlApplicationContext`:給它一個網址,它一建立就會去抓那個網址的設定檔,照內容建立物件;攻擊者把網址指到自己的主機,就能執行程式。所以這洞沒有「貼上就通殺」的 PoC,能不能打成、打到什麼程度,取決於那個 Domino 應用的 classpath 上裝了什麼;官方公告也沒附 PoC。這不代表可以輕忽——它已被列入 CISA KEV、也被評為可自動化,只是說「暴露 ≠ 一定被打穿」,中間還差一個能被借用的類別。
 
 ## 為什麼是 HCL 在發公告,明明是 Apache 的東西
 
@@ -82,7 +84,7 @@ sources:
 
 一個版本脈絡:Web Service 設計元件從 **Domino 7.0** 就有了,盤點時別只看新系統,那些跑了十幾年的老整合 NSF 一樣要翻(HCL 的受影響清單列了 12 / 14 / 14.5 / 14.5.1,也註明更早版本可能受影響)。反過來呼叫外部服務的能力則是[分段加進來的](https://help.hcl-software.com/dom_designer/14.5.0/basic/H_INCORPORATING_WEB_SERVICES_LIBRARY.html):7.0 和更早的版本要自己用 Java 寫 consumer,8.0 開始可以透過特殊的 script library 呼叫,8.5 才有現在的 Web Service Consumer 設計元件。
 
-HCL 把 in-context 分數從 9.8 降到 **8.1**,把 `AC:L`(低攻擊複雜度)改成 `AC:H`(高),反映的也正是這件事:在 Domino 的用法下,要真的打成 RCE,攻擊者還需要 classpath 上剛好有一個合適的 gadget 類別等條件,不是「有 endpoint 就一定爆」。但 8.1 仍是 High——有 provider 的環境別因為「不是 9.8」就拖。
+HCL 把 in-context 分數從 9.8 降到 **8.1**,把 `AC:L`(低攻擊複雜度)改成 `AC:H`(高),反映的也正是這件事:在 Domino 的用法下,要真的打成 RCE,攻擊者還需要 classpath 上剛好有一個能被借用的類別(gadget)等條件,不是「有 endpoint 就一定爆」。但 8.1 仍是 High——有 provider 的環境別因為「不是 9.8」就拖。
 
 ### 那 Web Service 消費者(consumer)算嗎?
 
@@ -90,7 +92,7 @@ HCL 把 in-context 分數從 9.8 降到 **8.1**,把 `AC:L`(低攻擊複雜度)�
 
 - **Provider(你 host 服務)是官方唯一明講、也是在野被打的方向。** HCL 公告、公開技術拆解、連修補 commit 的訊息,講的都是「攻擊者送一個 inbound SOAP Fault 到服務 endpoint、在 dispatch 階段被強制解析、早於驗證」——受害的是 host 那一端。實際被打的 Confluence、N-central 也都是 host 型產品。
 - **Consumer(你呼叫外部服務)在程式碼上確認會走到同一段。** 翻 Axis 原始碼:SOAP body 裡碰到 `<Fault>`,是泛用的 `BodyBuilder` 一律導向 `SOAPFaultBuilder` → `SOAPFaultDetailsBuilder` → `exceptionName` → `ClassUtils.forName`;而 `BodyBuilder` 裡**唯一**的「請求/回應」旗標只用在 RPC 分支、**不在 Fault 分支**——這段 fault 反序列化**不分方向**。client 在 `invoke()` 取回應 body 時照樣會跑它(修補 commit 也顯示:修之前這條路上的那個類別載入正是 `Class.forName(..., true)`、載入即跑 static initializer)。所以一個 consumer 去呼叫**被攻擊者控制、入侵或可被中間人竄改**的遠端服務、對方回一段構造好的 Fault,**確實**會走到那段載入類別的碼。
-- **但兩個邊界要講清楚。** 一,**沒有任何官方公告或公開分析記載 / 示範過 consumer 方向**——這是我讀原始碼得到的結論、不是官方說的,也沒有 PoC。二,它**有條件**:要那個 consumer 本來就會去呼叫不受你控制的對象,還要 Domino 的 classpath 上有合適的 gadget,不是連出去就中。
+- **但兩個邊界要講清楚。** 一,**沒有任何官方公告或公開分析記載 / 示範過 consumer 方向**——這是我讀原始碼得到的結論、不是官方說的,也沒有 PoC。二,它**有條件**:要那個 consumer 本來就會去呼叫不受你控制的對象,還要 Domino 上剛好裝著能被借用的類別(也就是前面說的 gadget,那把「鐵撬」),不是連出去就中。
 
 務實結論:修補打在**收發共用**的那段程式碼上,所以**升 fixpack 兩個方向一起補掉**——你不必先釐清就能自保。排優先序:對外、未授權可達的 **Provider** 第一優先;只呼叫你信任的內部 / 固定對象的 consumer 風險低很多;但**會去呼叫不完全受控外部 SOAP 服務的 consumer,照程式碼看是真的在範圍內**,要一起補,別因為「公告只講 provider」就跳過。
 
