@@ -20,6 +20,8 @@ sources:
     url: "https://github.com/apache/axis-axis1-java/commit/41f3b4e8d04e310ca81f86b92630ab2c11d608bd"
   - title: "Web services in Domino Designer — HCL Domino 14.5 Designer Help (official; the Web Service provider design element)"
     url: "https://help.hcl-software.com/dom_designer/14.5.0/basic/H_WEB_SERVICES_WEB_DOMINO_DESIGNER.html"
+  - title: "Creating web service consumers — HCL Domino 14.5 Designer Help (official; how web service support evolved across 7.0 / 8.0 / 8.5)"
+    url: "https://help.hcl-software.com/dom_designer/14.5.0/basic/H_INCORPORATING_WEB_SERVICES_LIBRARY.html"
 ---
 
 You probably clicked in after seeing a "CVSS 9.8 affects Domino" headline. 9.8 is the top critical band, unauthenticated remote code execution, and on a Domino server that sounds alarming.
@@ -37,7 +39,7 @@ So this answers the three questions you'll actually ask: what the flaw is, why H
 - **Why HCL ships it**: Apache Axis isn't a random dependency — it's the SOAP engine under Domino's [Web Service (provider) design element](https://help.hcl-software.com/dom_designer/14.5.0/basic/H_WEB_SERVICES_WEB_DOMINO_DESIGNER.html). HCL bundles it, so HCL patches its own copy and ships it as a Domino fixpack.
 - **Not exposed out of the box**: the bulletin's own words, "The issue is not exposed out of the box." Only an NSF deployed with a custom Web Service Provider opens a SOAP endpoint on Axis. No provider = nothing listening = not exposed.
 - **Affected versions**: Domino 12, 14, 14.5, 14.5.1 (earlier may be too).
-- **Fix**: Domino **14.5.1 Fixpack 2**, **14.0 Fixpack 5 Interim Fix 1**, **12.0.2 Fixpack 8 Interim Fix 1** and later. Earlier versions that can't upgrade: KB0136008. **Workaround: none.**
+- **Fix**: Domino **14.5.1 Fixpack 2**, **14.0 Fixpack 5 Interim Fix 1**, **12.0.2 Fixpack 8 Interim Fix 1** and later. Not at those levels and can't upgrade yet: swap `websvc.jar` per KB0136008 (except 14.5.1, which HCL points to FP2; see the table below). **Workaround: none.**
 - Tracked as SPR #EPORDZRTZB; bulletin published 2026-12-10, in-context score added 12-11, earlier-version fixes added 12-14.
 
 ---
@@ -78,6 +80,8 @@ This is the one to ask first. There's a single test: **do you have a custom Web 
 
 How to find them: in Domino Designer, Web Service Provider design elements live under **Code** in the application navigator; an NSF with a provider serves its WSDL from a URL on the server. Inventory your production apps for these elements and you know how big your exposure surface is.
 
+A note on version history: the Web Service design element has been around since **Domino 7.0**, so don't limit the inventory to newer systems — integration NSFs that have been running for well over a decade need checking too (HCL lists 12 / 14 / 14.5 / 14.5.1 as affected and notes that earlier versions may also be impacted). Calling out to external services [arrived in stages](https://help.hcl-software.com/dom_designer/14.5.0/basic/H_INCORPORATING_WEB_SERVICES_LIBRARY.html): in 7.0 and before you wrote your own consumer in Java, 8.0 added calls through special script libraries, and 8.5 brought today's Web Service Consumer design element.
+
 HCL's drop from 9.8 to an in-context **8.1**, changing `AC:L` (low attack complexity) to `AC:H` (high), reflects exactly this: inside Domino's usage, actually turning it into RCE still needs the right conditions — a suitable gadget class happening to be on the classpath, among others — it isn't "endpoint exists, therefore boom." But 8.1 is still High — if you have a provider, don't sit on it just because it isn't a 9.8.
 
 ### Does a Web Service Consumer count?
@@ -92,19 +96,25 @@ The practical upshot: **the fix sits in the shared parsing code, so a fixpack co
 
 ## Where it's fixed and what to do
 
-**Versions with a fix:**
+There are two ways to fix it: **install a fixpack / interim fix**, or **swap a single `websvc.jar`**. Both can come up within the same version line; what decides it is **which FP you're on right now**. Find the one row that matches your current version:
 
-| Version line | Fixed in |
-|---|---|
-| 14.5.1 | Fixpack 2 and later |
-| 14.0 | Fixpack 5 Interim Fix 1 and later |
-| 12.0.2 | Fixpack 8 Interim Fix 1 and later |
+| You're running | Recommended | If you can't upgrade yet |
+|---|---|---|
+| 14.5.1 (below FP2) | Install **14.5.1 FP2** | The KB lists no jar option; it points to FP2 |
+| 14.5 (not 14.5.1) | Upgrade to **14.5.1 FP2** | Swap the jar (14.5.x download) |
+| 14.0 FP5 | Add **IF1** | N/A, the KB points to IF1 |
+| 14.0 through 14.0 FP4 | Upgrade to **14.0 FP5**, then add **IF1** | Swap the jar (14.0.x download) |
+| 12.0.2 FP8 | Add **IF1** | N/A, the KB points to IF1 |
+| 12.0, 12.0.1, 12.0.2 through 12.0.2 FP7 | Upgrade to **12.0.2 FP8**, then add **IF1** | Swap the jar (12.0.x download) |
+| 9.x / 10.x / 11.x | Upgrade to a fixed version above | Requires **active Extended Support**; contact HCL Software Customer Support |
 
-For earlier versions you can't yet upgrade, [KB0136008](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0136008) (added to the bulletin on 12-14) gives a **real fix**, not a "just wait to upgrade":
+If you're already on 14.5.1 FP2, 14.0 FP5 IF1, 12.0.2 FP8 IF1 or later, the fix is included and there's no jar to swap.
 
-- **12.0.x / 14.0.x / 14.5.x** each get a per-version download containing a fixed `websvc.jar` — the embedded Axis / web-service-engine jar from earlier. The fix is a **manual swap**: locate `websvc.jar` (12.0.x under `<PROGDIR>\jvm\lib\ext\`, 14.0.x / 14.5 under `<PROGDIR>\ndext\`, os400 under `/qibm/proddata/lotus/dominoXXXXXX/`) → back it up → shut down Domino → replace with the matching version from the download → restart.
-- **9.x / 10.x / 11.x** have no public download — you need **active Extended Support** and must contact HCL Software Customer Support.
-- Two gotchas: this jar swap can be applied on top of existing hotfixes (no combined hotfix needed); but **applying a fixpack older than the versions above later will overwrite the fix, so you'd have to reapply it**.
+The jar-swap steps are in [KB0136008](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0136008) (added to the bulletin on 12-14). What you're replacing is the embedded Axis / web-service engine from earlier:
+
+- Locate `websvc.jar`: under `<PROGDIR>\jvm\lib\ext\` for 12.0.x, `<PROGDIR>\ndext\` for 14.0.x / 14.5, and `/qibm/proddata/lotus/dominoXXXXXX/` on os400.
+- Back it up to another directory → shut down Domino → replace it with the matching version from the download → restart.
+- Two gotchas: the swap can be applied on top of existing hotfixes (no new combined hotfix needed); but **if you later upgrade or apply a fixpack that's still below the fixed versions above, it overwrites the jar and you have to swap it again**. For example, swap the jar on 14.0 FP3, then move to FP4, and you need to redo it.
 
 **There's no workaround** — the Workarounds field says None, so don't expect to toggle a setting to block it; the practical path is the fixpack / interim fix, or the `websvc.jar` swap per KB0136008.
 
@@ -114,4 +124,4 @@ As for the upstream side, there's nothing to wait for: Apache Axis 1 is **EOL**,
 
 Worth knowing, without scaring yourself: CVE-2026-90436, the Axis flaw itself, is **already being exploited in the wild** and is in the US CISA KEV (Known Exploited Vulnerabilities) catalog; the publicly reported targets are **other** products built on Axis 1.x (such as Atlassian Confluence and N-able N-central), and there's no public report of in-the-wild attacks against Domino specifically. But it's the same engine, the flaw needs no authentication, and it's easy to scan for automatically — so "someone else's Axis is getting hit" is a reason to patch Domino's copy early, not an excuse that "it's not Domino they're hitting."
 
-Three practical steps: (1) inventory your production NSFs for Web Service Provider design elements, to settle whether you're in the exposure surface at all; (2) if you are, upgrade to the matching fixpack / interim fix per the table; (3) while you're at it, look at those externally reachable integration endpoints and ask whether they still need to be open.
+Three practical steps: (1) inventory your production NSFs for Web Service Provider design elements, to settle whether you're in the exposure surface at all; (2) if you are, find your row in the table and follow it; (3) while you're at it, look at those externally reachable integration endpoints and ask whether they still need to be open.

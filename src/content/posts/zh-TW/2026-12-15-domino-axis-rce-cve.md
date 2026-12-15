@@ -20,6 +20,8 @@ sources:
     url: "https://github.com/apache/axis-axis1-java/commit/41f3b4e8d04e310ca81f86b92630ab2c11d608bd"
   - title: "Web services in Domino Designer — HCL Domino 14.5 Designer Help(官方,Web Service provider 設計元件)"
     url: "https://help.hcl-software.com/dom_designer/14.5.0/basic/H_WEB_SERVICES_WEB_DOMINO_DESIGNER.html"
+  - title: "Creating web service consumers — HCL Domino 14.5 Designer Help(官方,7.0 / 8.0 / 8.5 各版 web service 功能的演進)"
+    url: "https://help.hcl-software.com/dom_designer/14.5.0/basic/H_INCORPORATING_WEB_SERVICES_LIBRARY.html"
 ---
 
 你大概是先看到「CVSS 9.8 affects Domino」這種標題才點進來的。9.8 是最高一檔的 critical,未授權就能遠端執行程式碼,放在 Domino 伺服器上聽起來很嚇人。
@@ -37,7 +39,7 @@ sources:
 - **為什麼 HCL 發**:Apache Axis 不是隨機的第三方套件,它是 Domino 的 [Web Service (provider) 設計元件](https://help.hcl-software.com/dom_designer/14.5.0/basic/H_WEB_SERVICES_WEB_DOMINO_DESIGNER.html)底層的 SOAP 引擎。HCL 打包了它,就由 HCL 修自己那份、以 Domino fixpack 出貨。
 - **預設不暴露**:官方原文「The issue is not exposed out of the box.」。只有部署了含自訂 Web Service Provider 的 NSF,才會開出跑在 Axis 上的 SOAP endpoint。沒有 provider = 沒有 endpoint 在聽 = 不暴露。
 - **受影響版本**:Domino 12、14、14.5、14.5.1(更早的可能也中)。
-- **修法**:Domino **14.5.1 Fixpack 2**、**14.0 Fixpack 5 Interim Fix 1**、**12.0.2 Fixpack 8 Interim Fix 1** 以後。更早、無法升級的版本走 KB0136008。**Workaround:無。**
+- **修法**:Domino **14.5.1 Fixpack 2**、**14.0 Fixpack 5 Interim Fix 1**、**12.0.2 Fixpack 8 Interim Fix 1** 以後。還沒到這些版本、又暫時升不上去的,走 KB0136008 換 `websvc.jar`(14.5.1 例外,官方指向 FP2;對照表見下)。**Workaround:無。**
 - 追蹤編號 SPR #EPORDZRTZB;公告 2026-12-10 初發、12-11 補 in-context 分數、12-14 補早期版本修法。
 
 ---
@@ -78,6 +80,8 @@ sources:
 
 怎麼找?在 Domino Designer 裡,Web Service Provider 設計元件歸在應用程式導覽的 **Code** 底下;一個有 provider 的 NSF,它的 WSDL 會從 server 上一個 URL 對外提供。盤點你的 production 應用有沒有這類元件,就知道暴露面有多大。
 
+一個版本脈絡:Web Service 設計元件從 **Domino 7.0** 就有了,盤點時別只看新系統,那些跑了十幾年的老整合 NSF 一樣要翻(HCL 的受影響清單列了 12 / 14 / 14.5 / 14.5.1,也註明更早版本可能受影響)。反過來呼叫外部服務的能力則是[分段加進來的](https://help.hcl-software.com/dom_designer/14.5.0/basic/H_INCORPORATING_WEB_SERVICES_LIBRARY.html):7.0 和更早的版本要自己用 Java 寫 consumer,8.0 開始可以透過特殊的 script library 呼叫,8.5 才有現在的 Web Service Consumer 設計元件。
+
 HCL 把 in-context 分數從 9.8 降到 **8.1**,把 `AC:L`(低攻擊複雜度)改成 `AC:H`(高),反映的也正是這件事:在 Domino 的用法下,要真的打成 RCE,攻擊者還需要 classpath 上剛好有一個合適的 gadget 類別等條件,不是「有 endpoint 就一定爆」。但 8.1 仍是 High——有 provider 的環境別因為「不是 9.8」就拖。
 
 ### 那 Web Service 消費者(consumer)算嗎?
@@ -92,19 +96,25 @@ HCL 把 in-context 分數從 9.8 降到 **8.1**,把 `AC:L`(低攻擊複雜度)�
 
 ## 修在哪、怎麼處理
 
-**有修正的版本**:
+修法有兩種:**裝 fixpack / interim fix**,或**只換一支 `websvc.jar`**。同一條版本線兩種都可能出現,差別在你**現在跑到哪個 FP**。用目前的版本找到自己那一列就好:
 
-| 版本線 | 修正落在 |
-|---|---|
-| 14.5.1 | Fixpack 2 以後 |
-| 14.0 | Fixpack 5 Interim Fix 1 以後 |
-| 12.0.2 | Fixpack 8 Interim Fix 1 以後 |
+| 你現在跑的版本 | 建議做法 | 暫時升不上去時 |
+|---|---|---|
+| 14.5.1(還沒到 FP2) | 裝 **14.5.1 FP2** | KB 沒列換 jar 的選項,直接指向 FP2 |
+| 14.5(不是 14.5.1) | 升到 **14.5.1 FP2** | 換 jar(14.5.x 下載包) |
+| 14.0 FP5 | 加裝 **IF1** | 不適用,KB 直接指向 IF1 |
+| 14.0 ~ 14.0 FP4 | 升到 **14.0 FP5**,再裝 **IF1** | 換 jar(14.0.x 下載包) |
+| 12.0.2 FP8 | 加裝 **IF1** | 不適用,KB 直接指向 IF1 |
+| 12.0、12.0.1、12.0.2 ~ 12.0.2 FP7 | 升到 **12.0.2 FP8**,再裝 **IF1** | 換 jar(12.0.x 下載包) |
+| 9.x / 10.x / 11.x | 升到上面有修正的版本 | 要有 **active Extended Support**,聯絡 HCL Software Customer Support 取得 |
 
-更早、目前還升不上去的版本,HCL 在 [KB0136008](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0136008)(公告 12-14 補上的)給了**真的解法**,不是叫你乾等升級:
+已經在 14.5.1 FP2、14.0 FP5 IF1、12.0.2 FP8 IF1 或更新版本的,修正已經在裡面,不用再換 jar。
 
-- **12.0.x / 14.0.x / 14.5.x** 各有一個對應版本的下載包,裡面是修好的 `websvc.jar`——也就是前面講的那個內嵌 Axis / web service 引擎的 jar。修的動作是**手動抽換**:找到 `websvc.jar`(12.0.x 在 `<PROGDIR>\jvm\lib\ext\`、14.0.x / 14.5 在 `<PROGDIR>\ndext\`、os400 在 `/qibm/proddata/lotus/dominoXXXXXX/`)→ 備份 → 關掉 Domino → 換成下載包裡對應版本 → 重啟。
-- **9.x / 10.x / 11.x** 沒有公開下載,要有 **active Extended Support**、聯絡 HCL Software Customer Support 才拿得到。
-- 兩個坑:這個換 jar 的修正可以疊在既有 hotfix 上(不必重做 combined hotfix);但**日後若套用比上面版本更舊的 fixpack,會把這個修正蓋掉、得重新套一次**。
+換 jar 的步驟在 [KB0136008](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0136008)(公告 12-14 補上的),換的就是前面講的那個內嵌 Axis / web service 引擎:
+
+- 找到 `websvc.jar`:12.0.x 在 `<PROGDIR>\jvm\lib\ext\`,14.0.x / 14.5 在 `<PROGDIR>\ndext\`,os400 在 `/qibm/proddata/lotus/dominoXXXXXX/`。
+- 備份到別的目錄 → 關掉 Domino → 換成下載包裡對應版本的 jar → 重啟。
+- 兩個坑:換 jar 可以疊在既有 hotfix 上(不必重做 combined hotfix);但**日後若升級或套用 fixpack,而目標版本還沒到上面那幾個修正版,jar 會被蓋回去,得重新換一次**。例如 14.0 FP3 換過 jar、之後升到 FP4,就要再換一次。
 
 **沒有 workaround**——官方 Workarounds 欄就寫 None,所以不要指望「關個設定」擋掉,務實的路就是上 fixpack / interim fix,或照 KB0136008 換 `websvc.jar`。
 
@@ -114,4 +124,4 @@ HCL 修的做法,對應上游其實沒得等:Apache Axis 1 已經 **EOL**,Apache
 
 值得知道、但別自己嚇自己:CVE-2026-90436 這個 Axis 漏洞本身**已經被實際利用**,也進了美國 CISA 的 KEV(Known Exploited Vulnerabilities)清單;公開回報的受攻擊目標是**其他**以 Axis 1.x 為基礎的產品(例如 Atlassian Confluence、N-able N-central),目前沒有針對 Domino 的在野攻擊公開報告。但引擎是同一個,加上這洞不需驗證、又好自動化掃,「別人家的 Axis 被打」是你該趁早把 Domino 這份也補掉的理由,不是「反正打的不是 Domino」的藉口。
 
-務實的三步:① 盤點 production NSF 有沒有 Web Service Provider 設計元件,先確定自己在不在暴露面;② 在的,照上表升到對應 fixpack / interim fix;③ 趁這次順手看看那些對外開放的整合 endpoint,是不是真的還需要開著。
+務實的三步:① 盤點 production NSF 有沒有 Web Service Provider 設計元件,先確定自己在不在暴露面;② 在的,照上表找到自己那一列處理;③ 趁這次順手看看那些對外開放的整合 endpoint,是不是真的還需要開著。

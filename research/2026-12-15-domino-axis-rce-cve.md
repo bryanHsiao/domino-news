@@ -122,6 +122,17 @@ updated: 2026-12-15
 - 旁證:修法=換 `websvc.jar` 再次印證「websvc.jar = Domino 內嵌 Axis 引擎」。
 補進文章「修在哪」節 + 把 KB0136008 加成 inline link + source（連結變 4 URL×25%）。
 
+## 修復表改寫 + 版本史更正（使用者指出版本重疊）
+
+- 重讀 KB0136008 / KB0135975 原文（內建瀏覽器）。KB 表格每列附註界線：12.0.x「For 12.0.2 Fixpack 8, see
+  the Interim Fix」、14.0.x「For 14.0 Fixpack 5, see the Interim Fix」、14.5.x「For 14.5.1, see the Fixpack 2」。
+  → 14.0 FP5 / 12.0.2 FP8 / 14.5.1 走 FP/IF；同版本線更舊的 FP 才走換 jar。改成以「現在跑的版本」查表。
+  表中「建議做法」= KB 的「strongly encouraged to keep current」+ 修正版清單；FP3→FP4 例子是由
+  「Upgrading or applying fixpacks with versions earlier than those listed above will overwrite」推得。
+- 版本史更正：草稿（未 commit）寫「8.5 之前得手刻 Java」是錯的。官方 H_INCORPORATING_WEB_SERVICES_LIBRARY：
+  7.0 引入 Web Service 設計元件、7.0 以前可自寫 Java consumer、**8.0 可透過特殊 script library 呼叫**、
+  8.5 才是 Web Service Consumer 元件。同時拿掉「2005 / 近 20 年」與「這就是 HCL 補那句的原因」（無來源）。
+
 ## 異動日誌
 
 - 2026-12-15 建檔 / 使用者貼 KB + 追問查證 / 主源瀏覽器 render 逐字 + keystone 獨立查證 +
