@@ -1,7 +1,7 @@
 ---
 title: "SSJS 在 rich text 裡做表格:欄數建立時就定死,之後只能加列、顏色走色盤"
 description: "在 XPages 後端用 SSJS 往 rich text 塞一張表格,靠 RichTextItem.appendTable 建、RichTextTable 這個類別改。這篇講幾個會絆人的點:表格不是直接 new 出來的,是 appendTable(rows, columns) 建、或用 navigator 以 RTELEM_TYPE_TABLE 取既有的;ColumnCount / RowCount 是唯讀、欄數在建立時就固定、之後只有 addRow 能加列沒有加欄的方法;addRow 的 targetrow 參數 1 是第一列、0 是第一列之前;顏色走 Domino 色盤要配 ColorObject;labels 參數會讓它變成 tabbed 表格。"
-pubDate: 2026-12-19T07:30:00+08:00
+pubDate: 2026-12-20T07:30:00+08:00
 lang: zh-TW
 tags:
   - "XPages"

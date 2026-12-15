@@ -1,7 +1,7 @@
 ---
 title: "Walking rich text in Java: getNextElement returns a Base you cast, and the navigator and elements need recycle"
 description: "Walking a rich text item in back-end Domino Java (an agent, a servlet, an XPages managed bean): use RichTextNavigator as a cursor to find elements, use RichTextRange to select and change a span. This covers the Java-side concerns: getNextElement returns lotus.domino.Base, so you cast it to RichTextTable and the like; the whole chain throws NotesException; the navigator, the range, and the elements you retrieve are all back-end objects you recycle; plus the cross-language trap — pass TEXTPARAGRAPH / TEXTRUN / TABLECELL to the get family and it throws, text goes through the range, and findandReplace is lowercase with an int (replacement count) return."
-pubDate: 2026-12-16T07:30:00+08:00
+pubDate: 2026-12-17T07:30:00+08:00
 lang: en
 slug: java-richtext-navigator
 tags:

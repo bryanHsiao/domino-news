@@ -1,7 +1,7 @@
 ---
 title: "Styling rich text in SSJS: setBold takes a constant, not true, and color is a 240-entry palette, not RGB"
 description: "Applying formatting to rich text from XPages back-end SSJS (bold, font size, color) goes through the RichTextStyle class, with ColorObject for color. This covers the traps: setBold takes the int constant RichTextStyle.YES / NO, not a boolean true; a freshly created style has every attribute set to STYLE_NO_CHANGE, so appendStyle only touches what you explicitly set and is a going-forward 'mode', not a selection; rich text color is a 0–240 Domino palette index, not RGB, so from an RGB value you go through ColorObject.setRGB which snaps to the nearest palette color; and the SSJS property names are Color / Font / StrikeThrough, different from LotusScript's NotesColor / NotesFont."
-pubDate: 2026-12-17T07:30:00+08:00
+pubDate: 2026-12-18T07:30:00+08:00
 lang: en
 tags:
   - "XPages"

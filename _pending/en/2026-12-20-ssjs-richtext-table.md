@@ -1,7 +1,7 @@
 ---
 title: "Tables in rich text from SSJS: columns are fixed at creation, you can only add rows, and color is a palette"
 description: "Putting a table into rich text from XPages back-end SSJS: build it with RichTextItem.appendTable, change it with the RichTextTable class. The traps: you don't new a RichTextTable, you appendTable(rows, columns) or get an existing one from a navigator with RTELEM_TYPE_TABLE; ColumnCount / RowCount are read-only, the column count is fixed at creation, and only addRow adds rows — there's no addColumn; addRow's targetrow is 1 for the first row and 0 for before the first row; color is a Domino palette via ColorObject; and the labels parameter turns it into a tabbed table."
-pubDate: 2026-12-19T07:30:00+08:00
+pubDate: 2026-12-20T07:30:00+08:00
 lang: en
 tags:
   - "XPages"

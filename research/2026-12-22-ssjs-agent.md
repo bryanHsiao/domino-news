@@ -2,7 +2,7 @@
 slug: ssjs-agent
 title: "SSJS 觸發既有 agent:runOnServer 回 int(0=成功),run 回 void;參數走 ParameterDocID"
 lang: zh-TW · en
-pubDate: 2026-12-21T07:30:00+08:00
+pubDate: 2026-12-22T07:30:00+08:00
 tags: ["XPages", "SSJS"]
 status: staged
 requester: 使用者（12/15–22 技術文排程，第 7 篇）
@@ -13,7 +13,7 @@ created: 2026-12-21
 updated: 2026-12-21
 ---
 
-# Research trail — ssjs-agent (2026-12-21)
+# Research trail — ssjs-agent (2026-12-22)
 
 **Topic**: 從 XPages SSJS 觸發既有 agent(重用後端邏輯)。點亮 `/map/` 的 Agent(SSJS 旗)。
 招牌坑:`run()` 回 void(拿不到成功與否)、`runOnServer()` 回 int(0=成功);文件把 run 定位在
@@ -69,3 +69,4 @@ Notes client / IIOP,要在 server 跑且知道結果用 runOnServer;參數不是
 
 - 2026-12-21 建檔 / 研究(JS reference 5 頁)/ 雙語稿 / humanizer / 標題 /
   獨立審查(Opus 4.8 WebFetch-only,PASS)/ 進 _pending —— 本 session
+- 2026-12-15 發布日順延一天(使用者要求,12/16 改發遊戲文與 HashPassword 文)

@@ -1,7 +1,7 @@
 ---
 title: "從 SSJS 盤點 view 的欄位設計:field 欄的 Formula 是空字串,formula 欄的 ItemName 是 $1"
 description: "想從 XPages 後端用 SSJS 把一個 view 的欄位設計讀出來做盤點(哪幾欄是欄位、哪幾欄是公式、排序怎麼設),靠 NotesViewColumn 這個類別,用 View.getColumns() 取。這篇講讀設計時會絆人的點:一欄可能是『欄位』『簡單函式』或『公式』三種,IsField 只有純欄位才 true(@Trim(Subject) 算公式、Subject 才算欄位);一個 field 欄的 Formula 回空字串、formula 欄的 Formula 才回公式;而 formula 欄的 ItemName 不是欄名、是 $1 / $2 這種自動名。所以要知道『這欄顯示什麼』,得先看 IsField 再決定讀 ItemName 還是 Formula。"
-pubDate: 2026-12-20T07:30:00+08:00
+pubDate: 2026-12-21T07:30:00+08:00
 lang: zh-TW
 tags:
   - "XPages"

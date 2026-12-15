@@ -1,7 +1,7 @@
 ---
 title: "Java 給 rich text 上格式:getBold 回的是 int 常數不是 boolean,style 和 colorObject 都要 recycle"
 description: "在 Domino 後端 Java(agent、servlet、managed bean)裡給 rich text 套格式:RichTextStyle 管粗體 / 字級 / 顏色,ColorObject 管色。這篇講 Java 這端的點:createRichTextStyle 與 setBold 都 throws NotesException;getBold() 回的是 int、要拿 RichTextStyle.YES / NO / STYLE_NO_CHANGE 去比,不能當 boolean;style 和 colorObject 是後端物件要 recycle;以及跨語言共通的——新建 style 全屬性是 STYLE_NO_CHANGE、appendStyle 是往後套用的模式、顏色是 0–240 色盤索引不是 RGB。"
-pubDate: 2026-12-18T07:30:00+08:00
+pubDate: 2026-12-19T07:30:00+08:00
 lang: zh-TW
 tags:
   - "Java"

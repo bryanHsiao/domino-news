@@ -2,7 +2,7 @@
 slug: ssjs-viewcolumn
 title: "SSJS 盤一支 view 的欄位設計:IsField 先分流,欄位欄的 Formula 是空字串、公式欄的 ItemName 是 $1/$2"
 lang: zh-TW · en
-pubDate: 2026-12-20T07:30:00+08:00
+pubDate: 2026-12-21T07:30:00+08:00
 tags: ["XPages", "SSJS"]
 status: staged
 requester: 使用者（12/15–22 技術文排程，第 6 篇）
@@ -13,7 +13,7 @@ created: 2026-12-20
 updated: 2026-12-20
 ---
 
-# Research trail — ssjs-viewcolumn (2026-12-20)
+# Research trail — ssjs-viewcolumn (2026-12-21)
 
 **Topic**: NotesViewColumn 在 SSJS 這端讀 view 的欄位設計(盤點情境)。點亮 `/map/` 的
 NotesViewColumn(SSJS 旗)。招牌坑:`getColumns()` 回 `java.util.Vector`、左到右;判斷欄位
@@ -67,3 +67,4 @@ NotesViewColumn(SSJS 旗)。招牌坑:`getColumns()` 回 `java.util.Vector`、�
 
 - 2026-12-20 建檔 / 研究(JS reference 5 頁)/ 雙語稿 / humanizer / 標題 /
   獨立審查(Opus 4.8 WebFetch-only,PASS)/ 進 _pending —— 本 session
+- 2026-12-15 發布日順延一天(使用者要求,12/16 改發遊戲文與 HashPassword 文)

@@ -1,7 +1,7 @@
 ---
 title: "SSJS 給 rich text 上格式:setBold 吃的是常數不是 true,顏色是 240 色盤不是 RGB"
 description: "在 XPages 後端用 SSJS 給 rich text 套格式(粗體、字級、顏色),靠 RichTextStyle 這個類別,顏色再配 ColorObject。這篇講幾個會絆人的點:setBold 收的是 int 常數 RichTextStyle.YES / NO,不是 boolean true;一個新建的 style 每個屬性都是 STYLE_NO_CHANGE,appendStyle 只動你明寫的那幾項、是個往後套用的『模式』不是選取區;rich text 的顏色是 0–240 的 Domino 色盤索引、不是 RGB,要從 RGB 來得用 ColorObject.setRGB 去就近對應;還有 SSJS 的屬性名是 Color / Font / StrikeThrough,跟 LotusScript 的 NotesColor / NotesFont 不同。"
-pubDate: 2026-12-17T07:30:00+08:00
+pubDate: 2026-12-18T07:30:00+08:00
 lang: zh-TW
 tags:
   - "XPages"

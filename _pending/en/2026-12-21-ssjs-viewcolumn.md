@@ -1,7 +1,7 @@
 ---
 title: "Auditing a view's column design from SSJS: a field column's Formula is empty, a formula column's ItemName is $1"
 description: "Reading a view's column design from XPages back-end SSJS for an inventory (which columns are fields, which are formulas, how sorting is set) goes through NotesViewColumn, fetched via View.getColumns(). The traps when you read the design: a column can be a field, a simple function, or a formula, and IsField is true only for a plain field (@Trim(Subject) is a formula, Subject is a field); a field column's Formula returns an empty string, while a formula column's Formula returns the formula; and a formula column's ItemName is not a field name but an auto-name like $1 / $2. So to know what a column shows, check IsField first, then read ItemName or Formula accordingly."
-pubDate: 2026-12-20T07:30:00+08:00
+pubDate: 2026-12-21T07:30:00+08:00
 lang: en
 tags:
   - "XPages"

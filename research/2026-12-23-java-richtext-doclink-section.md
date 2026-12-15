@@ -2,7 +2,7 @@
 slug: java-richtext-doclink-section
 title: "Java 做 rich text 的 doclink 與 section:appendDocLink 單一多型參數、beginSection/endSection 包夾"
 lang: zh-TW · en
-pubDate: 2026-12-22T07:30:00+08:00
+pubDate: 2026-12-23T07:30:00+08:00
 tags: ["Java"]
 status: staged
 requester: 使用者（12/15–22 技術文排程，第 8 篇／收尾）
@@ -13,7 +13,7 @@ created: 2026-12-22
 updated: 2026-12-22
 ---
 
-# Research trail — java-richtext-doclink-section (2026-12-22)
+# Research trail — java-richtext-doclink-section (2026-12-23)
 
 **Topic**: RichTextDoclink + RichTextSection 的 **Java 版**(12/15–22 系列收尾)。點亮 `/map/`
 的 NotesRichTextDocLink + NotesRichTextSection(Java 旗)。脊椎:兩種結構區塊建立方式不對稱——
@@ -69,3 +69,4 @@ doclink 用 `appendDocLink`(第一參數 linkTo 同吃 Database/View/Document)�
 
 - 2026-12-22 建檔 / 研究(3 個 Java 頁 + 2 個 LS 方法頁)/ 雙語稿 / humanizer / 標題 /
   獨立審查(Opus 4.8 WebFetch-only,PASS)/ 進 _pending —— 本 session（12/15–22 系列收尾）
+- 2026-12-15 發布日順延一天(使用者要求,12/16 改發遊戲文與 HashPassword 文)

@@ -2,7 +2,7 @@
 slug: ssjs-richtext-table
 title: "SSJS 建 rich text 表格:沒有建構子,用 appendTable;欄數建立時固定"
 lang: zh-TW · en
-pubDate: 2026-12-19T07:30:00+08:00
+pubDate: 2026-12-20T07:30:00+08:00
 tags: ["XPages", "SSJS"]
 status: staged
 requester: 使用者（12/15–22 技術文排程，第 5 篇）
@@ -13,7 +13,7 @@ created: 2026-12-19
 updated: 2026-12-19
 ---
 
-# Research trail — ssjs-richtext-table (2026-12-19)
+# Research trail — ssjs-richtext-table (2026-12-20)
 
 **Topic**: RichTextTable 在 SSJS 這端建立 / 讀取。點亮 `/map/` 的 NotesRichTextTable(SSJS 旗)。
 招牌坑:沒有建構子(用 `appendTable(rows,columns)` 或 navigator RTELEM_TYPE_TABLE 取)、
@@ -71,3 +71,4 @@ targetrow 1=第一列 / 0=第一列之前、顏色走 ColorObject、labels 參�
 
 - 2026-12-19 建檔 / 研究(JS 6 頁 + LS class 頁)/ 雙語稿 / humanizer / 標題 /
   獨立審查(Opus 4.8 WebFetch-only,ISSUES→已修 TABLESTYLE 值歸屬)/ 進 _pending —— 本 session
+- 2026-12-15 發布日順延一天(使用者要求,12/16 改發遊戲文與 HashPassword 文)

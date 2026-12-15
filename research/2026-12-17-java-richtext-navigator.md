@@ -2,7 +2,7 @@
 slug: java-richtext-navigator
 title: "Java 走訪 rich text:getNextElement 回 Base 要 cast,navigator 和元素都得 recycle"
 lang: zh-TW · en
-pubDate: 2026-12-16T07:30:00+08:00
+pubDate: 2026-12-17T07:30:00+08:00
 tags: ["Java"]
 status: staged
 requester: 使用者（12/15–22 技術文排程，第 2 篇；navigator 主題的 Java 配對版）
@@ -13,7 +13,7 @@ created: 2026-12-16
 updated: 2026-12-16
 ---
 
-# Research trail — java-richtext-navigator (2026-12-16)
+# Research trail — java-richtext-navigator (2026-12-17)
 
 **Topic**: RichTextNavigator / RichTextRange 的 **Java 版**,跟 12/15 的 SSJS 版配對。
 點亮 `/map/` 的 NotesRichTextNavigator + NotesRichTextRange(Java 旗)。Java 專屬脊椎:
@@ -62,3 +62,4 @@ updated: 2026-12-16
 
 - 2026-12-16 建檔 / 研究(6 個 Java 頁 + 常數頁)/ 雙語稿 / humanizer / 標題 /
   獨立審查(Opus 4.8,PASS)/ 進 _pending —— 本 session
+- 2026-12-15 發布日順延一天(使用者要求,12/16 改發遊戲文與 HashPassword 文)

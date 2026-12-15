@@ -1,7 +1,7 @@
 ---
 title: "Triggering an existing agent from SSJS: use runOnServer for a status int, run returns void; parameters go through ParameterDocID"
 description: "Triggering an existing Domino agent from XPages back-end SSJS (to reuse back-end logic) goes through NotesAgent, fetched with database.getAgent(name). The traps: run() returns void (you get no success/failure), runOnServer() returns an int (0 means success); the docs describe run() in terms of the Notes client / IIOP, so to run on the server and know the result you use runOnServer; the parameter you pass an agent isn't an in-memory document but a note ID that lands in the agent's ParameterDocID; and getAgents returns shared agents only with the database open, while getAgent returns null for a private agent you don't own."
-pubDate: 2026-12-21T07:30:00+08:00
+pubDate: 2026-12-22T07:30:00+08:00
 lang: en
 tags:
   - "XPages"

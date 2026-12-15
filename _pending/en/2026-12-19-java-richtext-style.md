@@ -1,7 +1,7 @@
 ---
 title: "Styling rich text in Java: getBold returns an int constant, not a boolean, and the style and colorObject need recycle"
 description: "Applying formatting to rich text in back-end Domino Java (an agent, a servlet, a managed bean): RichTextStyle for bold / size / color, ColorObject for color. This covers the Java-side concerns: createRichTextStyle and setBold throw NotesException; getBold() returns an int you compare against RichTextStyle.YES / NO / STYLE_NO_CHANGE, not a boolean; the style and colorObject are back-end objects you recycle; plus the cross-language facts — a fresh style has every attribute at STYLE_NO_CHANGE, appendStyle is a going-forward mode, and color is a 0–240 palette index, not RGB."
-pubDate: 2026-12-18T07:30:00+08:00
+pubDate: 2026-12-19T07:30:00+08:00
 lang: en
 tags:
   - "Java"

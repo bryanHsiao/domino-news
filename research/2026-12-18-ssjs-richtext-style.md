@@ -2,7 +2,7 @@
 slug: ssjs-richtext-style
 title: "SSJS 給 rich text 上格式:setBold 吃常數不是 true,顏色是色盤不是 RGB"
 lang: zh-TW · en
-pubDate: 2026-12-17T07:30:00+08:00
+pubDate: 2026-12-18T07:30:00+08:00
 tags: ["XPages", "SSJS"]
 status: staged
 requester: 使用者（12/15–22 技術文排程，第 3 篇）
@@ -13,7 +13,7 @@ created: 2026-12-17
 updated: 2026-12-17
 ---
 
-# Research trail — ssjs-richtext-style (2026-12-17)
+# Research trail — ssjs-richtext-style (2026-12-18)
 
 **Topic**: RichTextStyle + ColorObject 在 SSJS 這端套格式。點亮 `/map/` 的
 NotesRichTextStyle + NotesColorObject(SSJS 旗)。招牌坑:`setBold` 吃 int 常數
@@ -75,3 +75,4 @@ NotesRichTextStyle + NotesColorObject(SSJS 旗)。招牌坑:`setBold` 吃 int �
 - 2026-12-17 建檔 / 研究(JS reference 8 頁 + Bold 型別先行 fetch)/ 雙語稿 / humanizer /
   標題 / 獨立審查(Opus 4.8 WebFetch-only,ISSUES→已修 STYLE_NO_CHANGE 歸屬)/ 進 _pending
   —— 本 session
+- 2026-12-15 發布日順延一天(使用者要求,12/16 改發遊戲文與 HashPassword 文)

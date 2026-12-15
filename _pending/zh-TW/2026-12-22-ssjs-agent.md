@@ -1,7 +1,7 @@
 ---
 title: "從 SSJS 觸發既有 agent:要狀態用 runOnServer 回 int,run 回 void;參數靠 ParameterDocID 傳"
 description: "想在 XPages 後端用 SSJS 觸發一支既有的 Domino agent(重用後端邏輯),靠 NotesAgent 這個類別,用 database.getAgent(name) 取。這篇講幾個會絆人的點:run() 回 void(拿不到成功與否),runOnServer() 回 int(0 代表成功);官方對 run() 描述的是 Notes client / IIOP 情境,要在伺服器端跑、又要知道結果,該用 runOnServer;傳給 agent 的參數不是直接塞一份記憶體文件,而是給一個 note ID、進到 agent 的 ParameterDocID;還有 getAgents 只回 shared agent 且 database 要開著、getAgent 對你無權的私有 agent 回 null。"
-pubDate: 2026-12-21T07:30:00+08:00
+pubDate: 2026-12-22T07:30:00+08:00
 lang: zh-TW
 tags:
   - "XPages"

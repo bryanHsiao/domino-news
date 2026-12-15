@@ -1,7 +1,7 @@
 ---
 title: "Java 在 rich text 裡做 doclink 與 section:一個用 appendDocLink 單一參數建、一個用 beginSection/endSection 包夾"
 description: "在 Domino 後端 Java 裡,rich text 除了文字和表格,還有兩種結構區塊:doclink(連到文件 / view / 資料庫)和可折疊 section。這篇講 RichTextDoclink 和 RichTextSection 這兩個類別:建立方式不對稱——doclink 用 RichTextItem.appendDocLink,第一個參數同時吃 Document / View / Database 三種;section 用 beginSection + endSection 包夾、而且不能包既有內容。讀取都走 navigator(RTELEM_TYPE_DOCLINK / SECTION)取回再 cast。還有 doclink 的 remove 與 removeLinkage 差在哪、section 的 BarColor 標唯讀卻有 setBarColor 這個文件不一致。"
-pubDate: 2026-12-22T07:30:00+08:00
+pubDate: 2026-12-23T07:30:00+08:00
 lang: zh-TW
 tags:
   - "Java"

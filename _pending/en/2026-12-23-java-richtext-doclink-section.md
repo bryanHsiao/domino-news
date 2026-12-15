@@ -1,7 +1,7 @@
 ---
 title: "Doclinks and sections in rich text from Java: one is built with appendDocLink's single parameter, the other wrapped by beginSection/endSection"
 description: "In back-end Domino Java, rich text has two structured blocks beyond text and tables: a doclink (to a document / view / database) and a collapsible section. This covers RichTextDoclink and RichTextSection: their creation is asymmetric — a doclink via RichTextItem.appendDocLink, whose first parameter takes a Document, a View, or a Database; a section via beginSection + endSection wrapping, which can't wrap existing content. Reading either goes through a navigator (RTELEM_TYPE_DOCLINK / SECTION) and a cast. Plus doclink's remove vs removeLinkage, and the docs' own inconsistency where RichTextSection's BarColor is marked read-only yet setBarColor exists."
-pubDate: 2026-12-22T07:30:00+08:00
+pubDate: 2026-12-23T07:30:00+08:00
 lang: en
 tags:
   - "Java"

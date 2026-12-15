@@ -1,7 +1,7 @@
 ---
 title: "Java 走訪 rich text:getNextElement 回的是 Base 要自己 cast,navigator 和元素都得 recycle"
 description: "在 Domino 後端 Java(agent、servlet、XPages managed bean)裡走訪一份 rich text:用 RichTextNavigator 當游標找元素、用 RichTextRange 選一段來改。這篇講 Java 這端的幾個點:getNextElement 回的是 lotus.domino.Base、你得自己 cast 成 RichTextTable 之類;整條鏈的方法都 throws NotesException;navigator、range 和取回的元素都是後端物件,要 recycle;還有跨語言共通的招牌坑——get 系列傳 TEXTPARAGRAPH / TEXTRUN / TABLECELL 會丟例外,文字要走 range,以及 findandReplace 的小寫拼字跟『回傳是替換次數』。"
-pubDate: 2026-12-16T07:30:00+08:00
+pubDate: 2026-12-17T07:30:00+08:00
 lang: zh-TW
 slug: java-richtext-navigator
 tags:

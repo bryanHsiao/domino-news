@@ -2,7 +2,7 @@
 slug: java-richtext-style
 title: "Java 給 rich text 上格式:setBold(int) 不是 boolean、getBold() 回 int 要跟常數比"
 lang: zh-TW · en
-pubDate: 2026-12-18T07:30:00+08:00
+pubDate: 2026-12-19T07:30:00+08:00
 tags: ["Java"]
 status: staged
 requester: 使用者（12/15–22 技術文排程，第 4 篇；RichTextStyle 的 Java 配對版）
@@ -13,7 +13,7 @@ created: 2026-12-18
 updated: 2026-12-18
 ---
 
-# Research trail — java-richtext-style (2026-12-18)
+# Research trail — java-richtext-style (2026-12-19)
 
 **Topic**: RichTextStyle + ColorObject 的 **Java 版**,跟 12/17 SSJS 版配對。點亮 `/map/`
 的 NotesRichTextStyle + NotesColorObject(Java 旗)。Java 專屬脊椎:`setBold(int)` 吃常數不是
@@ -76,3 +76,4 @@ boolean、`getBold()` 回 int 要跟 `YES`/`NO`/`STYLE_NO_CHANGE` 比(不能當 
 - 2026-12-18 建檔 / 研究(5 個 Java 頁)/ 雙語稿 / humanizer / 標題 /
   獨立審查(Opus 4.8 WebFetch-only,ISSUES→已修 ColorObject recycle 歸屬)/ 進 _pending
   —— 本 session
+- 2026-12-15 發布日順延一天(使用者要求,12/16 改發遊戲文與 HashPassword 文)
