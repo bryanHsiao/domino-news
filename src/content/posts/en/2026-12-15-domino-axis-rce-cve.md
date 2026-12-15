@@ -51,6 +51,14 @@ Two points stack up:
 
 In one line: an attacker POSTs a crafted SOAP Fault to an Axis endpoint and, without logging in, gets the server to load/run a class.
 
+## What it still takes to turn into RCE
+
+As an attack, the steps are short: the attacker POSTs a `<soap:Fault>` to a reachable Axis endpoint, with a `<detail>` containing an `<exceptionName>` (the full class name to load) and optionally a String `<data>` element (the string fed to that class's String constructor). The public write-ups stress that this request needs no valid operation, session, or credentials.
+
+The root cause is one line of code: when the old Axis loads that class, the `initialize` flag on `Class.forName` was hardcoded to `true`, so **the moment the class is loaded its static initializer runs**, before any type check happens; and if `<data>` is present, the class's String constructor is then invoked reflectively, again before the `(AxisFault)` cast. The patch commit (linked below) targets exactly this chain: it loads with `initialize=false` and gates the constructor call behind `AxisFault.class.isAssignableFrom(...)` to reject non-AxisFault classes.
+
+But there's a limit, and it's why HCL pushes the in-context score down to **8.1 / AC:H**: the attacker **can't load arbitrary code, only a class already on the target's classpath**. Turning it into real RCE means finding a "gadget" — a class whose static initializer or String constructor has a manipulable side effect (the example the security world keeps citing is Spring's `ClassPathXmlApplicationContext`, which fetches and loads a remote bean definition when handed a URL). So there's no universal copy-paste PoC; whether it lands, and how far, depends on what's on that Domino app's classpath, and the advisory ships no PoC. That's not a reason to shrug it off — it's in CISA KEV and rated automatable — just that "exposed" isn't the same as "already owned"; there's a gadget in between.
+
 ## Why HCL is shipping the advisory when it's an Apache component
 
 Fair question — the flaw is in Apache Axis, so why is it filed against Domino, published by HCL's PSIRT?
@@ -69,6 +77,15 @@ This is the one to ask first. There's a single test: **do you have a custom Web 
 How to find them: in Domino Designer, Web Service Provider design elements live under **Code** in the application navigator; an NSF with a provider serves its WSDL from a URL on the server. Inventory your production apps for these elements and you know how big your exposure surface is.
 
 HCL's drop from 9.8 to an in-context **8.1**, changing `AC:L` (low attack complexity) to `AC:H` (high), reflects exactly this: inside Domino's usage, actually turning it into RCE still needs the right conditions — a suitable gadget class happening to be on the classpath, among others — it isn't "endpoint exists, therefore boom." But 8.1 is still High — if you have a provider, don't sit on it just because it isn't a 9.8.
+
+### Does a Web Service Consumer count?
+
+Good question, and the answer has to be split into "confirmed" and "inferred" — because a SOAP `<Fault>` isn't only a request someone sends you, it can also be the response a service returns when you call out to it:
+
+- **Provider (you host a service) is the only direction anyone states officially, and the one being exploited.** HCL's bulletin, the public technical write-ups, and even the fix commit message all describe an attacker sending an inbound SOAP Fault to a service endpoint, force-parsed during dispatch, before authentication — the victim is the host side. The products actually hit (Confluence, N-central) are hosting products too.
+- **Consumer (you call an external service) isn't documented by any authoritative source, but the code doesn't rule it out.** The fix touches Axis's **shared** fault-parsing code (`SOAPFaultBuilder` / `SOAPFaultDetailsBuilder`), which has **no** "is this a request or a response" direction check. By that code, a consumer that calls a **malicious or compromised** remote service and gets back a crafted Fault **response** would, in theory, reach the same `Class.forName(..., true)` path. But that's **inferred from the patch, with no source confirming it**, and it also depends on whether the Axis client call sites actually take that path (I didn't verify that layer), so I won't state it as fact; HCL's own exposure wording for Domino is about hosting.
+
+The practical upshot: **the fix sits in the shared parsing code, so a fixpack covers both directions at once** — you don't have to settle "does a consumer count" to protect yourself. For prioritization: an externally, unauthenticated-reachable **Provider** is first; a pure consumer that only calls internal/fixed endpoints you trust is a much lower tier — but a consumer that reaches out to not-fully-controlled external SOAP services is worth patching in the same pass.
 
 ## Where it's fixed and what to do
 

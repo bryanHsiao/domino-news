@@ -51,6 +51,14 @@ sources:
 
 一句話:攻擊者對一個 Axis endpoint POST 一段精心構造的 SOAP Fault,就能在不登入的情況下讓伺服器載入 / 執行類別。
 
+## 真正打成 RCE 還需要什麼
+
+把它變成一次攻擊,步驟其實很短:攻擊者對一個可達的 Axis endpoint 直接 POST 一段 `<soap:Fault>`,`<detail>` 裡放一個 `<exceptionName>`(要載入的類別全名)、可選再放一個字串型的 `<data>`(要餵給該類別 String 建構子的字串)。公開拆解都強調這個請求**不需要**合法的 operation、session 或帳密。
+
+根因在一行程式:舊版 Axis 載入那個類別時,`Class.forName` 的 initialize 參數被寫死成 `true`,所以**類別一被載入,它的 static initializer 立刻跑**,而且此時還沒做任何型別檢查;若有 `<data>`,再透過反射呼叫該類別的 String 建構子,一樣在 `(AxisFault)` 轉型之前。官方的修補 commit(文末有連結)正是對著這條鏈改:載入時改傳 `initialize=false`、並在呼叫建構子前先用 `AxisFault.class.isAssignableFrom(...)` 把非 AxisFault 的類別擋掉。
+
+但有個限制,也是為什麼 HCL 把 in-context 壓到 **8.1 / AC:H**:攻擊者**不能載入任意程式碼,只能載入目標 classpath 上已經存在的類別**。要真的變成 RCE,得找到一個「gadget」——static initializer 或 String 建構子剛好有可被操控副作用的類別(資安圈常舉的例子是 Spring 的 `ClassPathXmlApplicationContext`,給它一個 URL 就會去抓並載入遠端 bean 定義檔)。所以這洞沒有「貼上就通殺」的 PoC,能不能打成、打到什麼程度,取決於那個 Domino 應用的 classpath 上裝了什麼;官方公告也沒附 PoC。這不代表可以輕忽——它已被列入 CISA KEV、也被評為可自動化,只是說「暴露 ≠ 一定被打穿」,中間還隔著一個 gadget。
+
 ## 為什麼是 HCL 在發公告,明明是 Apache 的東西
 
 這是個合理的疑問——漏洞在 Apache Axis,為什麼掛 Domino、由 HCL 的 PSIRT 發?
@@ -69,6 +77,15 @@ sources:
 怎麼找?在 Domino Designer 裡,Web Service Provider 設計元件歸在應用程式導覽的 **Code** 底下;一個有 provider 的 NSF,它的 WSDL 會從 server 上一個 URL 對外提供。盤點你的 production 應用有沒有這類元件,就知道暴露面有多大。
 
 HCL 把 in-context 分數從 9.8 降到 **8.1**,把 `AC:L`(低攻擊複雜度)改成 `AC:H`(高),反映的也正是這件事:在 Domino 的用法下,要真的打成 RCE,攻擊者還需要 classpath 上剛好有一個合適的 gadget 類別等條件,不是「有 endpoint 就一定爆」。但 8.1 仍是 High——有 provider 的環境別因為「不是 9.8」就拖。
+
+### 那 Web Service 消費者(consumer)算嗎?
+
+好問題,而且答案得分「確認的」和「推論的」兩層講——因為 SOAP `<Fault>` 不只會是「別人送進來的請求」,也可以是「你呼叫出去、對方回給你的回應」:
+
+- **Provider(你 host 服務)是官方唯一明講、也是在野被打的方向。** HCL 公告、公開技術拆解、連修補 commit 的訊息,講的都是「攻擊者送一個 inbound SOAP Fault 到服務 endpoint、在 dispatch 階段被強制解析、早於驗證」——受害的是 host 那一端。實際被打的 Confluence、N-central 也都是 host 型產品。
+- **Consumer(你呼叫外部服務)目前沒有任何權威來源記載,但程式碼上無法排除。** 修補改到的是 Axis **收發共用**的 fault 解析程式(`SOAPFaultBuilder` / `SOAPFaultDetailsBuilder`),裡面**沒有**「這是請求還是回應」的方向判斷。照這段程式碼推,一個 consumer 去呼叫**惡意或被入侵的**遠端服務、對方回一個構造好的 Fault **回應**,理論上會走到同一段 `Class.forName(..., true)`。但這是**從修補程式碼推的、沒有來源證實**,也要看 Axis client 端的呼叫點是否真的走那條路(我沒驗到那一層),所以不當成事實講;HCL 對 Domino 的暴露面描述也是講 host。
+
+務實結論:**修補打在收發共用的那段程式碼上,所以升 fixpack 兩個方向一起補掉了**——你不必先釐清「consumer 到底算不算」才能保護自己。排優先序時:對外、未授權可達的 **Provider** 第一優先;純當 consumer、而且只呼叫你信任的內部 / 固定對象的,風險層級低很多,但「會去呼叫不完全受控的外部 SOAP 服務」的 consumer,仍建議一起當作要補的對象。
 
 ## 修在哪、怎麼處理
 

@@ -83,7 +83,37 @@ updated: 2026-12-15
   — 標題就把「你要不要慌」的答案給了,對齊 eMudhra（9.1 那篇）的誠實切角慣例。
   en:`Domino's Apache Axis RCE (CVE-2026-90436): 9.8 is the upstream score, Domino's own is 8.1 — and it's not exposed out of the box`
 
+## 追加查證（使用者二問：怎麼被利用 + consumer 算嗎）
+
+使用者追問「他會怎麼被利用」「用 Web Service 消費者算嗎」。兩次獨立 web-fetch 查證：
+
+- **攻擊方向**（ostorlab / mallory.ai / nflo 三篇技術拆解）：三篇**一致只描述 server/provider
+  方向**——攻擊者送 inbound SOAP Fault 到可達 endpoint、dispatch 階段強制解析、早於驗證；
+  在野被打的 Confluence / N-central 都是 host 型。**沒有一篇記載 client/consumer 方向**（沉默、
+  非否定）。逐字：ostorlab「The attacker sends the fault to a reachable Axis endpoint. The
+  request does not need a valid operation, a session, or credentials.」
+- **修補 commit 程式碼**（apache/axis-axis1-java 41f3b4e .patch）：改到的是 Axis **收發共用**的
+  fault 解析碼 `org.apache.axis.message.SOAPFaultBuilder.createFault()` /
+  `SOAPFaultDetailsBuilder.setValue()`（SAX callback，非 server/servlet 套件），加
+  `AxisFault.class.isAssignableFrom(...)` gate；`ClassUtils.forName` 原本寫死
+  `Class.forName(name, true, …)`（載入即跑 static initializer），patch 改成可傳 `initialize`、
+  fault 路徑傳 `false`。commit 訊息只框 server 端「reachable pre-authentication because the
+  engine force-parses the request body during service dispatch」「An inbound SOAP <Fault>」，
+  **未提 client/response**。
+- **結論（寫進文章兩節）**：Provider = 確認、官方唯一明講、在野方向。Consumer = 無權威來源記載、
+  但程式碼共用無方向判斷 → **推論**上 consumer 收惡意回應 Fault 會走同一段，標明「從程式碼推、
+  未經來源證實、未驗 client 呼叫點」不當事實。務實：修補打在共用碼 → fixpack 兩方向一起補，
+  排序 provider 優先、呼叫不受控外部的 consumer 一起補。符合 [[feedback_no_vague_community_consensus]]
+  的「確認 vs 推論分清楚」。
+- **exploitation 細節**（寫進「真正打成 RCE 還需要什麼」節）：payload = `<soap:Fault>` 帶
+  `<exceptionName>`（類別全名）+ 可選 String `<data>`（餵 String 建構子）；根因 forName
+  initialize=true；需 classpath 上有 gadget（舉例 Spring `ClassPathXmlApplicationContext`）；
+  無通殺 PoC → 對應 in-context 8.1/AC:H；已在 CISA KEV、評為 automatable。
+
 ## 異動日誌
 
 - 2026-12-15 建檔 / 使用者貼 KB + 追問查證 / 主源瀏覽器 render 逐字 + keystone 獨立查證 +
   多方佐證 / 雙語稿（誠實切角）/ humanizer / build 驗證 / Path B 同日發 —— 本 session
+- 2026-12-15（同日續）使用者二問（怎麼被利用 / consumer 算嗎）→ 兩次獨立 web-fetch（攻擊方向
+  三篇 + 修補 commit 程式碼）→ 補「真正打成 RCE 還需要什麼」「那 consumer 算嗎」兩節 →
+  重驗（build 過、連結仍 3 URL×33%）→ 重發 —— 本 session
