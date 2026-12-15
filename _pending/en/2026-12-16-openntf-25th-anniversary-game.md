@@ -75,7 +75,7 @@ A web agent like this is normally written the same way: the request arrives thro
 
 ## Anonymous players are Readers, so who writes the score?
 
-This is the part of the design I would copy first.
+Of the whole design, this is the part I think is most worth using in your own projects.
 
 Players on a public site don't log in to Domino, so they are all anonymous. If you raised Anonymous far enough to create documents, just so scores could be saved, anyone could skip the game and write documents into the database directly.
 
