@@ -80,12 +80,13 @@ HCL 把 in-context 分數從 9.8 降到 **8.1**,把 `AC:L`(低攻擊複雜度)�
 
 ### 那 Web Service 消費者(consumer)算嗎?
 
-好問題,而且答案得分「確認的」和「推論的」兩層講——因為 SOAP `<Fault>` 不只會是「別人送進來的請求」,也可以是「你呼叫出去、對方回給你的回應」:
+好問題,因為 SOAP `<Fault>` 不只會是「別人送進來的請求」,也可以是「你呼叫出去、對方回給你的回應」。我一開始只能說「推論上可能」,後來去翻了 Axis 原始碼確認,可以把話說得更準——分三點:
 
 - **Provider(你 host 服務)是官方唯一明講、也是在野被打的方向。** HCL 公告、公開技術拆解、連修補 commit 的訊息,講的都是「攻擊者送一個 inbound SOAP Fault 到服務 endpoint、在 dispatch 階段被強制解析、早於驗證」——受害的是 host 那一端。實際被打的 Confluence、N-central 也都是 host 型產品。
-- **Consumer(你呼叫外部服務)目前沒有任何權威來源記載,但程式碼上無法排除。** 修補改到的是 Axis **收發共用**的 fault 解析程式(`SOAPFaultBuilder` / `SOAPFaultDetailsBuilder`),裡面**沒有**「這是請求還是回應」的方向判斷。照這段程式碼推,一個 consumer 去呼叫**惡意或被入侵的**遠端服務、對方回一個構造好的 Fault **回應**,理論上會走到同一段 `Class.forName(..., true)`。但這是**從修補程式碼推的、沒有來源證實**,也要看 Axis client 端的呼叫點是否真的走那條路(我沒驗到那一層),所以不當成事實講;HCL 對 Domino 的暴露面描述也是講 host。
+- **Consumer(你呼叫外部服務)在程式碼上確認會走到同一段。** 翻 Axis 原始碼:SOAP body 裡碰到 `<Fault>`,是泛用的 `BodyBuilder` 一律導向 `SOAPFaultBuilder` → `SOAPFaultDetailsBuilder` → `exceptionName` → `ClassUtils.forName`;而 `BodyBuilder` 裡**唯一**的「請求/回應」旗標只用在 RPC 分支、**不在 Fault 分支**——這段 fault 反序列化**不分方向**。client 在 `invoke()` 取回應 body 時照樣會跑它(修補 commit 也顯示:修之前這條路上的那個類別載入正是 `Class.forName(..., true)`、載入即跑 static initializer)。所以一個 consumer 去呼叫**被攻擊者控制、入侵或可被中間人竄改**的遠端服務、對方回一段構造好的 Fault,**確實**會走到那段載入類別的碼。
+- **但兩個邊界要講清楚。** 一,**沒有任何官方公告或公開分析記載 / 示範過 consumer 方向**——這是我讀原始碼得到的結論、不是官方說的,也沒有 PoC。二,它**有條件**:要那個 consumer 本來就會去呼叫不受你控制的對象,還要 Domino 的 classpath 上有合適的 gadget,不是連出去就中。
 
-務實結論:**修補打在收發共用的那段程式碼上,所以升 fixpack 兩個方向一起補掉了**——你不必先釐清「consumer 到底算不算」才能保護自己。排優先序時:對外、未授權可達的 **Provider** 第一優先;純當 consumer、而且只呼叫你信任的內部 / 固定對象的,風險層級低很多,但「會去呼叫不完全受控的外部 SOAP 服務」的 consumer,仍建議一起當作要補的對象。
+務實結論:修補打在**收發共用**的那段程式碼上,所以**升 fixpack 兩個方向一起補掉**——你不必先釐清就能自保。排優先序:對外、未授權可達的 **Provider** 第一優先;只呼叫你信任的內部 / 固定對象的 consumer 風險低很多;但**會去呼叫不完全受控外部 SOAP 服務的 consumer,照程式碼看是真的在範圍內**,要一起補,別因為「公告只講 provider」就跳過。
 
 ## 修在哪、怎麼處理
 

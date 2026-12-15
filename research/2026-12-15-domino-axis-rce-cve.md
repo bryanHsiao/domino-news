@@ -117,3 +117,14 @@ updated: 2026-12-15
 - 2026-12-15（同日續）使用者二問（怎麼被利用 / consumer 算嗎）→ 兩次獨立 web-fetch（攻擊方向
   三篇 + 修補 commit 程式碼）→ 補「真正打成 RCE 還需要什麼」「那 consumer 算嗎」兩節 →
   重驗（build 過、連結仍 3 URL×33%）→ 重發 —— 本 session
+- 2026-12-15（同日續 3）使用者要求翻 Axis client 端原始碼確認 consumer 走不走那段。web-fetch
+  讀 apache/axis-axis1-java `master`（已修樹）原始碼,**逐字確認**:`BodyBuilder.onStartChild`
+  碰 `<Fault>` 一律 `new SOAPFault` + `new SOAPFaultBuilder`,`BodyBuilder` 唯一的 `isResponse`
+  旗標只用在 RPC 分支、**不在 Fault 分支** → fault 反序列化**不分方向**;鏈 BodyBuilder → SOAPFault
+  → SOAPFaultBuilder.onStartChild（detail → SOAPFaultDetailsBuilder）→ exceptionName →
+  ClassUtils.forName 全逐字。`Call.invoke()` 的 RPC 路徑(invokeEngine)`getFirstBody()` +
+  `throw ((SOAPFault)respBody).getFault()`（此段為截斷尾的模型摘要、非全逐字,但不分方向的
+  BodyBuilder 是逐字）。**注意**:master 是已修樹,sink 已是 `forName(...,false)`+AxisFault 守衛;
+  修前 `forName(...,true)` 由先前 commit diff 佐證。**verdict CONFIRMED**:consumer 收構造 Fault
+  回應會走到同一段載入類別碼（共用、不分方向）。→ 文章 consumer 一節從「推論」升級為「源碼確認
+  在範圍內」,保留兩邊界(無官方記載/PoC;需呼叫不受控對象 + classpath 有 gadget)。重驗重發。
