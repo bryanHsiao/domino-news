@@ -65,3 +65,4 @@ updated: 2026-12-15
 - 2026-12-15 建檔、研究、雙語草稿（Opus 5.5）
 - 2026-12-15 獨立審查 ISSUES → 全數修正
 - 2026-12-15 標題自決、進 _pending
+- 2026-12-15 補 NotesSession.HashPassword 與左括號提醒，連到同日的 hashpassword-verifypassword（該段由新文的獨立審查一併核對）

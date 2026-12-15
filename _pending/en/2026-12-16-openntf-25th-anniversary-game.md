@@ -100,11 +100,13 @@ Your first save creates a random token that stays in your browser, and every lat
 
 [`@HashPassword`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_HASHPASSWORD.html) has been around since Release 6. HCL describes the result as "double digest encoded" and more secure than `@Password`. OpenNTF's post says the stored hash is salted[^salt]; HCL's page doesn't mention a salt, and the post doesn't explain how it is added.
 
-If you do the same, let the companion function [`@VerifyPassword`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_VERIFYPASSWORD.html) do the comparison instead of recomputing the hash and comparing strings. This one is from the official examples, and it returns true:
+If you do the same, LotusScript can call `NotesSession.HashPassword` directly, with no need for `Evaluate`. Let the companion function [`@VerifyPassword`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_VERIFYPASSWORD.html) (`NotesSession.VerifyPassword` in LotusScript) do the comparison instead of recomputing the hash and comparing strings. This one is from the official examples, and it returns true:
 
 ```text
 @VerifyPassword("tolstoy"; @HashPassword("tolstoy"))
 ```
+
+One thing to be careful about: when we tested the formula and Java versions on 12.0.2 FP8, a string that begins with an open parenthesis was not hashed at all. The syntax in four languages, test results and pitfalls are in [@HashPassword gives a different result every time](/domino-news/en/posts/hashpassword-verifypassword/).
 
 ## Live play is not Domino's job here
 

@@ -100,11 +100,13 @@ OpenNTF 的做法是匿名只給 Reader：可以載入遊戲、可以執行那�
 
 [`@HashPassword`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_HASHPASSWORD.html) 從 Release 6 就有了。官方說明是把字串做「double digest encoded」，比 `@Password` 安全。OpenNTF 的文章說他們存的是加鹽[^salt]的雜湊；HCL 這一頁沒有提到鹽，文章也沒說明是怎麼加的。
 
-想照著做，比對時用搭配的 [`@VerifyPassword`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_VERIFYPASSWORD.html) 就好，不用自己重算雜湊再比字串。官方範例是這樣，結果為真：
+想照著做的話，LotusScript 可以直接呼叫 `NotesSession.HashPassword`，不必繞 `Evaluate`。比對時用搭配的 [`@VerifyPassword`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_VERIFYPASSWORD.html) （LotusScript 是 `NotesSession.VerifyPassword`）就好，不要自己重算雜湊再比字串。官方範例是這樣，結果為真：
 
 ```text
 @VerifyPassword("tolstoy"; @HashPassword("tolstoy"))
 ```
+
+有個要小心的地方：我們在 12.0.2 FP8 上測公式版和 Java，左括號開頭的字串都不會被雜湊。四種語言的寫法、實測結果和陷阱，我另外寫在[《@HashPassword 每次算出來都不同》](/domino-news/posts/hashpassword-verifypassword/)。
 
 ## 即時連線不靠 Domino
 
