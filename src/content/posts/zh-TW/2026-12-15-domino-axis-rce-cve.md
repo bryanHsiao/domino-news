@@ -59,7 +59,7 @@ coverStyle: "bw-grain"
 
 ## 真正打成 RCE 還需要什麼
 
-把它變成一次攻擊,步驟其實很短:攻擊者對一個可達的 Axis endpoint 直接 POST 一段 `<soap:Fault>`,`<detail>` 裡放一個 `<exceptionName>`(要載入的類別全名)、可選再放一個字串型的 `<data>`(要餵給該類別 String 建構子的字串)。公開拆解都強調這個請求**不需要**合法的 operation、session 或帳密。
+把它變成一次攻擊,步驟其實很短:攻擊者對一個連得到的 Axis endpoint 直接 POST 一段 `<soap:Fault>`,`<detail>` 裡放一個 `<exceptionName>`(要載入的類別全名)、可選再放一個字串型的 `<data>`(要餵給該類別 String 建構子的字串)。公開拆解都強調這個請求**不需要**合法的 operation、session 或帳密。
 
 根因在一行程式:舊版 Axis 載入那個類別時,`Class.forName` 的 initialize 參數被寫死成 `true`,所以**類別一被載入,它的 static initializer 立刻跑**,而且此時還沒做任何型別檢查;若有 `<data>`,再透過反射呼叫該類別的 String 建構子,一樣在 `(AxisFault)` 轉型之前。官方的修補 commit(文末有連結)正是對著這條鏈改:載入時改傳 `initialize=false`、並在呼叫建構子前先用 `AxisFault.class.isAssignableFrom(...)` 把非 AxisFault 的類別擋掉。
 
@@ -80,11 +80,11 @@ coverStyle: "bw-grain"
 這是你最該先問的。判斷標準只有一個:**你有沒有在 production 的 NSF 裡部署自訂的 Web Service Provider 設計元件?**
 
 - **沒有** → 原廠 Domino 不會自己開 Axis 的 SOAP endpoint,沒有東西在聽,這個路徑打不到你。官方的「not exposed out of the box」講的就是這個。
-- **有** → 你有一個(或多個)跑在 Axis 上的 SOAP endpoint 對外(或對內網)可達,就落在暴露面裡。典型是那種「給外部系統串接」的整合用 NSF,開了 web service 讓對方 POST SOAP 進來。
+- **有** → 你有一個(或多個)跑在 Axis 上的 SOAP endpoint,外部(或內網)連得進來,就算有暴露。典型是那種「給外部系統串接」的整合用 NSF,開了 web service 讓對方 POST SOAP 進來。
 
 怎麼找?在 Domino Designer 裡,Web Service Provider 設計元件歸在應用程式導覽的 **Code** 底下;一個有 provider 的 NSF,它的 WSDL 會從 server 上一個 URL 對外提供。盤點你的 production 應用有沒有這類元件,就知道暴露面有多大。
 
-一個版本脈絡:Web Service 設計元件從 **Domino 7.0** 就有了,盤點時別只看新系統,那些跑了十幾年的老整合 NSF 一樣要翻(HCL 的受影響清單列了 12 / 14 / 14.5 / 14.5.1,也註明更早版本可能受影響)。反過來呼叫外部服務的能力則是[分段加進來的](https://help.hcl-software.com/dom_designer/14.5.0/basic/H_INCORPORATING_WEB_SERVICES_LIBRARY.html):7.0 和更早的版本要自己用 Java 寫 consumer,8.0 開始可以透過特殊的 script library 呼叫,8.5 才有現在的 Web Service Consumer 設計元件。
+補充一下版本歷史:Web Service 設計元件從 **Domino 7.0** 就有了,盤點時別只看新系統,那些跑了十幾年的老整合 NSF 一樣要翻(HCL 的受影響清單列了 12 / 14 / 14.5 / 14.5.1,也註明更早版本可能受影響)。反過來呼叫外部服務的能力則是[分段加進來的](https://help.hcl-software.com/dom_designer/14.5.0/basic/H_INCORPORATING_WEB_SERVICES_LIBRARY.html):7.0 和更早的版本要自己用 Java 寫 consumer,8.0 開始可以透過特殊的 script library 呼叫,8.5 才有現在的 Web Service Consumer 設計元件。
 
 HCL 把 in-context 分數從 9.8 降到 **8.1**,把 `AC:L`(低攻擊複雜度)改成 `AC:H`(高),反映的也正是這件事:在 Domino 的用法下,要真的打成 RCE,攻擊者還需要 classpath 上剛好有一個能被借用的類別(gadget)等條件,不是「有 endpoint 就一定爆」。但 8.1 仍是 High——有 provider 的環境別因為「不是 9.8」就拖。
 
@@ -92,11 +92,11 @@ HCL 把 in-context 分數從 9.8 降到 **8.1**,把 `AC:L`(低攻擊複雜度)�
 
 好問題,因為 SOAP `<Fault>` 不只會是「別人送進來的請求」,也可以是「你呼叫出去、對方回給你的回應」。我一開始只能說「推論上可能」,後來去翻了 Axis 原始碼確認,可以把話說得更準——分三點:
 
-- **Provider(你 host 服務)是官方唯一明講、也是在野被打的方向。** HCL 公告、公開技術拆解、連修補 commit 的訊息,講的都是「攻擊者送一個 inbound SOAP Fault 到服務 endpoint、在 dispatch 階段被強制解析、早於驗證」——受害的是 host 那一端。實際被打的 Confluence、N-central 也都是 host 型產品。
+- **Provider(你 host 服務)是官方唯一明講的方向,已知的真實攻擊也是打這一端。** HCL 公告、公開技術拆解、連修補 commit 的訊息,講的都是「攻擊者送一個 inbound SOAP Fault 到服務 endpoint、在 dispatch 階段被強制解析、早於驗證」——受害的是 host 那一端。實際被打的 Confluence、N-central 也都是 host 型產品。
 - **Consumer(你呼叫外部服務)在程式碼上確認會走到同一段。** 翻 Axis 原始碼:SOAP body 裡碰到 `<Fault>`,是泛用的 `BodyBuilder` 一律導向 `SOAPFaultBuilder` → `SOAPFaultDetailsBuilder` → `exceptionName` → `ClassUtils.forName`;而 `BodyBuilder` 裡**唯一**的「請求/回應」旗標只用在 RPC 分支、**不在 Fault 分支**——這段 fault 反序列化**不分方向**。client 在 `invoke()` 取回應 body 時照樣會跑它(修補 commit 也顯示:修之前這條路上的那個類別載入正是 `Class.forName(..., true)`、載入即跑 static initializer)。所以一個 consumer 去呼叫**被攻擊者控制、入侵或可被中間人竄改**的遠端服務、對方回一段構造好的 Fault,**確實**會走到那段載入類別的碼。
 - **但兩個邊界要講清楚。** 一,**沒有任何官方公告或公開分析記載 / 示範過 consumer 方向**——這是我讀原始碼得到的結論、不是官方說的,也沒有 PoC。二,它**有條件**:要那個 consumer 本來就會去呼叫不受你控制的對象,還要 Domino 上剛好裝著能被借用的類別(也就是前面說的 gadget,那把「鐵撬」),不是連出去就中。
 
-務實結論:修補打在**收發共用**的那段程式碼上,所以**升 fixpack 兩個方向一起補掉**——你不必先釐清就能自保。排優先序:對外、未授權可達的 **Provider** 第一優先;只呼叫你信任的內部 / 固定對象的 consumer 風險低很多;但**會去呼叫不完全受控外部 SOAP 服務的 consumer,照程式碼看是真的在範圍內**,要一起補,別因為「公告只講 provider」就跳過。
+務實結論:修補打在**收發共用**的那段程式碼上,所以**升 fixpack 兩個方向一起補掉**——你不必先釐清就能自保。排優先序:對外開放、不用登入就連得到的 **Provider** 第一優先;只呼叫你信任的內部 / 固定對象的 consumer 風險低很多;但**會去呼叫不完全受控外部 SOAP 服務的 consumer,照程式碼看是真的在範圍內**,要一起補,別因為「公告只講 provider」就跳過。
 
 ## 修在哪、怎麼處理
 
@@ -124,8 +124,8 @@ HCL 把 in-context 分數從 9.8 降到 **8.1**,把 `AC:L`(低攻擊複雜度)�
 
 HCL 修的做法,對應上游其實沒得等:Apache Axis 1 已經 **EOL**,Apache 明講不會為此出 1.x 修正版,官方建議是遷移到 Axis2,或自行套用[那個修補 commit](https://github.com/apache/axis-axis1-java/commit/41f3b4e8d04e310ca81f86b92630ab2c11d608bd)。HCL 等於是幫你把「打包的 Axis 打上 patch」這件事做掉了,所以升 Domino fixpack 就是你拿到修正的管道。
 
-## 一點脈絡:這個 Axis 洞在野已經被打
+## 補充背景:這個 Axis 漏洞已經有人拿來攻擊
 
-值得知道、但別自己嚇自己:CVE-2026-90436 這個 Axis 漏洞本身**已經被實際利用**,也進了美國 CISA 的 KEV(Known Exploited Vulnerabilities)清單;公開回報的受攻擊目標是**其他**以 Axis 1.x 為基礎的產品(例如 Atlassian Confluence、N-able N-central),目前沒有針對 Domino 的在野攻擊公開報告。但引擎是同一個,加上這洞不需驗證、又好自動化掃,「別人家的 Axis 被打」是你該趁早把 Domino 這份也補掉的理由,不是「反正打的不是 Domino」的藉口。
+CVE-2026-90436 **已經有真實的攻擊案例**,也被美國資安主管機關 CISA 列進 KEV(Known Exploited Vulnerabilities,已知遭利用漏洞)清單。目前公開回報被攻擊的,是**其他**同樣用到 Axis 1.x 的產品(例如 Atlassian Confluence、N-able N-central),還沒有公開報告說 Domino 因此被攻擊。但引擎是同一個,加上這洞不需驗證、又好自動化掃,「別人家的 Axis 被打」是你該趁早把 Domino 這份也補掉的理由,不是「反正打的不是 Domino」的藉口。
 
 務實的三步:① 盤點 production NSF 有沒有 Web Service Provider 設計元件,先確定自己在不在暴露面;② 在的,照上表找到自己那一列處理;③ 趁這次順手看看那些對外開放的整合 endpoint,是不是真的還需要開著。
