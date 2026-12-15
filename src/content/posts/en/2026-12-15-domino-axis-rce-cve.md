@@ -22,6 +22,8 @@ sources:
     url: "https://help.hcl-software.com/dom_designer/14.5.0/basic/H_WEB_SERVICES_WEB_DOMINO_DESIGNER.html"
   - title: "Creating web service consumers — HCL Domino 14.5 Designer Help (official; how web service support evolved across 7.0 / 8.0 / 8.5)"
     url: "https://help.hcl-software.com/dom_designer/14.5.0/basic/H_INCORPORATING_WEB_SERVICES_LIBRARY.html"
+cover: "/covers/domino-axis-rce-cve.webp"
+coverStyle: "bw-grain"
 ---
 
 You probably clicked in after seeing a "CVSS 9.8 affects Domino" headline. 9.8 is the top critical band, unauthenticated remote code execution, and on a Domino server that sounds alarming.

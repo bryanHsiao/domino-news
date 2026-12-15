@@ -22,6 +22,8 @@ sources:
     url: "https://help.hcl-software.com/dom_designer/14.5.0/basic/H_WEB_SERVICES_WEB_DOMINO_DESIGNER.html"
   - title: "Creating web service consumers — HCL Domino 14.5 Designer Help(官方,7.0 / 8.0 / 8.5 各版 web service 功能的演進)"
     url: "https://help.hcl-software.com/dom_designer/14.5.0/basic/H_INCORPORATING_WEB_SERVICES_LIBRARY.html"
+cover: "/covers/domino-axis-rce-cve.webp"
+coverStyle: "bw-grain"
 ---
 
 你大概是先看到「CVSS 9.8 affects Domino」這種標題才點進來的。9.8 是最高一檔的 critical,未授權就能遠端執行程式碼,放在 Domino 伺服器上聽起來很嚇人。
