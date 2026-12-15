@@ -48,7 +48,7 @@ Domino has had the answer built in since Release 6: `HashPassword` turns a value
 - Hash the same string twice with `@HashPassword` and **the results differ**. Compare with `@VerifyPassword`, not `=`.
 - Formula language, LotusScript, Java and SSJS all have it. In LotusScript, call `NotesSession.HashPassword` directly; there is no need for `Evaluate`.
 - **A string that begins with `(` is not hashed and comes back unchanged** (tested in formula language and Java). If you don't block it, plain text goes into the document, and it will never verify afterwards.
-- Block empty strings too: Java throws an exception, and the formula version returns a hash that later fails to verify.
+- Block empty strings too: Java and LotusScript raise an error, and the formula version returns a hash that later fails to verify.
 - The old `@Password` gives the same result every time, which makes it easier to look up. Don't use it in new code.
 
 ## The syntax in four languages
@@ -104,6 +104,7 @@ The [`@Password` page](https://help.hcl-software.com/dom_designer/14.5.1/basic/H
 |---|---|
 | `@HashPassword("(abc)")` | `(abc)` |
 | Java `hashPassword("(abc)")` | `(abc)` |
+| LotusScript `HashPassword("(abc)")` | `(abc)` |
 | `@Password("(abc)")` | `(abc)` |
 
 The first character decides it. We tried a few variations, and `@HashPassword` and Java agreed on all of them:
@@ -128,6 +129,7 @@ The price is the table above. When a user's input happens to begin with a parent
 |---|---|
 | Java `hashPassword("")` | Throws `NotesException: You must supply a String` |
 | Java `verifyPassword("", …)` | Same |
+| LotusScript `HashPassword("")` and `VerifyPassword("", "")` | Raise error 4532 with the same text, `You must supply a String` |
 | `@HashPassword("")` | Returns a normal-looking hash |
 | `@VerifyPassword("")` against that value | False |
 
@@ -135,7 +137,7 @@ The formula version is the awkward one. It raises no error and the field appears
 
 ## LotusScript example: store and check a token
 
-This blocks both traps. It was written from the official docs and not compiled or run this time; the traps themselves were measured in formula language and Java.
+This blocks both traps. We compiled and ran it on Domino 12.0.2 FP8: after storing `abc`, checking `abc` succeeds and `abd` fails; given an empty string or `(abc)`, `SaveToken` returns False and leaves no `TokenHash` on the document.
 
 ```lotusscript
 Function SaveToken(session As NotesSession, doc As NotesDocument, token As String) As Boolean
@@ -175,7 +177,7 @@ The official [`HashPassword` page](https://help.hcl-software.com/dom_designer/14
 - **Chinese text works.** 「測試密碼」 verified correctly after hashing.
 - **The formula version accepts a list.** `@HashPassword("a":"b")` returns two hashes.
 
-The test environment was Domino 12.0.2 FP8 on Linux, using a standalone Java program on the server, with formulas run through `session.evaluate`. LotusScript and SSJS were not tested this time; the syntax above follows the official docs. Other versions may behave differently, so run the cases you depend on in your own environment.
+The test environment was Domino 12.0.2 FP8 on Linux, using a standalone Java program on the server, with formulas run through `session.evaluate`. In LotusScript, an agent ran the example above plus the parenthesis and empty-string cases; the other results were not repeated there. SSJS was not tested, and its syntax follows the official docs. Other versions may behave differently, so run the cases you depend on in your own environment.
 
 ## When to use it
 

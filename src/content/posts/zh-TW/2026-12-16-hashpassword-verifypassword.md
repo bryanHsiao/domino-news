@@ -48,7 +48,7 @@ Domino 從 Release 6 就內建了解法：`HashPassword` 負責把值算成雜�
 - 同一個字串用 `@HashPassword` 算兩次，**結果不同**。比對要用 `@VerifyPassword`，不能用 `=`。
 - 公式、LotusScript、Java、SSJS 都有對應寫法。LotusScript 可以直接呼叫 `NotesSession.HashPassword`，不用繞 `Evaluate`。
 - **左括號 `(` 開頭的字串不會被雜湊，會原樣返回**（公式版和 Java 實測）。沒擋掉的話，存進文件的就是明文，而且之後怎麼驗都不會過。
-- 空字串也要先擋：Java 會丟例外，公式版算得出雜湊，但之後驗證不會過。
+- 空字串也要先擋：Java 和 LotusScript 會丟錯誤，公式版算得出雜湊，但之後驗證不會過。
 - 舊的 `@Password` 每次結果都一樣，比較容易被對照出來，新程式不要再用。
 
 ## 四種語言的寫法
@@ -104,6 +104,7 @@ REM {對的：明文在前，存好的雜湊在後};
 |---|---|
 | `@HashPassword("(abc)")` | `(abc)` |
 | Java `hashPassword("(abc)")` | `(abc)` |
+| LotusScript `HashPassword("(abc)")` | `(abc)` |
 | `@Password("(abc)")` | `(abc)` |
 
 判斷依據就是第一個字元。我們換了幾種寫法，`@HashPassword` 跟 Java 的結果一致：
@@ -128,6 +129,7 @@ REM {對的：明文在前，存好的雜湊在後};
 |---|---|
 | Java `hashPassword("")` | 丟出 `NotesException: You must supply a String` |
 | Java `verifyPassword("", …)` | 同上 |
+| LotusScript `HashPassword("")`、`VerifyPassword("", "")` | 丟出錯誤 4532，訊息同樣是 `You must supply a String` |
 | `@HashPassword("")` | 算得出一個正常長相的雜湊 |
 | `@VerifyPassword("")` 比對上面那個值 | False |
 
@@ -135,7 +137,7 @@ REM {對的：明文在前，存好的雜湊在後};
 
 ## LotusScript 範例：存 token 與驗 token
 
-下面這段把兩個陷阱一起擋掉。它是依官方文件寫的，這次沒有實際編譯執行；兩個陷阱則是在公式版和 Java 上測到的。
+下面這段把兩個陷阱一起擋掉，已經在 Domino 12.0.2 FP8 上編譯並執行過：存 `abc` 之後，用 `abc` 驗得過、`abd` 驗不過；傳空字串或 `(abc)` 時，`SaveToken` 回傳 False，文件裡也不會留下 `TokenHash`。
 
 ```lotusscript
 Function SaveToken(session As NotesSession, doc As NotesDocument, token As String) As Boolean
@@ -175,7 +177,7 @@ End Function
 - **中文沒問題。** 「測試密碼」雜湊之後驗得過。
 - **公式版可以傳 list。** `@HashPassword("a":"b")` 會回傳兩個雜湊。
 
-測試環境是 Domino 12.0.2 FP8（Linux），用獨立的 Java 程式在伺服器上執行，公式透過 `session.evaluate` 跑。LotusScript 和 SSJS 這次沒有實測，上面的寫法依照官方文件。其他版本的行為可能不同，重要的地方請在自己的環境跑一次。
+測試環境是 Domino 12.0.2 FP8（Linux），用獨立的 Java 程式在伺服器上執行，公式透過 `session.evaluate` 跑。LotusScript 另外用一支 agent 測了上面的範例，以及左括號和空字串兩個陷阱，其他項目沒有逐一重測。SSJS 沒有實測，寫法依照官方文件。其他版本的行為可能不同，重要的地方請在自己的環境跑一次。
 
 ## 什麼時候適合用
 

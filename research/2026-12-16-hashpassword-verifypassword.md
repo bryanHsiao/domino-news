@@ -37,7 +37,8 @@ updated: 2026-12-15
   - 左括號：`(abc)`、`(abc`、`(`、`(my secret phrase` 原樣返回且 verify 皆 False；` (abc)`、`abc)` 正常雜湊且 verify True（Java 與公式一致）；@Password("(abc)") 也原樣返回 `(abc)`
   - 對雜湊值再 hash（Java）：值不變，原明文仍 verify True
   - 「測試密碼」verify True；@HashPassword("a":"b") 回兩個值
-  - **沒測**：LotusScript 與 SSJS（環境無法編譯 LotusScript／需建 XPage），文章已註明
+  - **LotusScript 補測（2026-12-16，同環境）**：DXL 匯入 agent（DxlImporter.setCompileLotusScript(true)），SaveToken／CheckToken 逐字匯入、無警告。SaveToken("abc")=True，CheckToken("abc")=True、("abd")=False；SaveToken("")、SaveToken("(abc)")=False 且沒有 TokenHash；沒有 TokenHash 時 CheckToken=False；HashPassword("(abc)")=`(abc)`；HashPassword("")、VerifyPassword("","") → Err 4532 `You must supply a String`。前一天誤記「環境無法編譯 LotusScript」，已更正。
+  - **沒測**：SSJS（需建 XPage），文章已註明
 - **矛盾檢查**：
   - HCL 頁沒寫加鹽；Ytria 寫了，且實測格式與「每次不同」相符 → 加鹽的說法歸因給 Ytria
   - 測試方推論的底層 API 名稱與 MD5 家族無出處 → 不寫進文章
