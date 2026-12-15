@@ -1,0 +1,91 @@
+---
+title: "Domino 的 Apache Axis RCE(CVE-2026-90436):9.8 是上游分數,Domino 自己是 8.1、而且預設不暴露"
+description: "HCL 在 2026-12-10 發了一篇安全公告,把 Domino 列為受 CVE-2026-90436 影響——一個 CVSS 9.8 的 Apache Axis 未授權遠端程式碼執行漏洞。但「9.8 affects Domino」這個標題要看懂三件事:9.8 是 Apache Axis 的上游分數,HCL 給 Domino 的 in-context 分數其實是 8.1(攻擊複雜度 High 不是 Low);這不是 Domino 核心的洞,是 Domino 內嵌拿來跑 Web Service 設計元件的那份 Apache Axis 1.x 有問題;而且原廠 Domino 預設不暴露,只有你在 NSF 裡部署了自訂的 Web Service Provider,才會有一個跑在 Axis 上的 SOAP endpoint 可被打。這篇講這個漏洞是什麼、為什麼由 HCL 發、你到底暴露了沒、以及哪個版本修在哪個 fixpack。"
+pubDate: 2026-12-15T07:30:00+08:00
+lang: zh-TW
+slug: domino-axis-rce-cve
+tags:
+  - "Domino Server"
+  - "Security"
+  - "Admin"
+  - "News"
+sources:
+  - title: "Security Bulletin: HCL Domino is affected by a Remote Code Execution (RCE) vulnerability in Apache Axis (CVE-2026-90436) — HCL Support(官方,KB0135975)"
+    url: "https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0135975"
+  - title: "CVE-2026-90436 — 官方 CVE 記錄(cve.org,Apache Axis 1.x SOAP Fault 反序列化 RCE)"
+    url: "https://www.cve.org/CVERecord?id=CVE-2026-90436"
+  - title: "Apache Axis 1.x 修補 commit(apache/axis-axis1-java,HCL 公告指定套用的那一個)"
+    url: "https://github.com/apache/axis-axis1-java/commit/41f3b4e8d04e310ca81f86b92630ab2c11d608bd"
+  - title: "Web services in Domino Designer — HCL Domino 14.5 Designer Help(官方,Web Service provider 設計元件)"
+    url: "https://help.hcl-software.com/dom_designer/14.5.0/basic/H_WEB_SERVICES_WEB_DOMINO_DESIGNER.html"
+---
+
+你大概是先看到「CVSS 9.8 affects Domino」這種標題才點進來的。9.8 是最高一檔的 critical,未授權就能遠端執行程式碼,放在 Domino 伺服器上聽起來很嚇人。
+
+先把結論講在前面,免得你白緊張一場,也免得你因為「預設不暴露」就完全不理:這個洞不是 Domino 核心的程式有問題,是 Domino 內嵌、拿來跑 **Web Service 設計元件**的那份 [Apache Axis 1.x](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0135975) 有問題;9.8 是 Apache Axis 的上游分數,HCL 自己重算、給 Domino 的 in-context 分數是 **8.1**;而且原廠 Domino **預設不暴露**,要你在 NSF 裡部署了自訂的 Web Service Provider,才會有一個跑在 Axis 上的 SOAP endpoint 可被打。
+
+這篇就回答三個你真的會問的問題:這洞是什麼、為什麼是 HCL 在發(明明是 Apache 的東西)、你到底暴露了沒、該升哪個版本。
+
+---
+
+## 重點摘要
+
+- **CVE-2026-90436**:Apache Axis 1.x 處理**進來的 SOAP `<Fault>`** 訊息時的反序列化漏洞,讓未授權攻擊者能遠端讓 Axis 載入並實例化任意類別 → 遠端程式碼執行。影響所有 Axis 1.x(到 1.4)。
+- **兩個分數要分清楚**:上游 **9.8(Critical)**,向量 `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`;HCL 依「這個函式庫在 Domino 裡怎麼被用到」重算的 **in-context 8.1(High)**,差在把 `AC:L` 改成 `AC:H`——實際打中還需要特定條件(見下)。
+- **為什麼 HCL 發**:Apache Axis 不是隨機的第三方套件,它是 Domino 的 [Web Service (provider) 設計元件](https://help.hcl-software.com/dom_designer/14.5.0/basic/H_WEB_SERVICES_WEB_DOMINO_DESIGNER.html)底層的 SOAP 引擎。HCL 打包了它,就由 HCL 修自己那份、以 Domino fixpack 出貨。
+- **預設不暴露**:官方原文「The issue is not exposed out of the box.」。只有部署了含自訂 Web Service Provider 的 NSF,才會開出跑在 Axis 上的 SOAP endpoint。沒有 provider = 沒有 endpoint 在聽 = 不暴露。
+- **受影響版本**:Domino 12、14、14.5、14.5.1(更早的可能也中)。
+- **修法**:Domino **14.5.1 Fixpack 2**、**14.0 Fixpack 5 Interim Fix 1**、**12.0.2 Fixpack 8 Interim Fix 1** 以後。更早、無法升級的版本走 KB0136008。**Workaround:無。**
+- 追蹤編號 SPR #EPORDZRTZB;公告 2026-12-10 初發、12-11 補 in-context 分數、12-14 補早期版本修法。
+
+---
+
+## 這個洞是什麼
+
+照 HCL 公告引述的描述:Apache Axis 1.x 在解析**進來的 SOAP `<Fault>`** 時,如果那個 fault 帶了 `<detail><exceptionName>` 元素,Axis 會去**載入**那個名字指定的類別;如果同時又帶了一個字串型的 `<data>` 元素,它會透過該類別的 String 建構子**實例化**它——而且是在「確認它是不是 `AxisFault`」**之前**就做了。
+
+兩個關鍵點疊在一起:
+
+1. **光是載入類別,就會跑它的 static initializer。** 配上 classpath 上一個「適合的」類別(有副作用的 static 區塊或 String 建構子),就能導向遠端程式碼執行。
+2. **這個 fault 是在引擎解析目標服務的階段被解析的,早於任何 per-service 的 handler chain。** 所以就算你在那個 web service 上掛了 authentication handler,也擋不住——驗證還沒輪到跑,類別已經被載了。這就是上游給到 9.8、`PR:N`(不需權限)、`AC:L` 的原因。
+
+一句話:攻擊者對一個 Axis endpoint POST 一段精心構造的 SOAP Fault,就能在不登入的情況下讓伺服器載入 / 執行類別。
+
+## 為什麼是 HCL 在發公告,明明是 Apache 的東西
+
+這是個合理的疑問——漏洞在 Apache Axis,為什麼掛 Domino、由 HCL 的 PSIRT 發?
+
+因為 **Apache Axis 1.x 就是 Domino「Web Service」功能底層的 SOAP 引擎**。你在 Domino Designer 裡建一個 Web Service Provider 設計元件(用 LotusScript 或 Java 寫實作、Domino 幫你生 WSDL、在 server 上開一個 SOAP endpoint),那個 endpoint 收發 SOAP 就是跑在內嵌的 Axis 上。證據就在官方文件裡:Domino web service 的預定義類別當中,有一個 Fault 類別繼承自 `lotus.domino.axis.AxisFault`——`lotus.domino.axis` 這個 package 名,就是 Apache Axis 的程式碼被收進 Domino 命名空間的直接痕跡。
+
+所以這是標準的「內嵌元件漏洞」處理方式:函式庫是別人的,但它裝在 HCL 的產品裡、服務的是 HCL 自家的功能,於是由 HCL 修補他們打包的那一份,以 Domino fixpack 的形式交付。這跟先前 [eMudhra 憑證那次](/domino-news/posts/domino-emudhra-ca-cve/)是同一種情境——CVE 把 Domino 列為 affected,但根因在 Domino 捆進來的第三方(那次是 Java 信任庫裡的 CA,這次是 web service 引擎)。
+
+## 你到底暴露了沒
+
+這是你最該先問的。判斷標準只有一個:**你有沒有在 production 的 NSF 裡部署自訂的 Web Service Provider 設計元件?**
+
+- **沒有** → 原廠 Domino 不會自己開 Axis 的 SOAP endpoint,沒有東西在聽,這個路徑打不到你。官方的「not exposed out of the box」講的就是這個。
+- **有** → 你有一個(或多個)跑在 Axis 上的 SOAP endpoint 對外(或對內網)可達,就落在暴露面裡。典型是那種「給外部系統串接」的整合用 NSF,開了 web service 讓對方 POST SOAP 進來。
+
+怎麼找?在 Domino Designer 裡,Web Service Provider 設計元件歸在應用程式導覽的 **Code** 底下;一個有 provider 的 NSF,它的 WSDL 會從 server 上一個 URL 對外提供。盤點你的 production 應用有沒有這類元件,就知道暴露面有多大。
+
+HCL 把 in-context 分數從 9.8 降到 **8.1**,把 `AC:L`(低攻擊複雜度)改成 `AC:H`(高),反映的也正是這件事:在 Domino 的用法下,要真的打成 RCE,攻擊者還需要 classpath 上剛好有一個合適的 gadget 類別等條件,不是「有 endpoint 就一定爆」。但 8.1 仍是 High——有 provider 的環境別因為「不是 9.8」就拖。
+
+## 修在哪、怎麼處理
+
+**有修正的版本**:
+
+| 版本線 | 修正落在 |
+|---|---|
+| 14.5.1 | Fixpack 2 以後 |
+| 14.0 | Fixpack 5 Interim Fix 1 以後 |
+| 12.0.2 | Fixpack 8 Interim Fix 1 以後 |
+
+更早、目前還升不上去的版本,HCL 在 KB0136008 給了對應修法(公告 12-14 補上的)。**沒有 workaround**——官方 Workarounds 欄就寫 None,所以不要指望「關個設定」擋掉,務實的路就是上 fixpack / interim fix。
+
+HCL 修的做法,對應上游其實沒得等:Apache Axis 1 已經 **EOL**,Apache 明講不會為此出 1.x 修正版,官方建議是遷移到 Axis2,或自行套用[那個修補 commit](https://github.com/apache/axis-axis1-java/commit/41f3b4e8d04e310ca81f86b92630ab2c11d608bd)。HCL 等於是幫你把「打包的 Axis 打上 patch」這件事做掉了,所以升 Domino fixpack 就是你拿到修正的管道。
+
+## 一點脈絡:這個 Axis 洞在野已經被打
+
+值得知道、但別自己嚇自己:CVE-2026-90436 這個 Axis 漏洞本身**已經被實際利用**,也進了美國 CISA 的 KEV(Known Exploited Vulnerabilities)清單;公開回報的受攻擊目標是**其他**以 Axis 1.x 為基礎的產品(例如 Atlassian Confluence、N-able N-central),目前沒有針對 Domino 的在野攻擊公開報告。但引擎是同一個,加上這洞不需驗證、又好自動化掃,「別人家的 Axis 被打」是你該趁早把 Domino 這份也補掉的理由,不是「反正打的不是 Domino」的藉口。
+
+務實的三步:① 盤點 production NSF 有沒有 Web Service Provider 設計元件,先確定自己在不在暴露面;② 在的,照上表升到對應 fixpack / interim fix;③ 趁這次順手看看那些對外開放的整合 endpoint,是不是真的還需要開著。

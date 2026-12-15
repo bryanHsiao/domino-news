@@ -1,0 +1,89 @@
+---
+slug: domino-axis-rce-cve
+title: "Domino 的 Apache Axis RCE(CVE-2026-90436):9.8 上游 / 8.1 in-context / 預設不暴露"
+lang: zh-TW · en
+pubDate: 2026-12-15T07:30:00+08:00
+tags: ["Domino Server", "Security", "Admin", "News"]
+status: published (Path B，直接進 posts/，同日發)
+requester: 使用者（貼 HCL KB0135975，「中鏢… CVSS 9.8 affects Domino」「我想寫關於這篇消息」；追問「只有跑自訂 axis web service 才中是什麼意思，第三方 HCL 怎會莫名發布？請查證」「若是真的查證後就發」）
+author_model: Opus 4.8
+review_model: 新聞稿（非 class 深文），未走深文的獨立審查硬性 gate；改以主源逐字 + 兩次獨立 WebFetch 查證 + 多方佐證（見下）
+review_result: "主源官方 KB 用內建瀏覽器 render 後逐字取得（SPA，伺服器端抓不到）;keystone 證據『lotus.domino.axis.AxisFault 繼承』經獨立 WebFetch 在 HCL 10.0.1 官方頁 verbatim 確認;CVE 分數/機制/在野利用多方（CISA KEV + 多家資安廠）佐證一致"
+created: 2026-12-15
+updated: 2026-12-15
+---
+
+# Research trail — domino-axis-rce-cve (2026-12-15)
+
+**Topic**: 新聞——HCL KB0135975 把 Domino 列為受 CVE-2026-90436（Apache Axis 1.x SOAP Fault
+反序列化 RCE）影響。切角走**誠實版**（使用者下的題是「CVSS 9.8 affects Domino」,但要看懂
+9.8 是上游、Domino in-context 是 8.1、且預設不暴露）。這是新聞稿、不是 class 深文,
+不設 coversClass/apiLang,不走 coverage/NotebookLM 選題。
+
+## 使用者的關鍵追問（寫稿前必須查證）
+
+> 「只有跑自訂 axis web service 才中是什麼意思？第三方 HCL 怎會莫名發布？請查證。」
+> 「若是真的查證後就發。」
+
+→ 查證結論（寫進文章「為什麼是 HCL 在發」「你到底暴露了沒」兩節）：
+- Apache Axis 1.x **就是 Domino「Web Service (provider)」設計元件底層的 SOAP 引擎**。開發者在
+  Designer 建 provider、部署進 NSF,才會開出跑在 Axis 上的 SOAP endpoint。原廠 Domino 預設不開
+  → 「not exposed out of the box」。HCL 打包了 Axis、服務自家 web service 功能,故由 HCL PSIRT
+  修自己那份、以 Domino fixpack 出貨（標準內嵌元件漏洞處理）。
+- 「莫名」的疑慮因此化解:不是隨機第三方,是 Domino 自家功能的引擎。
+
+## 研究來源與查證
+
+- **主源（官方 KB0135975）**:頁面是 ServiceNow SPA,伺服器端 fetch 只拿到 title。改用**內建
+  瀏覽器 render 後逐字取得全文**（get_page_text）。逐字關鍵事實:
+  - 「The issue is not exposed out of the box.」「Customer deployments of Domino containing
+    custom web services based NSF applications can expose this vulnerability.」
+  - 機制:SOAP `<Fault>` 帶 `<detail><exceptionName>` → Axis 載入該類別,若又帶 String
+    `<data>` → 透過 String 建構子實例化,**在確認是否為 AxisFault 之前**;「Loading alone runs
+    the class's static initializer.」「parsed while the engine resolves the target service,
+    before any per-service handler chain runs」→ 服務上的 auth handler 擋不住。
+  - 分數:上游 **9.8** `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`;**Updated in-context
+    8.1** `CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H`（差 AC:L→AC:H）。
+  - 影響:Domino 12/14/14.5/14.5.1（更早可能也中）。修:14.5.1 FP2、14.0 FP5 IF1、
+    12.0.2 FP8 IF1 以後;更早版本 KB0136008。Workaround: None。SPR #EPORDZRTZB。
+  - Axis 1.x 到 1.4 全中、EOL、上游不出 1.x 修正版,建議遷 Axis2 或套 patch commit
+    （apache/axis-axis1-java commit 41f3b4e…）。
+  - 日期:初發 2026-12-10、12-11 補 in-context 分數、12-14 補早期版本修法;讀取時「updated 7h ago」。
+- **Keystone 證據獨立查證**（web-fetch agent,HCL 10.0.1 官方 Designer 頁 H_WEB_SERVICES_APIS）:
+  Java `Fault` 類別原文 **「extends lotus.domino.axis.AxisFault (abstract class as of Domino
+  Designer 8.0)」** → verbatim 確認「Axis 程式碼收進 Domino 命名空間」的痕跡。**分寸**:官方頁
+  沒有一句字面寫「Apache Axis 是 SOAP 引擎」,那層是從 package 名 + KB 公告點名合推;文章已把
+  package 名定位成「痕跡/fingerprint」佐證、未宣稱官方這樣說。
+- **CVE 多方佐證**（WebSearch extended）:9.8 一致（CISA Vulnrichment）、機制一致、**已在野利用 +
+  CISA KEV**（打的是其他 Axis 1.x 產品如 Confluence / N-central,**非** Domino 專屬;文章據此寫
+  「沒有針對 Domino 的在野報告,但同引擎該趁早補」,未誇大成 Domino 被打）。
+
+## 矛盾 / 誠實度檢查
+
+- 標題不跟隨使用者「9.8 affects Domino」的驚嚇框架:明寫 9.8=上游、Domino in-context=8.1、
+  預設不暴露。符合站上「不驚嚇語言、不過度承諾」（把「兩個致命點」改「關鍵點」、en「fatal」→中性）。
+- 在野利用只掛在「其他 Axis 產品」,未暗示 Domino 已被打。
+- in-context 8.1 的 AC:H 理由（需 classpath 上有合適 gadget 類別等條件）據 KB 重算向量說明,未自創。
+
+## 查證 checklist
+
+- [x] 主源官方 KB 逐字（內建瀏覽器 render SPA 後取得;非 404）
+- [x] keystone 證據（lotus.domino.axis.AxisFault）獨立 WebFetch verbatim 確認
+- [x] CVE 分數/機制/在野利用多方佐證一致
+- [x] 所有 source URL 存在（KB、cve.org、apache commit、HCL Designer web-services 頁）
+- [x] inline-link diversity（zh/en 各 3 條外部、3 不重複 URL、各 33%;內部 eMudhra 跨連不計）
+- [x] cross-link 目標存在（zh domino-emudhra-ca-cve、en notes-client-emudhra-ca-cve）
+- [x] build 通過（直接在 posts/，一般 build 即驗;Indexed 2 languages 無 error）
+- [x] humanizer-zh-tw（破折號 8 條皆 earned aside;無 AI 詞彙群聚;去驚嚇語言）
+
+## 標題候選
+
+- [汰除] 跟隨驚嚇框架:`CVSS 9.8!Domino 爆未授權 RCE` — 違反站上不驚嚇、且技術上誤導（9.8 是上游）
+- [選定] 誠實三點:`Domino 的 Apache Axis RCE（CVE-2026-90436）:9.8 是上游分數,Domino 自己是 8.1、而且預設不暴露`
+  — 標題就把「你要不要慌」的答案給了,對齊 eMudhra（9.1 那篇）的誠實切角慣例。
+  en:`Domino's Apache Axis RCE (CVE-2026-90436): 9.8 is the upstream score, Domino's own is 8.1 — and it's not exposed out of the box`
+
+## 異動日誌
+
+- 2026-12-15 建檔 / 使用者貼 KB + 追問查證 / 主源瀏覽器 render 逐字 + keystone 獨立查證 +
+  多方佐證 / 雙語稿（誠實切角）/ humanizer / build 驗證 / Path B 同日發 —— 本 session

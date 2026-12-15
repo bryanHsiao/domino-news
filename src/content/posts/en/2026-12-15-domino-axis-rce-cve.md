@@ -1,0 +1,91 @@
+---
+title: "Domino's Apache Axis RCE (CVE-2026-90436): 9.8 is the upstream score, Domino's own is 8.1 — and it's not exposed out of the box"
+description: "On 2026-12-10 HCL published a security bulletin listing Domino as affected by CVE-2026-90436 — a CVSS 9.8 unauthenticated remote-code-execution flaw in Apache Axis. But the 'CVSS 9.8 affects Domino' headline needs three things read correctly: 9.8 is Apache Axis's upstream score, while HCL's in-context score for Domino is 8.1 (attack complexity High, not Low); this isn't a bug in Domino's own code but in the copy of Apache Axis 1.x that Domino embeds to run Web Service design elements; and a stock Domino server isn't exposed — only an NSF you deployed with a custom Web Service Provider puts a SOAP endpoint on Axis where it can be reached. This covers what the flaw is, why HCL is the one shipping the advisory, whether you're actually exposed, and which fixpack fixes which version."
+pubDate: 2026-12-15T07:30:00+08:00
+lang: en
+slug: domino-axis-rce-cve
+tags:
+  - "Domino Server"
+  - "Security"
+  - "Admin"
+  - "News"
+sources:
+  - title: "Security Bulletin: HCL Domino is affected by a Remote Code Execution (RCE) vulnerability in Apache Axis (CVE-2026-90436) — HCL Support (official, KB0135975)"
+    url: "https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0135975"
+  - title: "CVE-2026-90436 — official CVE record (cve.org; Apache Axis 1.x SOAP Fault deserialization RCE)"
+    url: "https://www.cve.org/CVERecord?id=CVE-2026-90436"
+  - title: "Apache Axis 1.x patch commit (apache/axis-axis1-java; the one the HCL advisory points to)"
+    url: "https://github.com/apache/axis-axis1-java/commit/41f3b4e8d04e310ca81f86b92630ab2c11d608bd"
+  - title: "Web services in Domino Designer — HCL Domino 14.5 Designer Help (official; the Web Service provider design element)"
+    url: "https://help.hcl-software.com/dom_designer/14.5.0/basic/H_WEB_SERVICES_WEB_DOMINO_DESIGNER.html"
+---
+
+You probably clicked in after seeing a "CVSS 9.8 affects Domino" headline. 9.8 is the top critical band, unauthenticated remote code execution, and on a Domino server that sounds alarming.
+
+Here's the conclusion first, so you neither panic for nothing nor wave it off because it's "not exposed by default": this isn't a bug in Domino's own code — it's in the copy of [Apache Axis 1.x](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0135975) that Domino embeds to run its **Web Service design elements**. 9.8 is Apache Axis's upstream score; HCL recomputed an in-context score for Domino and it's **8.1**. And a stock Domino server **isn't exposed** — you have to have deployed a custom Web Service Provider in an NSF before there's a SOAP endpoint running on Axis that anyone can hit.
+
+So this answers the three questions you'll actually ask: what the flaw is, why HCL is the one shipping the advisory (when it's an Apache component), whether you're exposed, and which version to go to.
+
+---
+
+## TL;DR
+
+- **CVE-2026-90436**: a deserialization flaw in how Apache Axis 1.x parses an **inbound SOAP `<Fault>`** message, letting an unauthenticated attacker make Axis load and instantiate an arbitrary class → remote code execution. Affects all Axis 1.x through 1.4.
+- **Keep the two scores apart**: upstream **9.8 (Critical)**, vector `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`; HCL's **in-context 8.1 (High)**, recomputed for how the library is leveraged inside Domino — the difference is `AC:L` → `AC:H` (landing it needs specific conditions, see below).
+- **Why HCL ships it**: Apache Axis isn't a random dependency — it's the SOAP engine under Domino's [Web Service (provider) design element](https://help.hcl-software.com/dom_designer/14.5.0/basic/H_WEB_SERVICES_WEB_DOMINO_DESIGNER.html). HCL bundles it, so HCL patches its own copy and ships it as a Domino fixpack.
+- **Not exposed out of the box**: the bulletin's own words, "The issue is not exposed out of the box." Only an NSF deployed with a custom Web Service Provider opens a SOAP endpoint on Axis. No provider = nothing listening = not exposed.
+- **Affected versions**: Domino 12, 14, 14.5, 14.5.1 (earlier may be too).
+- **Fix**: Domino **14.5.1 Fixpack 2**, **14.0 Fixpack 5 Interim Fix 1**, **12.0.2 Fixpack 8 Interim Fix 1** and later. Earlier versions that can't upgrade: KB0136008. **Workaround: none.**
+- Tracked as SPR #EPORDZRTZB; bulletin published 2026-12-10, in-context score added 12-11, earlier-version fixes added 12-14.
+
+---
+
+## What the flaw is
+
+Per the description the HCL bulletin quotes: when Apache Axis 1.x parses an **inbound SOAP `<Fault>`**, and that fault carries a `<detail><exceptionName>` element, Axis **loads** the class named there; and if a String `<data>` element is also present, it **instantiates** that class through its String constructor — all of this **before** checking that the result is actually an `AxisFault`.
+
+Two points stack up:
+
+1. **Loading the class alone runs its static initializer.** With a "suitable" class on the classpath (a static block or String constructor with a useful side effect), that routes to remote code execution.
+2. **The fault is parsed while the engine resolves the target service, before any per-service handler chain runs.** So even if you've put an authentication handler on that web service, it doesn't help — auth hasn't had its turn yet when the class gets loaded. That's why upstream rates it 9.8, `PR:N` (no privileges), `AC:L`.
+
+In one line: an attacker POSTs a crafted SOAP Fault to an Axis endpoint and, without logging in, gets the server to load/run a class.
+
+## Why HCL is shipping the advisory when it's an Apache component
+
+Fair question — the flaw is in Apache Axis, so why is it filed against Domino, published by HCL's PSIRT?
+
+Because **Apache Axis 1.x is the SOAP engine under Domino's "Web Service" feature.** When you build a Web Service Provider design element in Domino Designer (implementation in LotusScript or Java, Domino generates the WSDL and opens a SOAP endpoint on the server), that endpoint's SOAP handling runs on the embedded Axis. The evidence is in the docs themselves: among Domino's predefined web-service classes is a Fault class that extends `lotus.domino.axis.AxisFault` — that `lotus.domino.axis` package name is the direct fingerprint of Apache Axis code pulled into Domino's namespace.
+
+So this is the standard "embedded-component vulnerability" path: the library is someone else's, but it ships inside HCL's product serving HCL's own feature, so HCL patches the copy they bundle and delivers it as a Domino fixpack. It's the same situation as [the eMudhra certificate case](/domino-news/en/posts/notes-client-emudhra-ca-cve/) — a CVE lists Domino as affected, but the root is in a third party Domino pulls in (that time, CAs in Java's trust store; this time, the web-service engine).
+
+## Are you actually exposed
+
+This is the one to ask first. There's a single test: **do you have a custom Web Service Provider design element deployed in a production NSF?**
+
+- **No** → a stock Domino server doesn't open an Axis SOAP endpoint on its own; nothing is listening, and this path can't reach you. That's exactly what "not exposed out of the box" means.
+- **Yes** → you have one or more SOAP endpoints running on Axis, reachable externally (or on the intranet), and you're in the exposure surface. The typical case is an integration NSF that opened a web service so an external system can POST SOAP in.
+
+How to find them: in Domino Designer, Web Service Provider design elements live under **Code** in the application navigator; an NSF with a provider serves its WSDL from a URL on the server. Inventory your production apps for these elements and you know how big your exposure surface is.
+
+HCL's drop from 9.8 to an in-context **8.1**, changing `AC:L` (low attack complexity) to `AC:H` (high), reflects exactly this: inside Domino's usage, actually turning it into RCE still needs the right conditions — a suitable gadget class happening to be on the classpath, among others — it isn't "endpoint exists, therefore boom." But 8.1 is still High — if you have a provider, don't sit on it just because it isn't a 9.8.
+
+## Where it's fixed and what to do
+
+**Versions with a fix:**
+
+| Version line | Fixed in |
+|---|---|
+| 14.5.1 | Fixpack 2 and later |
+| 14.0 | Fixpack 5 Interim Fix 1 and later |
+| 12.0.2 | Fixpack 8 Interim Fix 1 and later |
+
+For earlier versions you can't yet upgrade, HCL gives a corresponding fix in KB0136008 (added to the bulletin on 12-14). **There's no workaround** — the Workarounds field says None, so don't expect to toggle a setting to block it; the practical path is the fixpack / interim fix.
+
+As for the upstream side, there's nothing to wait for: Apache Axis 1 is **EOL**, Apache has stated it won't ship a 1.x release fixing this, and the recommendation is to migrate to Axis2 or apply [the patch commit](https://github.com/apache/axis-axis1-java/commit/41f3b4e8d04e310ca81f86b92630ab2c11d608bd) yourself. HCL has effectively done the "patch the bundled Axis" step for you, so a Domino fixpack is your channel to the fix.
+
+## Some context: this Axis flaw is already being exploited
+
+Worth knowing, without scaring yourself: CVE-2026-90436, the Axis flaw itself, is **already being exploited in the wild** and is in the US CISA KEV (Known Exploited Vulnerabilities) catalog; the publicly reported targets are **other** products built on Axis 1.x (such as Atlassian Confluence and N-able N-central), and there's no public report of in-the-wild attacks against Domino specifically. But it's the same engine, the flaw needs no authentication, and it's easy to scan for automatically — so "someone else's Axis is getting hit" is a reason to patch Domino's copy early, not an excuse that "it's not Domino they're hitting."
+
+Three practical steps: (1) inventory your production NSFs for Web Service Provider design elements, to settle whether you're in the exposure surface at all; (2) if you are, upgrade to the matching fixpack / interim fix per the table; (3) while you're at it, look at those externally reachable integration endpoints and ask whether they still need to be open.
