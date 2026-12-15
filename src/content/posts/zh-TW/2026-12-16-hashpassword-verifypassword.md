@@ -31,6 +31,8 @@ sources:
     url: "https://www.ytria.com/blog/deep-dive-domino-security-part-1-understanding-ibm-domino-password-hashes"
 relatedJava: ["Session"]
 relatedSsjs: ["session"]
+cover: "/covers/hashpassword-verifypassword.webp"
+coverStyle: "aerial-photo"
 ---
 
 你的表單裡有一個通關碼，或是你的 agent 發了一組 token 給外部系統。這個值之後只需要比對「對不對」，永遠不必還原成原文，那就不該把原文存進文件。

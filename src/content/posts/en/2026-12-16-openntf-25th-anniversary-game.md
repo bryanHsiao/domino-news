@@ -23,6 +23,8 @@ sources:
     url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_VERIFYPASSWORD.html"
 relatedJava: []
 relatedSsjs: []
+cover: "/covers/openntf-25th-anniversary-game.webp"
+coverStyle: "claymation"
 ---
 
 OpenNTF turns 25 this year, and it celebrated by [giving the community a game](https://www.openntf.org/main.nsf/blog.xsp?permaLink=KBRS-E2NFR6).

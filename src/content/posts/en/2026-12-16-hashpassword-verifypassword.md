@@ -31,6 +31,8 @@ sources:
     url: "https://www.ytria.com/blog/deep-dive-domino-security-part-1-understanding-ibm-domino-password-hashes"
 relatedJava: ["Session"]
 relatedSsjs: ["session"]
+cover: "/covers/hashpassword-verifypassword.webp"
+coverStyle: "aerial-photo"
 ---
 
 Your form has a passcode, or your agent issues a token to an outside system. Later you only need to check whether the value is right, never to get the original back, so the original shouldn't be stored in the document.
