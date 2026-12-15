@@ -20,6 +20,8 @@ coversClass:
   - "RichTextNavigator"
   - "RichTextRange"
 apiLang: "ssjs"
+cover: "/covers/ssjs-richtext-navigator.webp"
+coverStyle: "minimalist-mono"
 ---
 
 你在 XPages 後端拿到一份文件的 rich text item,想對裡面動刀:把內嵌的表格一個個抓出來讀、或把內文某個字串整批換掉。你翻 `NotesRichTextItem` 的 member list,`appendText`、`embedObject`、`getUnformattedText` 都在,但那些是**往裡面加東西、或整塊讀出來**;要「在 item 裡定位到某個元素、選一段、只改那一段」,得換兩個類別:`RichTextNavigator` 和 `RichTextRange`。
