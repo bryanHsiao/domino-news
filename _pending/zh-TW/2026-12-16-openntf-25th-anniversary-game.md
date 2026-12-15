@@ -79,12 +79,12 @@ fetch(LB_URL + 'lbSubmit?OpenAgent', {
 
 公開網站的玩家不會登入 Domino，全部是匿名使用者。如果為了讓他們存成績，就把匿名權限開到可以建立文件的程度，任何人都能繞過遊戲，直接往資料庫裡塞文件。
 
-OpenNTF 的做法是匿名只給 Reader：可以載入遊戲、可以執行那兩支 agent，僅此而已。真正建立和修改文件的是 agent，用簽署者的權限執行。
+沒登入的人在 Domino 裡也有權限，看的是 ACL 的 `Anonymous` 這一項，[沒有這一項就套用 `-Default-`](https://help.hcl-software.com/domino/14.5.1/admin/conf_defaultaclentries_c.html)。OpenNTF 只給匿名玩家 Reader：可以載入遊戲，也可以執行那兩支 agent，但不能自己建立或修改文件。真正寫入的是 agent，用簽署者的權限執行。
 
 這跟官方文件的兩條規則對得上：
 
 - 共用 agent 的執行權看資料庫 ACL，[「Users with Reader access or higher can run shared agents」](https://help.hcl-software.com/dom_designer/14.5.1/basic/h_setup_agent_security_steps.html)，有 Reader 就能執行。
-- Web agent 沒勾 **Run as web user** 時，[用的是簽署者的權限](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_LOTUSSCRIPT_AND_JAVA_AGENTS_WEB.html)。
+- Web agent 沒勾 **Run as web user** 時，[用的是簽署者的權限](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_LOTUSSCRIPT_AND_JAVA_AGENTS_WEB.html)。這個選項在這裡也不能勾，勾了 Domino 會要求輸入帳號密碼，匿名玩家就用不了。
 
 所以玩家能寫進什麼，全看 agent 願意替他寫什麼。反過來說，寫入這一側只剩 agent 裡的檢查在把關，傳進來的每個值都要當成不可信的輸入。
 

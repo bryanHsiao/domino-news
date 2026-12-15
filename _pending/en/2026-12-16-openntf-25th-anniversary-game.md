@@ -79,12 +79,12 @@ Of the whole design, this is the part I think is most worth using in your own pr
 
 Players on a public site don't log in to Domino, so they are all anonymous. If you raised Anonymous far enough to create documents, just so scores could be saved, anyone could skip the game and write documents into the database directly.
 
-OpenNTF gives Anonymous Reader access and nothing more. Players can load the game and run the two agents. The agents, running with the signer's rights, create and change the documents.
+People who haven't logged in still have an access level in Domino. It comes from the `Anonymous` entry in the ACL, or [from `-Default-` if there is no such entry](https://help.hcl-software.com/domino/14.5.1/admin/conf_defaultaclentries_c.html). OpenNTF gives anonymous players Reader access and nothing more: they can load the game and run the two agents, but they can't create or change documents themselves. The agents do the writing, with the signer's rights.
 
 Two rules in the official docs back this up:
 
 - The database ACL decides who can run a shared agent: ["Users with Reader access or higher can run shared agents."](https://help.hcl-software.com/dom_designer/14.5.1/basic/h_setup_agent_security_steps.html)
-- When **Run as web user** is not checked, a web agent [runs with the rights of its signer](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_LOTUSSCRIPT_AND_JAVA_AGENTS_WEB.html).
+- When **Run as web user** is not checked, a web agent [runs with the rights of its signer](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_LOTUSSCRIPT_AND_JAVA_AGENTS_WEB.html). It has to stay unchecked here: with it checked, Domino asks for a name and password, and anonymous players can't get past that.
 
 So what players can write is exactly what the agent is willing to write for them. The flip side is that, for writes, the checks inside the agent are the only gate, and every value that comes in has to be treated as untrusted.
 

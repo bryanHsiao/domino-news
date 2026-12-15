@@ -26,7 +26,9 @@ updated: 2026-12-15
   - https://help.hcl-software.com/dom_designer/14.5.1/basic/H_HASHPASSWORD.html — "double digest encoded for maximum security"、Release 6、沒提到 salt
   - https://help.hcl-software.com/dom_designer/14.5.1/basic/H_VERIFYPASSWORD.html — 比對函式與 tolstoy 範例
   - https://help.hcl-software.com/dom_designer/14.5.1/basic/H_LOTUSSCRIPT_AND_JAVA_AGENTS_WEB.html — 沒勾 Run as web user 就用簽署者權限
-  - https://help.hcl-software.com/dom_designer/14.5.1/basic/h_setup_agent_security_steps.html — "Users with Reader access or higher can run shared agents"
+  - https://help.hcl-software.com/dom_designer/14.5.1/basic/h_setup_agent_security_steps.html — "Users with Reader access or higher can run shared agents"；勾 Run as web user 時 "prompts Web users for their name and password"
+  - https://help.hcl-software.com/domino/14.5.1/admin/conf_defaultaclentries_c.html — 沒有 Anonymous 項目時，匿名使用者套用 -Default-（發布前依站長提問補查）
+  - 註：官方頁沒有直接寫「匿名可以執行 agent」，由 Reader 規則推得，與 OpenNTF 公告「Anonymous players are Readers… run the two agents」一致。公告沒說是用 Anonymous 還是 -Default- 設定，文中不指明。
 - **實測（2026-12-15）**：瀏覽器開 openntf.org/game，location.pathname = /game，LB_URL 為空字串，GET lbTop 回 404。只做 GET；lbSubmit 沒有送資料測試，文中已註明。
 - **矛盾檢查**：
   - 原文說「Scores never go to Supabase」，但前端 mpTick 每次廣播都帶 `sc:shiftScore`。收斂：文章改寫成「排行榜成績只存在 Domino」，並寫明即時分數走 Supabase 頻道。
