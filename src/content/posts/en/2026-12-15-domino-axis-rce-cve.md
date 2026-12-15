@@ -12,6 +12,8 @@ tags:
 sources:
   - title: "Security Bulletin: HCL Domino is affected by a Remote Code Execution (RCE) vulnerability in Apache Axis (CVE-2026-90436) — HCL Support (official, KB0135975)"
     url: "https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0135975"
+  - title: "HCL Domino Fix releases for CVE-2026-90436 — HCL Support (official, KB0136008; the websvc.jar swap for older versions + download links)"
+    url: "https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0136008"
   - title: "CVE-2026-90436 — official CVE record (cve.org; Apache Axis 1.x SOAP Fault deserialization RCE)"
     url: "https://www.cve.org/CVERecord?id=CVE-2026-90436"
   - title: "Apache Axis 1.x patch commit (apache/axis-axis1-java; the one the HCL advisory points to)"
@@ -98,7 +100,13 @@ The practical upshot: **the fix sits in the shared parsing code, so a fixpack co
 | 14.0 | Fixpack 5 Interim Fix 1 and later |
 | 12.0.2 | Fixpack 8 Interim Fix 1 and later |
 
-For earlier versions you can't yet upgrade, HCL gives a corresponding fix in KB0136008 (added to the bulletin on 12-14). **There's no workaround** — the Workarounds field says None, so don't expect to toggle a setting to block it; the practical path is the fixpack / interim fix.
+For earlier versions you can't yet upgrade, [KB0136008](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0136008) (added to the bulletin on 12-14) gives a **real fix**, not a "just wait to upgrade":
+
+- **12.0.x / 14.0.x / 14.5.x** each get a per-version download containing a fixed `websvc.jar` — the embedded Axis / web-service-engine jar from earlier. The fix is a **manual swap**: locate `websvc.jar` (12.0.x under `<PROGDIR>\jvm\lib\ext\`, 14.0.x / 14.5 under `<PROGDIR>\ndext\`, os400 under `/qibm/proddata/lotus/dominoXXXXXX/`) → back it up → shut down Domino → replace with the matching version from the download → restart.
+- **9.x / 10.x / 11.x** have no public download — you need **active Extended Support** and must contact HCL Software Customer Support.
+- Two gotchas: this jar swap can be applied on top of existing hotfixes (no combined hotfix needed); but **applying a fixpack older than the versions above later will overwrite the fix, so you'd have to reapply it**.
+
+**There's no workaround** — the Workarounds field says None, so don't expect to toggle a setting to block it; the practical path is the fixpack / interim fix, or the `websvc.jar` swap per KB0136008.
 
 As for the upstream side, there's nothing to wait for: Apache Axis 1 is **EOL**, Apache has stated it won't ship a 1.x release fixing this, and the recommendation is to migrate to Axis2 or apply [the patch commit](https://github.com/apache/axis-axis1-java/commit/41f3b4e8d04e310ca81f86b92630ab2c11d608bd) yourself. HCL has effectively done the "patch the bundled Axis" step for you, so a Domino fixpack is your channel to the fix.
 

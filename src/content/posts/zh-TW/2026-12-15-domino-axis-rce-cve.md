@@ -12,6 +12,8 @@ tags:
 sources:
   - title: "Security Bulletin: HCL Domino is affected by a Remote Code Execution (RCE) vulnerability in Apache Axis (CVE-2026-90436) — HCL Support(官方,KB0135975)"
     url: "https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0135975"
+  - title: "HCL Domino Fix releases for CVE-2026-90436 — HCL Support(官方,KB0136008;較舊版本的 websvc.jar 抽換修法 + 下載連結)"
+    url: "https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0136008"
   - title: "CVE-2026-90436 — 官方 CVE 記錄(cve.org,Apache Axis 1.x SOAP Fault 反序列化 RCE)"
     url: "https://www.cve.org/CVERecord?id=CVE-2026-90436"
   - title: "Apache Axis 1.x 修補 commit(apache/axis-axis1-java,HCL 公告指定套用的那一個)"
@@ -98,7 +100,13 @@ HCL 把 in-context 分數從 9.8 降到 **8.1**,把 `AC:L`(低攻擊複雜度)�
 | 14.0 | Fixpack 5 Interim Fix 1 以後 |
 | 12.0.2 | Fixpack 8 Interim Fix 1 以後 |
 
-更早、目前還升不上去的版本,HCL 在 KB0136008 給了對應修法(公告 12-14 補上的)。**沒有 workaround**——官方 Workarounds 欄就寫 None,所以不要指望「關個設定」擋掉,務實的路就是上 fixpack / interim fix。
+更早、目前還升不上去的版本,HCL 在 [KB0136008](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0136008)(公告 12-14 補上的)給了**真的解法**,不是叫你乾等升級:
+
+- **12.0.x / 14.0.x / 14.5.x** 各有一個對應版本的下載包,裡面是修好的 `websvc.jar`——也就是前面講的那個內嵌 Axis / web service 引擎的 jar。修的動作是**手動抽換**:找到 `websvc.jar`(12.0.x 在 `<PROGDIR>\jvm\lib\ext\`、14.0.x / 14.5 在 `<PROGDIR>\ndext\`、os400 在 `/qibm/proddata/lotus/dominoXXXXXX/`)→ 備份 → 關掉 Domino → 換成下載包裡對應版本 → 重啟。
+- **9.x / 10.x / 11.x** 沒有公開下載,要有 **active Extended Support**、聯絡 HCL Software Customer Support 才拿得到。
+- 兩個坑:這個換 jar 的修正可以疊在既有 hotfix 上(不必重做 combined hotfix);但**日後若套用比上面版本更舊的 fixpack,會把這個修正蓋掉、得重新套一次**。
+
+**沒有 workaround**——官方 Workarounds 欄就寫 None,所以不要指望「關個設定」擋掉,務實的路就是上 fixpack / interim fix,或照 KB0136008 換 `websvc.jar`。
 
 HCL 修的做法,對應上游其實沒得等:Apache Axis 1 已經 **EOL**,Apache 明講不會為此出 1.x 修正版,官方建議是遷移到 Axis2,或自行套用[那個修補 commit](https://github.com/apache/axis-axis1-java/commit/41f3b4e8d04e310ca81f86b92630ab2c11d608bd)。HCL 等於是幫你把「打包的 Axis 打上 patch」這件事做掉了,所以升 Domino fixpack 就是你拿到修正的管道。
 

@@ -110,6 +110,18 @@ updated: 2026-12-15
   initialize=true；需 classpath 上有 gadget（舉例 Spring `ClassPathXmlApplicationContext`）；
   無通殺 PoC → 對應 in-context 8.1/AC:H；已在 CISA KEV、評為 automatable。
 
+## KB0136008 內容查證（使用者三問：KB0136008 有沒有給解法）
+
+內建瀏覽器 render KB0136008 原文（SPA）。標題「HCL Domino **Fix releases** for CVE-2026-90436」。
+確認**有實際解法**:
+- 12.0.x / 14.0.x / 14.5.x 各給一個 my.hcl-software.com 下載包（修好的 `websvc.jar`，即內嵌 Axis /
+  web service 引擎 jar）→ 手動抽換:12.0.x 在 `<PROGDIR>\jvm\lib\ext\`、14.0.x/14.5 在
+  `<PROGDIR>\ndext\`、os400 在 `/qibm/proddata/lotus/dominoXXXXXX/` → 備份 → 關 server → 換 → 重啟。
+- 9.x/10.x/11.x **無公開下載**，要 active Extended Support + 聯絡 HCL Customer Support。
+- 坑:可疊在既有 hotfix 上；但套更舊 fixpack 會蓋掉修正、要重套。
+- 旁證:修法=換 `websvc.jar` 再次印證「websvc.jar = Domino 內嵌 Axis 引擎」。
+補進文章「修在哪」節 + 把 KB0136008 加成 inline link + source（連結變 4 URL×25%）。
+
 ## 異動日誌
 
 - 2026-12-15 建檔 / 使用者貼 KB + 追問查證 / 主源瀏覽器 render 逐字 + keystone 獨立查證 +
