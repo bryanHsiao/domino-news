@@ -4,20 +4,21 @@
  * Design intent: avoid the "all covers look the same" failure with a
  * two-pronged approach.
  *
- * (1) STYLE_VARIANTS is a curated pool of 12 visually-disjoint styles.
+ * (1) STYLE_VARIANTS is a curated pool of 18 visually-disjoint styles.
  *     Earlier iterations had several near-neighbors (editorial-flat /
  *     isometric-vector / risograph / paper-craft all collapsed into
  *     "flat illustration") which made covers look alike even when the
  *     STYLE id differed. The current set is intentionally one-per
  *     visual world (photoreal / oil / watercolor / pencil / B&W / paper
- *     / low-poly / risograph / chiaroscuro / collage / minimalist /
- *     art-deco), so even an accidental collision still produces obvious
- *     visual difference.
+ *     / low-poly / risograph / collage / art-deco / ukiyo-e / stained
+ *     glass / clay / pixel art / embroidery / ink wash / ligne claire /
+ *     aerial photo), so even an accidental collision still produces
+ *     obvious visual difference.
  *
  * (2) `pickStyle(recentStyles)` does sampling without replacement
  *     against a sliding window. Callers pass the styles used by the
  *     N most-recent neighbouring posts; pickStyle excludes those and
- *     picks from the remainder. With a 12-pool and N=6 there are
+ *     picks from the remainder. With an 18-pool and N=12 there are
  *     always at least 6 styles to choose from.
  *
  * gpt-image-1 also gets an explicit "do not collapse to warm wooden
@@ -83,10 +84,6 @@ export const STYLE_VARIANTS: StyleVariant[] = [
     desc: 'risograph print aesthetic with slightly misregistered two-color overprint, halftone dot pattern, grainy paper texture — analog feel',
   },
   {
-    id: 'minimalist-mono',
-    desc: 'minimalist single-subject composition on a saturated solid color background, dramatic side lighting and almost surreal stillness',
-  },
-  {
     id: 'collage',
     desc: 'paper collage with cut-out magazine fragments, hand-torn edges, mixed-media texture — eclectic, intentionally imperfect',
   },
@@ -98,6 +95,34 @@ export const STYLE_VARIANTS: StyleVariant[] = [
     id: 'ukiyo-e',
     desc: 'Japanese ukiyo-e woodblock print style with flat color planes, bold outlines, and characteristic stylization — no photorealism',
   },
+  {
+    id: 'stained-glass',
+    desc: 'stained-glass window with thick black lead lines, luminous jewel-toned panes and light streaming through the glass; the whole scene is built from glass pieces',
+  },
+  {
+    id: 'claymation',
+    desc: 'stop-motion clay animation still: hand-sculpted plasticine with visible fingerprints, set inside a fully built miniature environment with practical lighting',
+  },
+  {
+    id: 'pixel-art',
+    desc: 'detailed 16-bit pixel art of a busy environment, crisp visible pixels, limited palette and dithered shading, like a background from a classic adventure game',
+  },
+  {
+    id: 'embroidery',
+    desc: 'hand-stitched embroidery on linen, visible thread direction, satin stitch and French knots, with the weave of the fabric showing through',
+  },
+  {
+    id: 'ink-wash',
+    desc: 'East Asian ink-wash painting on rice paper, loose expressive brushwork, graded black ink with generous empty space and one restrained vermilion accent; no bold outlines',
+  },
+  {
+    id: 'ligne-claire',
+    desc: 'Franco-Belgian ligne-claire comic panel with uniform clean outlines, flat natural colors and a richly detailed real-world setting',
+  },
+  {
+    id: 'aerial-photo',
+    desc: 'aerial drone photograph looking straight down on a real landscape, with the metaphor told at landscape scale through roads, rivers, fields or harbours',
+  },
 ];
 
 const STYLE_BY_ID: Record<string, StyleVariant> = Object.fromEntries(
@@ -107,7 +132,7 @@ const STYLE_BY_ID: Record<string, StyleVariant> = Object.fromEntries(
 /**
  * Pick a style id, excluding any that appear in `recentStyleIds`.
  * Falls back to the full pool only if every style has been used recently
- * (with N < 12 that should never actually happen).
+ * (with N < 18 that should never actually happen).
  */
 export function pickStyle(
   recentStyleIds: string[] = [],
@@ -146,8 +171,8 @@ any tech article, it is too generic and you must try again.
 Examples of strong editorial scene-thinking (use the IDEA, not the
 materials — never echo "wooden / brass / oak / leather / desk lamp"
 unless the chosen STYLE for this cover happens to call for that):
-- "Query language" → a card-catalog drawer half-open, one index card
-  being lifted out under a single light source.
+- "Query language" → a lighthouse beam picking out one boat in a
+  crowded night harbour.
 - "Sort/categorise results" → marbles flowing through a tilted tray
   into separated channels.
 - "Data migration" → a nautical chart spread out with a sextant,
@@ -156,8 +181,8 @@ unless the chosen STYLE for this cover happens to call for that):
   hanging on hooks.
 - "AI integration" → one teapot pouring into many small cups arranged
   in perfect symmetry.
-- "Release notes / changelog" → freshly printed letterpress proofs
-  hanging on a clothesline.
+- "Release notes / changelog" → a row of weathered front doors, one of
+  them freshly painted and still wet.
 - "Performance / benchmarking" → a stopwatch next to a precision
   balance scale weighing weights.
 
@@ -167,6 +192,9 @@ do not collapse back into "warm wooden desk with brass props" unless the
 chosen style explicitly calls for that.
 
 ABSOLUTE bans (must NOT appear):
+- Sheets or stacks of paper, documents, filing cabinets, drawers, index
+  cards, folders, funnels, conveyor belts. These already appear on most of
+  this site's covers; find a different scene.
 - Text, words, letters, numbers, logos, brand marks
 - Visible UI / screens / code listings / terminal output
 - Vintage CRT monitors
@@ -205,7 +233,7 @@ export async function generateCoverImage(
   // ~2200 chars of meta-instructions, which gpt-image-1 sometimes can't finish
   // ("Premature close"). A short prompt generates reliably.
   const shortStyle = styleDescById(styleId) ?? styleId;
-  const shortPrompt = `A ${shortStyle} editorial cover illustration for a technical article titled "${title}". One clear visual metaphor, no text, no letters, no words.`;
+  const shortPrompt = `A ${shortStyle} editorial cover illustration for a technical article titled "${title}". One clear visual metaphor, no text, no letters, no words. Do not show paper documents, filing drawers, funnels or conveyor belts.`;
   console.log(
     `[cover] Calling ${IMAGE_MODEL} (quality=${IMAGE_QUALITY}, style=${styleId}) for "${slug}"`
   );

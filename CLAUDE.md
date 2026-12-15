@@ -141,7 +141,7 @@ Required: `title`, `description`, `pubDate`, `lang`, `slug`, `tags`,
   day, aligned with `nightly-rebuild.yml` cron at 23:30 UTC so the
   post reveals itself in the same build that crosses its pubDate).
 - **coverStyle**: written automatically by `backfill-covers.ts` — one
-  of 12 style ids defined in `scripts/lib/cover-prompt.ts`. Don't set
+  of 18 style ids defined in `scripts/lib/cover-prompt.ts`. Don't set
   manually unless intentionally locking a style.
 - **relatedJava / relatedSsjs**: cross-language class names.
   See "Cross-language linking strategy" below.
@@ -598,17 +598,27 @@ cron-commit timezone issue (above) instead of chasing the wrong
 
 ## Cover-image generation
 
-- **12 visually-disjoint styles** in `scripts/lib/cover-prompt.ts`:
+- **18 visually-disjoint styles** in `scripts/lib/cover-prompt.ts`:
   photoreal-3d, oil-chiaroscuro, watercolor, pencil-sketch, bw-grain,
-  paper-craft, low-poly-3d, risograph, minimalist-mono, collage,
-  art-deco, ukiyo-e.
-- **Sampling without replacement** against a sliding window of ±3
-  pubDate neighbours (`RECENT_WINDOW_HALF=3` in `backfill-covers.ts`).
-  Guarantees no repeated style within 6 consecutive posts.
+  paper-craft, low-poly-3d, risograph, collage, art-deco, ukiyo-e,
+  stained-glass, claymation, pixel-art, embroidery, ink-wash,
+  ligne-claire, aerial-photo (last 7 added 2026-12-15).
+- **Subject clichés are banned too** (2026-12-15): most covers showed
+  paper, drawers, funnels or conveyor belts whatever the style, so the
+  prompt now rules those out.
+- **`minimalist-mono` was removed 2026-12-15** — the site owner dislikes
+  the look (a few isolated 3D props on a flat solid background). Don't
+  add it back. Older posts still carry that `coverStyle`; regenerating
+  one samples a new style from the pool.
+- **Redo a single cover**: set `coverStyle` in both language files, push,
+  then run `backfill-covers.yml` with `regen_slugs=<slug>`.
+- **Sampling without replacement** against the 12 nearest
+  posts by pubDate (`NEIGHBOUR_COUNT` in `backfill-covers.ts`). The newest
+  post avoids the 12 before it. Keep this below the style pool size.
 - `backfill-covers.ts` handles both new-post fill and `FORCE_REGEN=1`
   full regeneration.
 - `generate-article.ts` (the daily AI flow) calls
-  `loadRecentCoverStyles(6)` to seed the same exclusion window.
+  `loadRecentCoverStyles(12)` to seed the same exclusion window.
 
 ---
 

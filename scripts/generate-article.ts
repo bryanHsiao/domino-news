@@ -828,9 +828,9 @@ async function generateCover(
     return undefined;
   }
   const primaryTag = article.tags[0] ?? 'HCL Domino';
-  // Sampling without replacement: avoid re-using the styles of the 6
+  // Sampling without replacement: avoid re-using the styles of the 12
   // most recent posts so consecutive covers stay visually distinct.
-  const recentStyles = await loadRecentCoverStyles(6);
+  const recentStyles = await loadRecentCoverStyles(12);
   const result = await generateCoverImage(
     client,
     article.en.title,

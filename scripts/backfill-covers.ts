@@ -55,7 +55,7 @@ const REGEN_SLUGS = new Set(
 );
 
 /** How many pubDate-nearest neighbours' styles to exclude when picking. */
-const RECENT_WINDOW_HALF = 3; // ±3 = up to 6 neighbours
+const NEIGHBOUR_COUNT = 12; // must stay below the style pool size (18)
 
 interface Frontmatter {
   title: string;
@@ -234,8 +234,13 @@ async function main() {
 
     // Collect the styles already assigned to the N pubDate-nearest
     // neighbours so pickStyle excludes them.
-    const start = Math.max(0, idx - RECENT_WINDOW_HALF);
-    const end = Math.min(posts.length, idx + RECENT_WINDOW_HALF + 1);
+    // The window slides at the ends of the list, so the newest post (which
+    // has no later neighbours) still avoids the full 12 before it.
+    const start = Math.max(
+      0,
+      Math.min(idx - NEIGHBOUR_COUNT / 2, posts.length - NEIGHBOUR_COUNT - 1)
+    );
+    const end = Math.min(posts.length, start + NEIGHBOUR_COUNT + 1);
     const recentStyles: string[] = [];
     for (let i = start; i < end; i++) {
       if (i === idx) continue;

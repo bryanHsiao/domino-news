@@ -21,7 +21,7 @@ coversClass:
   - "RichTextRange"
 apiLang: "ssjs"
 cover: "/covers/ssjs-richtext-navigator.webp"
-coverStyle: "minimalist-mono"
+coverStyle: "watercolor"
 ---
 
 You've got a document's rich text item in XPages back-end code and you want to work inside it: pull the embedded tables out one at a time, or replace a string throughout the body. You scan `NotesRichTextItem`'s member list — `appendText`, `embedObject`, `getUnformattedText` are all there, but those **append to the item or read the whole thing out**. To "locate an element inside the item, select a span, and change only that span," you need two other classes: `RichTextNavigator` and `RichTextRange`.
