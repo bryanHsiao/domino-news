@@ -151,3 +151,6 @@ updated: 2026-12-15
   修前 `forName(...,true)` 由先前 commit diff 佐證。**verdict CONFIRMED**:consumer 收構造 Fault
   回應會走到同一段載入類別碼（共用、不分方向）。→ 文章 consumer 一節從「推論」升級為「源碼確認
   在範圍內」,保留兩邊界(無官方記載/PoC;需呼叫不受控對象 + classpath 有 gadget)。重驗重發。
+- 2026-12-15（同日續 4）使用者要求順稿:更新優先順序、結尾三步改成編號清單（zh/en）。優先順序改由高到低；
+  盤點加上「會呼叫外部服務的 Consumer」,與前文 consumer 在範圍內一致。「兩種都沒有就不急著處理」為本站依
+  「not exposed out of the box」的判斷,非 HCL 原話。

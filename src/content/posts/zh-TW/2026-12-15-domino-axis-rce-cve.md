@@ -96,7 +96,11 @@ HCL 把 in-context 分數從 9.8 降到 **8.1**,把 `AC:L`(低攻擊複雜度)�
 - **Consumer(你呼叫外部服務)在程式碼上確認會走到同一段。** 翻 Axis 原始碼:SOAP body 裡碰到 `<Fault>`,是泛用的 `BodyBuilder` 一律導向 `SOAPFaultBuilder` → `SOAPFaultDetailsBuilder` → `exceptionName` → `ClassUtils.forName`;而 `BodyBuilder` 裡**唯一**的「請求/回應」旗標只用在 RPC 分支、**不在 Fault 分支**——這段 fault 反序列化**不分方向**。client 在 `invoke()` 取回應 body 時照樣會跑它(修補 commit 也顯示:修之前這條路上的那個類別載入正是 `Class.forName(..., true)`、載入即跑 static initializer)。所以一個 consumer 去呼叫**被攻擊者控制、入侵或可被中間人竄改**的遠端服務、對方回一段構造好的 Fault,**確實**會走到那段載入類別的碼。
 - **但兩個邊界要講清楚。** 一,**沒有任何官方公告或公開分析記載 / 示範過 consumer 方向**——這是我讀原始碼得到的結論、不是官方說的,也沒有 PoC。二,它**有條件**:要那個 consumer 本來就會去呼叫不受你控制的對象,還要 Domino 上剛好裝著能被借用的類別(也就是前面說的 gadget,那把「鐵撬」),不是連出去就中。
 
-務實結論:修補打在**收發共用**的那段程式碼上,所以**升 fixpack 兩個方向一起補掉**——你不必先釐清就能自保。排優先序:對外開放、不用登入就連得到的 **Provider** 第一優先;只呼叫你信任的內部 / 固定對象的 consumer 風險低很多;但**會去呼叫不完全受控外部 SOAP 服務的 consumer,照程式碼看是真的在範圍內**,要一起補,別因為「公告只講 provider」就跳過。
+所以實際上該怎麼做?這次修的是收發共用的那段程式碼,**更新一次,兩個方向都會補到**,不必先查清楚自己屬於哪一種。如果系統很多、得分批更新,可以照這個順序:
+
+1. **對外開放、不用登入就連得到的 Provider**:最優先,已知的攻擊打的就是這一端。
+2. **會呼叫外部 SOAP 服務的 Consumer**,而且對方不完全受你控制:公告雖然只提到 Provider,但照程式碼看,這種 Consumer 也在影響範圍內,別跳過。
+3. **只呼叫內部或固定可信對象的 Consumer**:風險低很多,可以排在最後。
 
 ## 修在哪、怎麼處理
 
@@ -128,4 +132,8 @@ HCL 修的做法,對應上游其實沒得等:Apache Axis 1 已經 **EOL**,Apache
 
 CVE-2026-90436 **已經有真實的攻擊案例**,也被美國資安主管機關 CISA 列進 KEV(Known Exploited Vulnerabilities,已知遭利用漏洞)清單。目前公開回報被攻擊的,是**其他**同樣用到 Axis 1.x 的產品(例如 Atlassian Confluence、N-able N-central),還沒有公開報告說 Domino 因此被攻擊。但引擎是同一個,加上這洞不需驗證、又好自動化掃,「別人家的 Axis 被打」是你該趁早把 Domino 這份也補掉的理由,不是「反正打的不是 Domino」的藉口。
 
-務實的三步:① 盤點 production NSF 有沒有 Web Service Provider 設計元件,先確定自己在不在暴露面;② 在的,照上表找到自己那一列處理;③ 趁這次順手看看那些對外開放的整合 endpoint,是不是真的還需要開著。
+看完這篇,可以照這三步做:
+
+1. **盤點**:檢查 production 的 NSF 有沒有 Web Service Provider,以及會呼叫外部服務的 Consumer。兩種都沒有,就不急著處理。
+2. **更新**:只要有其中一種,就照上面的表找到你現在的版本,裝修正版或換 `websvc.jar`。
+3. **順手清理**:看看那些對外開放的 web service 是不是還有人在用,沒在用的就關掉。

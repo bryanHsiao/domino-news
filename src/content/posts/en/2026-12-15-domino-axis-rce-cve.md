@@ -96,7 +96,11 @@ Good question, because a SOAP `<Fault>` isn't only a request someone sends you �
 - **Consumer (you call an external service) is confirmed in the code to reach the same path.** Tracing the Axis source: when a `<Fault>` appears in a SOAP body, the generic `BodyBuilder` always routes it to `SOAPFaultBuilder` → `SOAPFaultDetailsBuilder` → `exceptionName` → `ClassUtils.forName`; and `BodyBuilder`'s **only** request/response flag is used in the RPC branch, **not** the Fault branch — so this fault deserialization is **direction-independent**. The client runs it too when `invoke()` reads the response body (and the fix commit shows the class load on that path was `Class.forName(..., true)` before the fix, so loading ran the static initializer). So a consumer calling a **remote service an attacker controls, has compromised, or can MITM**, which returns a crafted Fault, **does** reach that class-loading code.
 - **But two boundaries, stated plainly.** One, **no official advisory or public analysis documents or demonstrates the consumer direction** — this is my own conclusion from reading the source, not something HCL says, and there's no PoC. Two, it's **conditional**: the consumer has to be one that calls a target you don't control, and Domino has to have a class installed that the attacker can borrow (the gadget, or "crowbar," from earlier) — it isn't "call out and you're hit."
 
-The practical upshot: **the fix sits in the shared parsing code, so a fixpack covers both directions at once** — you don't have to settle this to protect yourself. For prioritization: an externally, unauthenticated-reachable **Provider** is first; a consumer that only calls internal/fixed endpoints you trust is much lower; but **a consumer that reaches out to not-fully-controlled external SOAP services is genuinely in scope by the code**, so patch it in the same pass — don't skip it because "the advisory only talks about providers."
+So what should you actually do? The fix is in the parsing code that both directions share, so **one update covers both**, and you don't have to work out which kind you have first. If you have many systems and need to patch in batches, go in this order:
+
+1. **Providers reachable from outside without logging in**: first, because this is the side the known attacks hit.
+2. **Consumers that call external SOAP services** you don't fully control: the advisory only mentions providers, but going by the code these are in scope too, so don't skip them.
+3. **Consumers that only call internal or fixed endpoints you trust**: much lower risk, so they can go last.
 
 ## Where it's fixed and what to do
 
@@ -128,4 +132,8 @@ As for the upstream side, there's nothing to wait for: Apache Axis 1 is **EOL**,
 
 Worth knowing, without scaring yourself: CVE-2026-90436, the Axis flaw itself, is **already being exploited in the wild** and is in the US CISA KEV (Known Exploited Vulnerabilities) catalog; the publicly reported targets are **other** products built on Axis 1.x (such as Atlassian Confluence and N-able N-central), and there's no public report of in-the-wild attacks against Domino specifically. But it's the same engine, the flaw needs no authentication, and it's easy to scan for automatically — so "someone else's Axis is getting hit" is a reason to patch Domino's copy early, not an excuse that "it's not Domino they're hitting."
 
-Three practical steps: (1) inventory your production NSFs for Web Service Provider design elements, to settle whether you're in the exposure surface at all; (2) if you are, find your row in the table and follow it; (3) while you're at it, look at those externally reachable integration endpoints and ask whether they still need to be open.
+From here, three steps:
+
+1. **Take inventory**: check your production NSFs for Web Service Providers, and for Consumers that call external services. If you have neither, there's no rush.
+2. **Update**: if you have either one, find your current version in the table above, then install the fixed release or swap `websvc.jar`.
+3. **Clean up while you're there**: check whether those externally reachable web services are still being used, and shut down the ones that aren't.
