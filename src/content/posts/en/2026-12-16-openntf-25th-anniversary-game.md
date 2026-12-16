@@ -3,6 +3,7 @@ title: "OpenNTF turned 25 and shipped a 3D browser game. Two LotusScript agents 
 description: "For OpenNTF's 25th anniversary, board member Keith Brooks built the community a 3D browser game. The game is one HTML file of about 2.3 MB, stored in an NSF as a File resource, and the leaderboard is two LotusScript web agents in the same NSF. Here is how it splits the work between Domino and Supabase, how anonymous players with only Reader access get a score saved, and three things to watch if you copy the design."
 pubDate: 2026-12-16T07:30:00+08:00
 lang: en
+coversHarbour: "openntf"
 slug: openntf-25th-anniversary-game
 tags:
   - "OpenNTF"

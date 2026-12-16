@@ -3,6 +3,7 @@ title: "OpenNTF 25 週年出了一款 3D 小遊戲，排行榜靠兩支 LotusScr
 description: "OpenNTF 25 週年，董事 Keith Brooks 做了一款瀏覽器 3D 小遊戲送給社群。遊戲本體是一個約 2.3 MB 的 HTML 檔，放在 NSF 裡當 File resource；排行榜是同一個 NSF 裡的兩支 LotusScript web agent。這篇整理它怎麼分配 Domino 跟 Supabase 的工作、匿名玩家只有 Reader 權限要怎麼寫入成績，以及想照做時要留意的三件事。"
 pubDate: 2026-12-16T07:30:00+08:00
 lang: zh-TW
+coversHarbour: "openntf"
 slug: openntf-25th-anniversary-game
 tags:
   - "OpenNTF"
