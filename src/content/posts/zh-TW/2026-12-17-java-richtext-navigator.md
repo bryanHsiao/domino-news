@@ -19,6 +19,8 @@ coversClass:
   - "RichTextNavigator"
   - "RichTextRange"
 apiLang: "java"
+cover: "/covers/java-richtext-navigator.webp"
+coverStyle: "ink-wash"
 ---
 
 你在 Domino 後端寫 Java——可能是一支 agent、一個 servlet、或 XPages 的 managed bean——手上拿到一份文件的 rich text item,想對裡面動刀:把內嵌的表格一個個抓出來、或把內文某個字串整批換掉。`RichTextItem` 本身的 `appendText`、`getUnformattedText` 是「往裡面加」或「整塊讀出來」;要「定位到某個元素、選一段、只改那段」,得換兩個類別:`RichTextNavigator`(游標)和 `RichTextRange`(選取區)。

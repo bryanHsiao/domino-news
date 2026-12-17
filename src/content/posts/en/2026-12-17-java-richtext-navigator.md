@@ -19,6 +19,8 @@ coversClass:
   - "RichTextNavigator"
   - "RichTextRange"
 apiLang: "java"
+cover: "/covers/java-richtext-navigator.webp"
+coverStyle: "ink-wash"
 ---
 
 You're writing back-end Java in Domino — maybe an agent, a servlet, or an XPages managed bean — and you've got a document's rich text item in hand to work inside: pull out the embedded tables one at a time, or replace a string throughout the body. `RichTextItem`'s own `appendText` / `getUnformattedText` either append to the item or read the whole thing out; to "locate an element, select a span, and change only that span," you need two other classes: `RichTextNavigator` (the cursor) and `RichTextRange` (the span).
