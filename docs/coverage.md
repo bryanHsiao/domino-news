@@ -1,6 +1,6 @@
 # LotusScript Class Coverage
 
-*Generated: 2026-12-15 · Posts scanned: 248 · Classes catalogued: 97*
+*Generated: 2026-12-17 · Posts scanned: 249 · Classes catalogued: 97*
 
 > Source data: [OpenNTF/ls-classmap](https://github.com/OpenNTF/ls-classmap), 14.5.1 catalogue.
 
@@ -143,7 +143,7 @@
 
 **Dedicated** = the class has its own Java / SSJS deep-dive (`coversClass` + `apiLang` frontmatter — the authoritative "already written" list). **Gap** = Java / SSJS counterparts that LS posts point to (via `relatedJava` / `relatedSsjs`) but that do **not** yet have a dedicated article — the natural pool of "topics worth a single-language deep-dive next." A `relatedJava` pointer alone is NOT an article; only `coversClass` + `apiLang` counts as written.
 
-**Summary** — Java: **32** classes have a dedicated article, **20** referenced counterparts still in the gap. SSJS: **25** dedicated, **14** in the gap, plus **13** off-shore island posts (XPages / Java-runtime, not tied to a backend class).
+**Summary** — Java: **34** classes have a dedicated article, **18** referenced counterparts still in the gap. SSJS: **25** dedicated, **14** in the gap, plus **13** off-shore island posts (XPages / Java-runtime, not tied to a backend class).
 
 ### Dedicated Java / SSJS articles
 
@@ -177,8 +177,8 @@
 | `NotesRegistration` | [java-registration](https://bryanhsiao.github.io/domino-news/posts/java-registration/) | — |
 | `NotesReplication` | [java-replication](https://bryanhsiao.github.io/domino-news/posts/java-replication/) | — |
 | `NotesRichTextItem` | [java-richtextitem](https://bryanhsiao.github.io/domino-news/posts/java-richtextitem/) | [ssjs-richtextitem](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtextitem/) |
-| `NotesRichTextNavigator` | — | [ssjs-richtext-navigator](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-navigator/) |
-| `NotesRichTextRange` | — | [ssjs-richtext-navigator](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-navigator/) |
+| `NotesRichTextNavigator` | [java-richtext-navigator](https://bryanhsiao.github.io/domino-news/posts/java-richtext-navigator/) | [ssjs-richtext-navigator](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-navigator/) |
+| `NotesRichTextRange` | [java-richtext-navigator](https://bryanhsiao.github.io/domino-news/posts/java-richtext-navigator/) | [ssjs-richtext-navigator](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-navigator/) |
 | `NotesSession` | [java-session-notesfactory](https://bryanhsiao.github.io/domino-news/posts/java-session-notesfactory/) | [ssjs-session-evaluate-formula](https://bryanhsiao.github.io/domino-news/posts/ssjs-session-evaluate-formula/) |
 | `NotesStream` | [java-stream](https://bryanhsiao.github.io/domino-news/posts/java-stream/) | [ssjs-stream](https://bryanhsiao.github.io/domino-news/posts/ssjs-stream/) |
 | `NotesView` | [java-view](https://bryanhsiao.github.io/domino-news/posts/java-view/) | [ssjs-view](https://bryanhsiao.github.io/domino-news/posts/ssjs-view/) |
@@ -206,7 +206,7 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 | [java-notesthread](https://bryanhsiao.github.io/domino-news/posts/java-notesthread/) | Java runtime | java |
 | [java-recycle-memory](https://bryanhsiao.github.io/domino-news/posts/java-recycle-memory/) | Java runtime | java |
 
-### Java counterparts still in the gap (20)
+### Java counterparts still in the gap (18)
 
 | Java class | LS posts that point to it |
 |---|---|
@@ -221,9 +221,7 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 | `PropertyBroker` | [notes-property-broker](https://bryanhsiao.github.io/domino-news/posts/notes-property-broker/) |
 | `ReplicationEntry` | [notes-replication](https://bryanhsiao.github.io/domino-news/posts/notes-replication/) |
 | `RichTextDoclink` | [notes-rich-text-doclink](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-doclink/) |
-| `RichTextNavigator` | [notes-rich-text-navigator](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-navigator/) |
 | `RichTextParagraphStyle` | [notes-rich-text-paragraph-style](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-paragraph-style/) |
-| `RichTextRange` | [notes-rich-text-navigator](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-navigator/) |
 | `RichTextSection` | [notes-rich-text-doclink](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-doclink/) |
 | `RichTextStyle` | [notes-rich-text-style](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-style/) |
 | `RichTextTab` | [notes-rich-text-paragraph-style](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-paragraph-style/) |
@@ -254,6 +252,7 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 
 | Post | Classes covered | Java mentions | SSJS mentions |
 |---|---|---|---|
+| [java-richtext-navigator](https://bryanhsiao.github.io/domino-news/posts/java-richtext-navigator/) | — | — | — |
 | [hashpassword-verifypassword](https://bryanhsiao.github.io/domino-news/posts/hashpassword-verifypassword/) | `NotesSession` | `Session` | `session` |
 | [openntf-25th-anniversary-game](https://bryanhsiao.github.io/domino-news/posts/openntf-25th-anniversary-game/) | — | — | — |
 | [domino-axis-rce-cve](https://bryanhsiao.github.io/domino-news/posts/domino-axis-rce-cve/) | — | — | — |
