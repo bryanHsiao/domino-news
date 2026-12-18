@@ -1,6 +1,6 @@
 # LotusScript Class Coverage
 
-*Generated: 2026-12-17 · Posts scanned: 249 · Classes catalogued: 97*
+*Generated: 2026-12-18 · Posts scanned: 250 · Classes catalogued: 97*
 
 > Source data: [OpenNTF/ls-classmap](https://github.com/OpenNTF/ls-classmap), 14.5.1 catalogue.
 
@@ -143,7 +143,7 @@
 
 **Dedicated** = the class has its own Java / SSJS deep-dive (`coversClass` + `apiLang` frontmatter — the authoritative "already written" list). **Gap** = Java / SSJS counterparts that LS posts point to (via `relatedJava` / `relatedSsjs`) but that do **not** yet have a dedicated article — the natural pool of "topics worth a single-language deep-dive next." A `relatedJava` pointer alone is NOT an article; only `coversClass` + `apiLang` counts as written.
 
-**Summary** — Java: **34** classes have a dedicated article, **18** referenced counterparts still in the gap. SSJS: **25** dedicated, **14** in the gap, plus **13** off-shore island posts (XPages / Java-runtime, not tied to a backend class).
+**Summary** — Java: **34** classes have a dedicated article, **18** referenced counterparts still in the gap. SSJS: **27** dedicated, **12** in the gap, plus **13** off-shore island posts (XPages / Java-runtime, not tied to a backend class).
 
 ### Dedicated Java / SSJS articles
 
@@ -153,6 +153,7 @@
 | `NotesACLEntry` | [java-acl](https://bryanhsiao.github.io/domino-news/posts/java-acl/) | [ssjs-acl](https://bryanhsiao.github.io/domino-news/posts/ssjs-acl/) |
 | `NotesAdministrationProcess` | [java-administrationprocess](https://bryanhsiao.github.io/domino-news/posts/java-administrationprocess/) | — |
 | `NotesAgent` | [java-agent-anatomy](https://bryanhsiao.github.io/domino-news/posts/java-agent-anatomy/) | — |
+| `NotesColorObject` | — | [ssjs-richtext-style](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-style/) |
 | `NotesDatabase` | [java-database](https://bryanhsiao.github.io/domino-news/posts/java-database/) | [ssjs-database](https://bryanhsiao.github.io/domino-news/posts/ssjs-database/) |
 | `NotesDateTime` | [java-datetime](https://bryanhsiao.github.io/domino-news/posts/java-datetime/) | [ssjs-datetime](https://bryanhsiao.github.io/domino-news/posts/ssjs-datetime/) |
 | `NotesDbDirectory` | [java-dbdirectory](https://bryanhsiao.github.io/domino-news/posts/java-dbdirectory/) | — |
@@ -179,6 +180,7 @@
 | `NotesRichTextItem` | [java-richtextitem](https://bryanhsiao.github.io/domino-news/posts/java-richtextitem/) | [ssjs-richtextitem](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtextitem/) |
 | `NotesRichTextNavigator` | [java-richtext-navigator](https://bryanhsiao.github.io/domino-news/posts/java-richtext-navigator/) | [ssjs-richtext-navigator](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-navigator/) |
 | `NotesRichTextRange` | [java-richtext-navigator](https://bryanhsiao.github.io/domino-news/posts/java-richtext-navigator/) | [ssjs-richtext-navigator](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-navigator/) |
+| `NotesRichTextStyle` | — | [ssjs-richtext-style](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-style/) |
 | `NotesSession` | [java-session-notesfactory](https://bryanhsiao.github.io/domino-news/posts/java-session-notesfactory/) | [ssjs-session-evaluate-formula](https://bryanhsiao.github.io/domino-news/posts/ssjs-session-evaluate-formula/) |
 | `NotesStream` | [java-stream](https://bryanhsiao.github.io/domino-news/posts/java-stream/) | [ssjs-stream](https://bryanhsiao.github.io/domino-news/posts/ssjs-stream/) |
 | `NotesView` | [java-view](https://bryanhsiao.github.io/domino-news/posts/java-view/) | [ssjs-view](https://bryanhsiao.github.io/domino-news/posts/ssjs-view/) |
@@ -229,12 +231,11 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 | `ViewColumn` | [notes-view-column](https://bryanhsiao.github.io/domino-news/posts/notes-view-column/) |
 | `ViewEntry` | [domino-web-view-start-parameter](https://bryanhsiao.github.io/domino-news/posts/domino-web-view-start-parameter/), [notes-view-entry](https://bryanhsiao.github.io/domino-news/posts/notes-view-entry/) |
 
-### SSJS counterparts still in the gap (14)
+### SSJS counterparts still in the gap (12)
 
 | SSJS class | LS posts that point to it |
 |---|---|
 | `Agent` | [notes-agent](https://bryanhsiao.github.io/domino-news/posts/notes-agent/) |
-| `ColorObject` | [notes-rich-text-paragraph-style](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-paragraph-style/) |
 | `DbDirectory` | [notes-db-directory](https://bryanhsiao.github.io/domino-news/posts/notes-db-directory/) |
 | `DominoQuery` | [dql-execution-error-diagnostic](https://bryanhsiao.github.io/domino-news/posts/dql-execution-error-diagnostic/), [dql-view-date-column](https://bryanhsiao.github.io/domino-news/posts/dql-view-date-column/) |
 | `NotesRichTextDoclink` | [notes-rich-text-doclink](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-doclink/) |
@@ -243,7 +244,6 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 | `OutlineEntry` | [notes-outline](https://bryanhsiao.github.io/domino-news/posts/notes-outline/) |
 | `QueryResultsProcessor` | [notes-query-results-processor](https://bryanhsiao.github.io/domino-news/posts/notes-query-results-processor/) |
 | `RichTextParagraphStyle` | [notes-rich-text-paragraph-style](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-paragraph-style/) |
-| `RichTextStyle` | [notes-rich-text-style](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-style/) |
 | `RichTextTab` | [notes-rich-text-paragraph-style](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-paragraph-style/) |
 | `RichTextTable` | [notes-rich-text-table](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-table/) |
 | `ViewColumn` | [notes-view-column](https://bryanhsiao.github.io/domino-news/posts/notes-view-column/) |
@@ -252,6 +252,7 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 
 | Post | Classes covered | Java mentions | SSJS mentions |
 |---|---|---|---|
+| [ssjs-richtext-style](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-style/) | — | — | — |
 | [java-richtext-navigator](https://bryanhsiao.github.io/domino-news/posts/java-richtext-navigator/) | — | — | — |
 | [hashpassword-verifypassword](https://bryanhsiao.github.io/domino-news/posts/hashpassword-verifypassword/) | `NotesSession` | `Session` | `session` |
 | [openntf-25th-anniversary-game](https://bryanhsiao.github.io/domino-news/posts/openntf-25th-anniversary-game/) | — | — | — |
