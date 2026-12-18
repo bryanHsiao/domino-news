@@ -20,6 +20,8 @@ coversClass:
   - "RichTextStyle"
   - "ColorObject"
 apiLang: "ssjs"
+cover: "/covers/ssjs-richtext-style.webp"
+coverStyle: "embroidery"
 ---
 
 你在 XPages 後端用 SSJS 組一段 rich text,想讓某幾個字變粗、換個字級、上個紅色。你找到 `NotesRichTextItem` 有 `appendStyle`,猜它收一個「樣式物件」,於是去建一個 `RichTextStyle`,呼叫 `style.setBold(true)`——然後發現 `true` 不對,或顏色怎麼設都對不到你要的那個紅。

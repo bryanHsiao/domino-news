@@ -20,6 +20,8 @@ coversClass:
   - "RichTextStyle"
   - "ColorObject"
 apiLang: "ssjs"
+cover: "/covers/ssjs-richtext-style.webp"
+coverStyle: "embroidery"
 ---
 
 You're assembling a span of rich text from XPages back-end SSJS and you want a few words bold, a different size, a red color. You find `appendStyle` on `NotesRichTextItem`, figure it takes a "style object," so you build a `RichTextStyle`, call `style.setBold(true)` — and then `true` doesn't take, or no color you set matches the red you wanted.
