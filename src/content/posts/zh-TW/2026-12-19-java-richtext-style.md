@@ -19,6 +19,8 @@ coversClass:
   - "RichTextStyle"
   - "ColorObject"
 apiLang: "java"
+cover: "/covers/java-richtext-style.webp"
+coverStyle: "art-deco"
 ---
 
 你在 Domino 後端寫 Java,要組一段帶格式的 rich text:標題粗體、換色、放大字級。管格式的是 `RichTextStyle`,管顏色的是 `ColorObject`。這組類別三語言共用,「appendStyle 是模式不是選取區」「顏色是色盤不是 RGB」這些在 [SSJS 版那篇](/domino-news/posts/ssjs-richtext-style/)已經講過。這篇聚焦 **Java 這端跟別人不一樣的地方**:每個呼叫都 `throws NotesException`、`getBold()` 回的是 `int`(不是 boolean)、以及 style 和 colorObject 都是後端物件要 recycle。

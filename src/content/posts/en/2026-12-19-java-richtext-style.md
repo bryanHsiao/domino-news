@@ -19,6 +19,8 @@ coversClass:
   - "RichTextStyle"
   - "ColorObject"
 apiLang: "java"
+cover: "/covers/java-richtext-style.webp"
+coverStyle: "art-deco"
 ---
 
 You're writing back-end Java in Domino and assembling a span of styled rich text: a bold heading, a color, a larger size. `RichTextStyle` handles the formatting, `ColorObject` handles color. These classes are shared across the three languages, and the "appendStyle is a mode, not a selection" and "color is a palette, not RGB" points are covered in [the SSJS piece](/domino-news/en/posts/ssjs-richtext-style/). This one focuses on **what's different on the Java side**: every call `throws NotesException`, `getBold()` returns an `int` (not a boolean), and the style and colorObject are back-end objects you recycle.
