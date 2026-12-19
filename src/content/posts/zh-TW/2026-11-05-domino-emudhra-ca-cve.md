@@ -2,6 +2,7 @@
 title: "Domino 的 eMudhra 憑證警報:9.1 分的真相,與該清哪個信任庫"
 description: "10 月底 HCL 發了一份把 Domino Server 列為受影響的資安公告,CVE 掛著 9.1 的 CVSS。但這不是 Domino 程式碼的漏洞——是一組 eMudhra 中繼 CA 的私鑰可以被還原,而這些 CA 被 Java 的信任庫、以及 Domino 對外請求的信任鏈給信任了。真正要搞清楚的是三件事:這 9.1 到底怎麼讀(Oracle 給 9.1、Red Hat 給 6.8),你的環境是不是真的中(多數 server 中的是內建 Java cacerts、而不是 certstore.nsf),以及該把哪些憑證從哪些信任庫移掉。這篇把 CVE-2026-91403 / 114820 / 108014 的對應關係、受影響版本、移除清單與驗證方式整理清楚。"
 pubDate: 2026-11-05T07:31:00+08:00
+updatedDate: 2026-12-19
 lang: zh-TW
 slug: domino-emudhra-ca-cve
 tags:
@@ -34,12 +35,14 @@ coverStyle: "ukiyo-e"
 
 ---
 
+> **2026-12-19 更新**：14.5.1 已經有正式修正，包含在 [FP2](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0135816) 裡。但安裝後**仍要自己到 `names.nsf` 刪除 Comodo AAA 憑證**，[KB0134844](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0134844) 寫明更新不會移除裡面的文件。14.0 和 12.0.2 的修正版還在規劃，目前照下面的手動步驟處理。
+
 ## 重點摘要
 
 - **本質**:eMudhra 的中繼 CA 私鑰可被還原。拿到這些私鑰的人,可以替**任何網域**簽出一張「看起來合法」的 TLS 憑證。只要攻擊者能插進你的連線中間(中間人,MITM),一個仍信任這些 CA 的 Java TLS client 就會接受偽造的站台。
 - **不是 Domino 的程式漏洞**,是信任庫內容的問題。CWE 歸在 Improper Certificate Validation[^cwe]。
 - **9.1 有兩種讀法**:Oracle 與 HCL 都給 CVSS[^cvss] **9.1**;Red Hat 以 CVSS 3.1 給 **6.8**——差在實際的 MITM 路徑需要攻擊者先取得中間人位置、且受害端要連上去。兩個都不是「有人直接進你 server」。
-- **你中了嗎?先看對地方**:多數 Domino server 真正信任這些 CA 的地方是**內建的 Java 信任庫**(`cacerts`)和舊版用到的 `cacert.pem`;`certstore.nsf` **預設只有 Let's Encrypt 的 root**、標準 Domino Directory **預設也不含**這些公開 root——除非你自己匯過。
+- **你中了嗎?先看對地方**:多數 Domino server 真正信任這些 CA 的地方是**內建的 Java 信任庫**(`cacerts`)和舊版用到的 `cacert.pem`;Domino Directory（`names.nsf`）則**預設就有 Comodo AAA** 這張;`certstore.nsf` **預設只有 Let's Encrypt 的 root**,除非你自己匯過。
 - **該做的事**:把 HCL 公告列出的那幾張 eMudhra / emSign / Comodo root **從每一個信任庫**移除,**依指紋比對、不要依名稱**,而且相關的幾張要**全部**移(只移一張,鏈可能從另一條路徑繞回來)。
 - **受影響版本**(HCL 列的 Domino Server):**12.0.2 FP8 以前、14.0 FP5 以前、14.5 到 14.5.1 FP1**。R12、R14 都在內。
 
@@ -71,9 +74,9 @@ TLS 的信任是一條鏈:你的 server 連出去時,對方給一張憑證,憑�
 - **內建的 Java 信任庫(`cacerts`)** —— 最主要的著火點。Domino 內建的 JVM 自帶一份信任庫(14.x 已是 PKCS12 格式、檔名仍叫 `cacert` 沒有副檔名),裡面就有這些公開 root。這份幾乎一定要處理。
 - **`cacert.pem` / `cacerts.pem`(data 目錄)** —— 舊式的信任來源。Domino 14.5 起 server 端 [`NotesHTTPRequest`](/domino-news/posts/notes-httprequest-14-5-trust-store/) 預設已改從 Domino Directory 拿 root、不再讀這個檔;但若你環境還靠它(或有 `.ini` 退回舊行為),就得一起清。
 - **`certstore.nsf`** —— 社群實測(Daniel Nashed,10 月下旬)指出它**預設只放 Let's Encrypt 的 root**,所以**只有你自己匯過**這些公開 CA 才會中。
-- **標準 Domino Directory(`names.nsf`)** —— 預設也**不含**這些公開 root;同樣只在手動加過時才需要處理。
+- **標準 Domino Directory(`names.nsf`)** —— HCL 指出 **Comodo AAA 預設就在裡面**,要自己刪;其他受影響的憑證,只有手動加過才需要處理。
 
-結論很實際:**先查內建 Java `cacerts`**,再看你是否動過 `cacert.pem`、`certstore.nsf`、Domino Directory。對一台沒客製過信任來源的 server,要清的往往就是那份 bundled Java 信任庫。這也是為什麼先搞懂[三個信任庫各自是什麼](/domino-news/posts/certstore-getting-started/)的人,這次會輕鬆很多。
+結論很實際:**先查內建 Java `cacerts`、`cacert.pem` 和 `names.nsf`**,這三個地方預設就可能有;`certstore.nsf` 則看你有沒有自己匯過。這也是為什麼先搞懂[三個信任庫各自是什麼](/domino-news/posts/certstore-getting-started/)的人,這次會輕鬆很多。
 
 ## EOL 版本別想當然:實測一台 9.0.1
 
@@ -120,7 +123,7 @@ AAA Certificate Services (Comodo)
 
 ## 伺服器端該怎麼補:步驟與語法
 
-官方步驟以 **HCL KB0134844**(「What steps are required to protect HCL Notes and Domino from the eMudhra Certificate Compromise issue」)為準——截至 2026-11-05 **只有手動步驟、沒有 Fix Pack**。順序:**先查 → 備份 → 照庫移除 → 驗證**;HCL 把「哪個庫移哪張」講得很清楚。
+官方步驟以 **HCL KB0134844**(「What steps are required to protect HCL Notes and Domino from the eMudhra Certificate Compromise issue」)為準——14.5.1 可以直接裝 [FP2](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0135816),再手動處理 `names.nsf`;14.0 和 12.0.2 截至 2026-12-19 **還沒有修正版,只有手動步驟**。順序:**先查 → 備份 → 照庫移除 → 驗證**;HCL 把「哪個庫移哪張」講得很清楚。
 
 **1. 先查(唯讀,不動任何東西)** — 用內建 keytool 列 bundled JVM cacerts,比對指紋看在不在:
 

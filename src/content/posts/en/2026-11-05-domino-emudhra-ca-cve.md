@@ -2,6 +2,7 @@
 title: "Domino's eMudhra Certificate Alert: What the 9.1 Really Means, and Which Trust Store to Clean"
 description: "In late October HCL published a security bulletin that lists Domino Server as affected, with a CVE carrying a 9.1 CVSS. But this isn't a bug in Domino's code — it's that the private keys of a set of eMudhra intermediate CAs can be recovered, and those CAs are trusted by Java's trust store and by the trust chain Domino uses for outbound connections. Three things actually matter: how to read that 9.1 (Oracle says 9.1, Red Hat says 6.8), whether your environment is really exposed (most servers trust these CAs in the bundled Java cacerts, not in certstore.nsf), and which certificates to pull from which trust stores. This lays out how CVE-2026-91403 / 114820 / 108014 map together, the affected versions, the removal list, and how to verify."
 pubDate: 2026-11-05T07:31:00+08:00
+updatedDate: 2026-12-19
 lang: en
 slug: domino-emudhra-ca-cve
 tags:
@@ -34,12 +35,14 @@ This piece covers three things: how to read that 9.1, whether your environment i
 
 ---
 
+> **Updated 2026-12-19**: 14.5.1 now has an official fix, included in [FP2](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0135816). After installing it you **still have to delete the Comodo AAA certificate from `names.nsf` yourself**: [KB0134844](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0134844) says the update won't remove documents from that database. Fix releases for 14.0 and 12.0.2 are planned; until then, follow the manual steps below.
+
 ## TL;DR
 
 - **The nature of it**: the private keys of eMudhra intermediate CAs can be recovered. Anyone holding them can issue a "looks legitimate" TLS certificate for **any domain**. As long as an attacker can sit in the middle of your connection (a man-in-the-middle, MITM), a Java TLS client that still trusts those CAs will accept the forged site.
 - **Not a bug in Domino's code** — a problem with what's inside the trust store. The CWE sits under Improper Certificate Validation[^cwe].
 - **The 9.1 has two readings**: Oracle and HCL both score it CVSS[^cvss] **9.1**; Red Hat scores it **6.8** on CVSS 3.1 — the difference is that the real MITM path requires the attacker to first hold a middle position and the victim end to connect out. Neither reading is "someone is already on your server."
-- **Are you exposed? Look in the right place**: on most Domino servers the CAs are trusted in the **bundled Java trust store** (`cacerts`) and in the older `cacert.pem`; `certstore.nsf` holds **only the Let's Encrypt roots by default**, and a standard Domino Directory **doesn't carry** these public roots either — unless you imported them yourself.
+- **Are you exposed? Look in the right place**: on most Domino servers the CAs are trusted in the **bundled Java trust store** (`cacerts`) and in the older `cacert.pem`; the Domino Directory (`names.nsf`) **has the Comodo AAA certificate by default**; `certstore.nsf` holds **only the Let's Encrypt roots by default**, unless you imported others yourself.
 - **What to do**: remove the eMudhra / emSign / Comodo roots HCL lists **from every trust store**, **match by fingerprint, not by name**, and remove **all** of the related ones (pull just one and the chain can rebuild through another path).
 - **Affected versions** (HCL's Domino Server list): **12.0.2 FP8 and earlier, 14.0 FP5 and earlier, 14.5 up to 14.5.1 FP1**. Both R12 and R14 are in scope.
 
@@ -71,9 +74,9 @@ This is where the 9.1 tempts people into overreacting. The question isn't "is Do
 - **The bundled Java trust store (`cacerts`)** — the main place it burns. Domino's bundled JVM ships its own trust store (PKCS12 on 14.x, still named `cacert` with no extension) that includes these public roots. This one almost always needs attention.
 - **`cacert.pem` / `cacerts.pem` (data directory)** — the older trust source. From Domino 14.5, server-side [`NotesHTTPRequest`](/domino-news/posts/notes-httprequest-14-5-trust-store/) reads roots from the Domino Directory by default and no longer reads this file — but if your environment still relies on it (or uses the `.ini` switch back to the old behaviour), clean it too.
 - **`certstore.nsf`** — community testing (Daniel Nashed, late October) notes it holds **only the Let's Encrypt roots by default**, so it's in scope **only if you imported** these public CAs yourself.
-- **A standard Domino Directory (`names.nsf`)** — also **doesn't carry** these public roots by default; again, only relevant if you added them by hand.
+- **A standard Domino Directory (`names.nsf`)** — HCL says **the Comodo AAA certificate is in there by default**, and you have to delete it yourself. The other affected certificates only matter here if you added them by hand.
 
-The practical takeaway: **check the bundled Java `cacerts` first**, then look at whether you've touched `cacert.pem`, `certstore.nsf`, or the Domino Directory. On a server with an untouched trust source, the thing to clean is usually that bundled Java store. This is also why anyone who already understands [what each of the trust stores is for](/domino-news/posts/certstore-getting-started/) has an easy time here.
+The practical takeaway: **check the bundled Java `cacerts`, `cacert.pem` and `names.nsf` first**, since all three can hold affected certificates by default. `certstore.nsf` only matters if you imported them yourself. This is also why anyone who already understands [what each of the trust stores is for](/domino-news/posts/certstore-getting-started/) has an easy time here.
 
 ## Don't assume about EOL versions: one measured 9.0.1
 
@@ -120,7 +123,7 @@ Two operational points that people who've done it will press on:
 
 ## How to remediate on the server: steps and syntax
 
-The authoritative steps are **HCL KB0134844** ("What steps are required to protect HCL Notes and Domino from the eMudhra Certificate Compromise issue") — as of 2026-11-05 it's **manual steps only, no Fix Pack**. Order: **check → back up → remove per store → verify.** HCL is explicit about which store holds which cert.
+The authoritative steps are **HCL KB0134844** ("What steps are required to protect HCL Notes and Domino from the eMudhra Certificate Compromise issue") — on 14.5.1 you can install [FP2](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0135816) and then deal with `names.nsf` by hand; for 14.0 and 12.0.2, as of 2026-12-19, there is **no fix release yet, only the manual steps**. Order: **check → back up → remove per store → verify.** HCL is explicit about which store holds which cert.
 
 **1. Check first (read-only, changes nothing)** — use the bundled keytool to list the JVM cacerts and match fingerprints:
 

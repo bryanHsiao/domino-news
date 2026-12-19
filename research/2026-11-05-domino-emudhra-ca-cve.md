@@ -127,3 +127,8 @@ skill,news 跳過 NotebookLM + coverage tracker;但資安文更需要一手權�
 - [ ] humanizer pass(不嚇人語言)
 - [ ] 本地 build 驗(Path B 直接寫 posts/)
 - [ ] 不設 coversClass/coversIsland(跨切面資安,不上地圖)
+
+## 2026-12-19 更新紀錄
+
+- 14.5.1 FP2 已含 eMudhra 修正（KB0135816、KB0134844，當天重讀）；KB 明寫更新不會移除 names.nsf 的文件，仍要手動刪 Comodo AAA。14.0／12.0.2 尚無修正版。兩篇各加一段更新說明。
+- 伺服器篇更正：原本寫 names.nsf「預設不含這些公開 root」，與 KB0134844「Comodo CA Limited certificate is pre-populated in the Domino Directory」矛盾，已改正。

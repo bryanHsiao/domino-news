@@ -2,6 +2,7 @@
 title: "eMudhra Certificates on the Notes Client: The Hard Part Isn't Which Cert — It's Thousands of Desktops"
 description: "On the server you pull the affected eMudhra / emSign / Comodo roots out of the trust store one box at a time, as the admin, by hand. On the Notes client the same certificates sit on every desktop in your company — and you can't SSH into five thousand workstations. This follows the Domino Server piece and focuses on the client side: where the certificates hide in a different set of trust stores (the local names.nsf under Advanced > Certificates, the bundled Java cacerts in the program directory, the per-workstation cacert.pem, the macOS keychain), why there's no built-in way to clean them all at once, how to push a fix to every machine with MarvelClient or your own software-deployment tool, and one corner the official bulletin doesn't list but you'd better check yourself: the EOL 9.x."
 pubDate: 2026-11-05T07:32:00+08:00
+updatedDate: 2026-12-19
 lang: en
 slug: notes-client-emudhra-ca-cve
 tags:
@@ -33,6 +34,8 @@ The hard one is the desktop. The same certificates sit on **every Notes client i
 This piece is about the client side: where the certificates hide in a set of trust stores that differ from the server's, why there's no single button to clean them all at once, how to push a fix to every machine with a deployment tool, and one corner the official bulletin doesn't list but you'd do well to check — the 9.x still out there.
 
 ---
+
+> **Updated 2026-12-19**: 14.5.1 now has an official fix, included in [FP2](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0135816), and it covers the Notes client too. The update **won't delete certificates from `names.nsf`**, though ([KB0134844](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0134844)), so if your company pushed Comodo AAA out to clients, you still have to clean that up separately. Fix releases for 14.0 and 12.0.2 are planned; until then, use the approach below.
 
 ## TL;DR
 

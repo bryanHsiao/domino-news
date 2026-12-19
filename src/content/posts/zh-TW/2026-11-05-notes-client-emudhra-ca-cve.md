@@ -2,6 +2,7 @@
 title: "Notes client 的 eMudhra 憑證:難的不是哪張,是幾千台"
 description: "伺服器端把那幾張被波及的 eMudhra / emSign / Comodo root 清掉,是一台一台、admin 自己操作;到了 Notes client,同一批憑證散在你公司每一台桌機上——你沒辦法 SSH 進五千台工作站。這篇接續 Domino Server 那篇,專講 client 端:憑證藏在哪幾個不一樣的信任庫(local names.nsf 的 Advanced > Certificates、程式目錄下的 Java cacerts、每台的 cacert.pem、macOS keychain)、為什麼沒有內建方法一次清完、怎麼用 MarvelClient 或你的軟體佈署工具把更新推到每一台,以及一個官方公告沒寫、但你最好自己查的角落:EOL 的 9.x。"
 pubDate: 2026-11-05T07:32:00+08:00
+updatedDate: 2026-12-19
 lang: zh-TW
 slug: notes-client-emudhra-ca-cve
 tags:
@@ -33,6 +34,8 @@ coverStyle: "low-poly-3d"
 這篇就專講 client 端:憑證藏在哪幾個跟伺服器不一樣的信任庫、為什麼沒有一個按鈕能一次清完、怎麼靠佈署工具把更新推到每一台,以及一個官方公告沒列、但你最好自己查的角落——還在跑的 9.x。
 
 ---
+
+> **2026-12-19 更新**：14.5.1 已經有正式修正，包含在 [FP2](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0135816) 裡，Notes 用戶端也適用。但更新**不會刪除 `names.nsf` 裡的憑證**（[KB0134844](https://support.hcl-software.com/csm?id=kb_article&sysparm_article=KB0134844)），如果公司曾把 Comodo AAA 派送到用戶端，這一步還是要另外清。14.0 和 12.0.2 的修正版還在規劃，目前照下面的做法處理。
 
 ## 重點摘要
 

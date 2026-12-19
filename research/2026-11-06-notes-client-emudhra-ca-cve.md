@@ -98,3 +98,8 @@
 - [ ] 本地 build 驗
 - [ ] 不設 coversClass（跨切面資安）
 - [ ] pubDate / ship path：與使用者確認（11/05 companion 當天 Path B，或 11/06 排程）
+
+## 2026-12-19 更新紀錄
+
+- 14.5.1 FP2 已含 eMudhra 修正（KB0135816、KB0134844，當天重讀）；KB 明寫更新不會移除 names.nsf 的文件，仍要手動刪 Comodo AAA。14.0／12.0.2 尚無修正版。兩篇各加一段更新說明。
+- 伺服器篇更正：原本寫 names.nsf「預設不含這些公開 root」，與 KB0134844「Comodo CA Limited certificate is pre-populated in the Domino Directory」矛盾，已改正。
