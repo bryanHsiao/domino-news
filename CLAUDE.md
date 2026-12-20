@@ -762,7 +762,20 @@ from *earlier, unrelated* questions.
 external URL (`sources:` + inline) in every published post. Runs on push
 and weekly via `check-urls.yml`.
 
-**The load-bearing lesson (learned 2026-10-29): a red "N broken URLs" is
+**How to read a run (changed 2026-12-20).** Every URL gets one of three
+verdicts, and the run's summary page on GitHub lists the last two:
+- **dead** — 404/410/other 4xx, SPA soft-404, or the domain no longer
+  resolves. **Only this turns the check red**, so red now means "fix it."
+- **unverified** — timeout, refused connection, 5xx, 401/403/429. Shown as a
+  warning; open it in a browser when convenient. A site that goes down but
+  keeps its DNS entry lands here, so skim the list now and then.
+- **ok**.
+
+Before that change the check was red on every one of 14 runs in a row, on
+links that were fine (archive.org's 429, focul.net refusing the runner),
+which is how a real dead link gets missed.
+
+**The load-bearing lesson (learned 2026-10-29, when every failure was red): a red "N broken URLs" is
 NOT trustworthy — most of N is usually noise, but real dead links hide
 inside it, so verify every flagged URL independently before changing
 anything, and don't dismiss the whole batch either.** A run once reported
@@ -803,6 +816,12 @@ anything, and don't dismiss the whole batch either.** A run once reported
 - **Retry-on-transient** (`isTransient` + `verifyUrl` wrapper): status 0 /
   5xx / 429 are retried up to 3× with linear backoff; a 4xx (esp. 404) fails
   fast. This is what stops slow/flaky hosts from flapping the check red.
+- **archive.org goes through its availability API** (added 2026-12-20):
+  `web.archive.org` answers 429 to every Node fetch whatever the User-Agent,
+  so `checkWaybackSnapshot` asks `archive.org/wayback/available` instead.
+- **SPA soft-404s are retried** (added 2026-12-20) before being called dead.
+- **CRLF** (fixed 2026-12-20): on a Windows checkout the `sources:` regex
+  matched nothing, so local runs silently skipped about half the link usages.
 - Also fixed a reporting bug that printed `b.o.status` (always `undefined`)
   instead of `b.status`, so the report now shows the real HTTP status — the
   thing that tells 404 (real) from transient (noise) apart.
