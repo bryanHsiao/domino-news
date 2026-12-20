@@ -772,7 +772,7 @@ verdicts, and the run's summary page on GitHub lists the last two:
 - **ok**.
 
 Before that change the check was red on every one of 14 runs in a row, on
-links that were fine (archive.org's 429, focul.net refusing the runner),
+links that were fine (archive.org's 429, focul.net's certificate failing on the runner),
 which is how a real dead link gets missed.
 
 **The load-bearing lesson (learned 2026-10-29, when every failure was red): a red "N broken URLs" is
