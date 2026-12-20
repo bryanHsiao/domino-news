@@ -19,6 +19,8 @@ relatedSsjs: []
 coversClass:
   - "RichTextTable"
 apiLang: "ssjs"
+cover: "/covers/ssjs-richtext-table.webp"
+coverStyle: "paper-craft"
 ---
 
 你要在 XPages 後端用 SSJS 組一封通知信、一份報表的內文,裡面要有一張表格。你找 `NotesRichTextTable` 想 new 一個出來——找不到建構子。然後你好不容易建好一張 3 欄的表,想在跑的時候依資料多寡加一欄——也找不到方法。

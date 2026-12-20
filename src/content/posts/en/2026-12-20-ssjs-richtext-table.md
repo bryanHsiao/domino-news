@@ -19,6 +19,8 @@ relatedSsjs: []
 coversClass:
   - "RichTextTable"
 apiLang: "ssjs"
+cover: "/covers/ssjs-richtext-table.webp"
+coverStyle: "paper-craft"
 ---
 
 You're assembling a notification email or a report body from XPages back-end SSJS, and it needs a table. You look for `NotesRichTextTable` to `new` one — there's no constructor. Then you finally build a 3-column table and want to add a column at run time based on the data — there's no method for that either.
