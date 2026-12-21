@@ -133,7 +133,7 @@ HCL 內部會檢查 catalog 是否需要更新，需要時才實際 harvest。�
 
 ```
 04:06:40  HTTP JVM: DB [dorm] 找到 3 筆
-04:06:40  HTTP JVM: DB [law] 找到 14 筆
+04:06:40  HTTP JVM: DB [library] 找到 14 筆
 ... (12 個 NSF，零 harvest log，全部接近瞬間完成)
 ```
 
@@ -141,11 +141,11 @@ HCL 內部會檢查 catalog 是否需要更新，需要時才實際 harvest。�
 
 設計剛改過的 NSF，下次帶 Refresh 的 query 會自動偵測並更新 —— **不用手動 reset、不用 in-memory cache、不用排程 agent**。
 
-實測 log（剛改了 LAW 跟 Sample 的設計）：
+實測 log（剛改了 Library 跟 Sample 的設計）：
 
 ```
-04:07:59  CTI\LAW\LCM_Ext2.nsf harvested, ... 278.534 msecs
-04:07:59  HTTP JVM: DB [law] 找到 14 筆
+04:07:59  CTI\Docs\Library.nsf harvested, ... 278.534 msecs
+04:07:59  HTTP JVM: DB [library] 找到 14 筆
 04:08:00  CTI\Sample.nsf harvested, ... 468.698 msecs
 04:08:00  HTTP JVM: DB [Sample] 找到 4 筆
 ```
@@ -154,12 +154,12 @@ HCL 內部會檢查 catalog 是否需要更新，需要時才實際 harvest。�
 
 從來沒 catalog 過的 NSF，跑 `RefreshDesignCatalog = True` **會失敗**，必須改用 `RebuildDesignCatalog = True` 第一次建立。HCL 文件對 server console `updall -d` 寫「If the catalog doesn't already exist, updall automatically creates it」—— **但 API 行為跟 console 不一致**，Refresh 不會 auto-bootstrap。
 
-實測 log（新增的 workorder.nsf 從未 catalog 過）：
+實測 log（新增的 Tasks.nsf 從未 catalog 過）：
 
 ```
-04:06:27  HTTP JVM: DQL: catalog 缺失於 [CTI\Safety\workorder.nsf] — 執行 Rebuild 後重試
-04:06:28  CTI\Safety\workorder.nsf harvested, ... 963.684 msecs
-04:06:28  HTTP JVM: DB [workorder] 找到 0 筆
+04:06:27  HTTP JVM: DQL: catalog 缺失於 [CTI\Demo\Tasks.nsf] — 執行 Rebuild 後重試
+04:06:28  CTI\Demo\Tasks.nsf harvested, ... 963.684 msecs
+04:06:28  HTTP JVM: DB [tasks] 找到 0 筆
 ```
 
 NSF 沒 catalog 時，DQL 會回報含這個 marker phrase 的錯誤訊息：**`needs to be cataloged via updall -e`**。

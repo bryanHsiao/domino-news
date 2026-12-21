@@ -135,7 +135,7 @@ Field log (every query carries `setRefreshDesignCatalog(true)`, no design change
 
 ```
 04:06:40  HTTP JVM: DB [dorm] 找到 3 筆
-04:06:40  HTTP JVM: DB [law] 找到 14 筆
+04:06:40  HTTP JVM: DB [library] 找到 14 筆
 ... (12 NSFs, zero harvest log lines, all near-instant)
 ```
 
@@ -143,11 +143,11 @@ Field log (every query carries `setRefreshDesignCatalog(true)`, no design change
 
 When the design has just changed, the next query carrying Refresh detects it and updates the catalog automatically — **no manual reset, no in-memory cache, no scheduled agent**.
 
-Field log (after editing the design of LAW and Sample):
+Field log (after editing the design of Library and Sample):
 
 ```
-04:07:59  CTI\LAW\LCM_Ext2.nsf harvested, ... 278.534 msecs
-04:07:59  HTTP JVM: DB [law] 找到 14 筆
+04:07:59  CTI\Docs\Library.nsf harvested, ... 278.534 msecs
+04:07:59  HTTP JVM: DB [library] 找到 14 筆
 04:08:00  CTI\Sample.nsf harvested, ... 468.698 msecs
 04:08:00  HTTP JVM: DB [Sample] 找到 4 筆
 ```
@@ -156,12 +156,12 @@ Field log (after editing the design of LAW and Sample):
 
 For an NSF that's never been catalogued, `RefreshDesignCatalog = True` **fails**; you must use `RebuildDesignCatalog = True` for the first build. The HCL doc on `updall -d` says "If the catalog doesn't already exist, updall automatically creates it" — **but the API behaves differently from the console command**. Refresh does not auto-bootstrap.
 
-Field log (a freshly added workorder.nsf that's never been catalogued):
+Field log (a freshly added Tasks.nsf that's never been catalogued):
 
 ```
-04:06:27  HTTP JVM: DQL: catalog 缺失於 [CTI\Safety\workorder.nsf] — 執行 Rebuild 後重試
-04:06:28  CTI\Safety\workorder.nsf harvested, ... 963.684 msecs
-04:06:28  HTTP JVM: DB [workorder] 找到 0 筆
+04:06:27  HTTP JVM: DQL: catalog 缺失於 [CTI\Demo\Tasks.nsf] — 執行 Rebuild 後重試
+04:06:28  CTI\Demo\Tasks.nsf harvested, ... 963.684 msecs
+04:06:28  HTTP JVM: DB [tasks] 找到 0 筆
 ```
 
 When the catalog is missing, DQL surfaces this marker phrase in the error: **`needs to be cataloged via updall -e`**.
