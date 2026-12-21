@@ -51,7 +51,7 @@ updated: 2026-09-11
   - UX：checkbox 藏起來改「刪除/復原」標記（`viewScope` Map）、partial refresh；一顆「儲存變更」removeAttachment loop + `doc.save()` 一次落地。
   - 上傳鈕自訂（藏原生 input、自訂 teal 鈕觸發、SVG 迴紋針避免 emoji 亂碼——emoji 在 astral plane，Designer 存檔會變 `�`）。
   - **實測結論**：多選勾選刪成功、中文檔名可刪；文件屬性欄位檢視器可見 `Body` 富文本一排 `$FILE`（後端佐證，同 9/09）。
-- **某客戶 `EForm.nsf` 表單（生產）觀察**：做得很完整的表單（自訂上傳鈕 + `.ibmmodres/OpenAttachment` 下載表格、
+- **某客戶表單（生產）觀察**：做得很完整的表單（自訂上傳鈕 + `.ibmmodres/OpenAttachment` 下載表格、
   欄位 `Attachment`）**仍無多選批次刪** → 佐證缺口真實。（只觀察、未動正式表單。）
 
 ## 附圖

@@ -143,13 +143,13 @@ Field log (every query carries `setRefreshDesignCatalog(true)`, no design change
 
 When the design has just changed, the next query carrying Refresh detects it and updates the catalog automatically — **no manual reset, no in-memory cache, no scheduled agent**.
 
-Field log (after editing the design of LAW and EForm):
+Field log (after editing the design of LAW and Sample):
 
 ```
 04:07:59  CTI\LAW\LCM_Ext2.nsf harvested, ... 278.534 msecs
 04:07:59  HTTP JVM: DB [law] 找到 14 筆
-04:08:00  CTI\EForm.nsf harvested, ... 468.698 msecs
-04:08:00  HTTP JVM: DB [EForm] 找到 4 筆
+04:08:00  CTI\Sample.nsf harvested, ... 468.698 msecs
+04:08:00  HTTP JVM: DB [Sample] 找到 4 筆
 ```
 
 **Exception: Refresh cannot bootstrap a brand-new NSF**
@@ -232,7 +232,7 @@ The key observation: **a Java helper class doesn't "automatically carry" signer 
 XPages SSJS has a `sessionAsSigner` global that returns a Session for the identity who signed the XPages app (typically an admin / Designer):
 
 ```javascript
-var dbPath = "CTI/EForm.nsf";
+var dbPath = "CTI/Sample.nsf";
 
 // Open the DB as the signer — catalog operations now have permission
 var db = sessionAsSigner.getDatabase("", dbPath);
@@ -351,7 +351,7 @@ public class DQLUtil {
 SSJS caller:
 
 ```javascript
-var db = sessionAsSigner.getDatabase("", "CTI/EForm.nsf");
+var db = sessionAsSigner.getDatabase("", "CTI/Sample.nsf");
 var util = new service.DQLUtil();
 var result = util.executeQuery(db, dqlQuery);
 ```

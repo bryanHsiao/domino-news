@@ -141,13 +141,13 @@ HCL 內部會檢查 catalog 是否需要更新，需要時才實際 harvest。�
 
 設計剛改過的 NSF，下次帶 Refresh 的 query 會自動偵測並更新 —— **不用手動 reset、不用 in-memory cache、不用排程 agent**。
 
-實測 log（剛改了 LAW 跟 EForm 的設計）：
+實測 log（剛改了 LAW 跟 Sample 的設計）：
 
 ```
 04:07:59  CTI\LAW\LCM_Ext2.nsf harvested, ... 278.534 msecs
 04:07:59  HTTP JVM: DB [law] 找到 14 筆
-04:08:00  CTI\EForm.nsf harvested, ... 468.698 msecs
-04:08:00  HTTP JVM: DB [EForm] 找到 4 筆
+04:08:00  CTI\Sample.nsf harvested, ... 468.698 msecs
+04:08:00  HTTP JVM: DB [Sample] 找到 4 筆
 ```
 
 **例外：Refresh 無法 bootstrap 全新 NSF**
@@ -230,7 +230,7 @@ Catalog 操作以「**呼叫 DQL 當下的身分**」執行。不同部署模式
 XPages SSJS 有 `sessionAsSigner` global，回傳簽署這個 XPages app 的 ID 的 Session（通常是 admin / Designer）：
 
 ```javascript
-var dbPath = "CTI/EForm.nsf";
+var dbPath = "CTI/Sample.nsf";
 
 // 用 signer 身分開啟，catalog 操作會 work
 var db = sessionAsSigner.getDatabase("", dbPath);
@@ -348,7 +348,7 @@ public class DQLUtil {
 SSJS 端呼叫：
 
 ```javascript
-var db = sessionAsSigner.getDatabase("", "CTI/EForm.nsf");
+var db = sessionAsSigner.getDatabase("", "CTI/Sample.nsf");
 var util = new service.DQLUtil();
 var result = util.executeQuery(db, dqlQuery);
 ```
