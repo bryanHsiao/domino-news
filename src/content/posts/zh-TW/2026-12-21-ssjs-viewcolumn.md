@@ -19,6 +19,8 @@ relatedSsjs: []
 coversClass:
   - "ViewColumn"
 apiLang: "ssjs"
+cover: "/covers/ssjs-viewcolumn.webp"
+coverStyle: "stained-glass"
 ---
 
 你接手一個跑了很多年的 NSF,要做遷移前的盤點:這個 view 有幾欄、哪幾欄是直接對欄位、哪幾欄是公式算出來的、排序和分類怎麼設的。手動一欄欄點開 Designer 看很慢,你想從 XPages 後端用 SSJS 把這份「欄位設計」掃出來寫成清單。

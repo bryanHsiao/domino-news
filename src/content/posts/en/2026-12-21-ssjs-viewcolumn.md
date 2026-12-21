@@ -19,6 +19,8 @@ relatedSsjs: []
 coversClass:
   - "ViewColumn"
 apiLang: "ssjs"
+cover: "/covers/ssjs-viewcolumn.webp"
+coverStyle: "stained-glass"
 ---
 
 You've inherited an NSF that's been running for years and you're doing a pre-migration inventory: how many columns this view has, which ones map straight to a field, which are computed by a formula, how sorting and categorization are set. Clicking through each column in Designer by hand is slow, so you want to sweep that "column design" out from XPages back-end SSJS and write it to a list.
