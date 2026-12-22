@@ -19,6 +19,8 @@ relatedSsjs: []
 coversClass:
   - "Agent"
 apiLang: "ssjs"
+cover: "/covers/ssjs-agent.webp"
+coverStyle: "collage"
 ---
 
 You've got an agent already written — maybe it computes a rollup, builds a report, or runs a batch of data cleanup — and now you want an XPages button to trigger it without rewriting that logic in SSJS. `NotesAgent` lets you get the agent from SSJS and tell it to run.

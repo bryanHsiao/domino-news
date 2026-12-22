@@ -19,6 +19,8 @@ relatedSsjs: []
 coversClass:
   - "Agent"
 apiLang: "ssjs"
+cover: "/covers/ssjs-agent.webp"
+coverStyle: "collage"
 ---
 
 你有一支寫好的 agent——可能是算彙總、產報表、或跑一批資料清理——現在想在 XPages 按個按鈕就觸發它,不想把那套邏輯在 SSJS 裡重寫一遍。`NotesAgent` 讓你從 SSJS 拿到那支 agent 並叫它跑。
