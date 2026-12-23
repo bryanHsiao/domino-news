@@ -58,7 +58,7 @@ public OutlineEntry createEntry(String entryName, OutlineEntry referenceEntry,
 
 所以「放到『業務』底下當子項目」寫成 `outline.createEntry("報表", sales, true, true)`。`sales` 已經有子項目時，新的子項目排在第幾個，官方沒有寫；建完後可以用 `getChild(sales)` 和 `getNextSibling` 走一遍確認。
 
-`moveEntry` 用同樣三個參數搬動 entry，連子項目一起搬。moveEntry 頁把 asChild 寫成「a child of the preceding entry」，`after` 是 true 時就是 `referenceEntry`。官方還寫了兩個規則：
+`moveEntry` 用同樣三個參數搬動 entry，連子項目一起搬。moveEntry 頁把 asChild 寫成「a child of the preceding entry」，我的理解是 `after` 為 true 時就是 `referenceEntry`；`referenceEntry` 已經有子項目時，官方沒寫新位置排在哪，搬完用 `getParent` 確認。官方還寫了兩個規則：
 
 - 「If "boolean after" is false and "boolean asChild" is true, an exception is raised.」這句出自 `moveEntry` 頁，`addEntry` 頁也有同樣的規則；`createEntry` 頁沒有，但我會避開這個組合。
 - 「Moving an entry to the beginning of the outline makes it a top-level (level 0) entry.」官方範例 `outline.moveEntry(entry, outline.getFirst(), false)` 就是把 entry 移到最前面，變成最上層。

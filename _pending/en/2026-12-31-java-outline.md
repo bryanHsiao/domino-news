@@ -58,7 +58,7 @@ What the three parameters mean, per the docs:
 
 So "put it under Sales as a child entry" is `outline.createEntry("Reports", sales, true, true)`. If `sales` already has children, the docs don't say where among them the new child lands; afterwards you can walk them with `getChild(sales)` and `getNextSibling` to check.
 
-`moveEntry` uses the same three parameters to move an entry along with its subentries. The moveEntry page describes asChild as making the entry "a child of the preceding entry", which is `referenceEntry` when `after` is true. The docs add two rules:
+`moveEntry` uses the same three parameters to move an entry along with its subentries. The moveEntry page describes asChild as making the entry "a child of the preceding entry", which I read as `referenceEntry` when `after` is true; if `referenceEntry` already has children, the docs don't say where the entry lands, so check with `getParent` afterwards. The docs add two rules:
 
 - "If "boolean after" is false and "boolean asChild" is true, an exception is raised." This comes from the `moveEntry` page, and the `addEntry` page has the same rule; the `createEntry` page doesn't say it, but I avoid that combination anyway.
 - "Moving an entry to the beginning of the outline makes it a top-level (level 0) entry." The official example `outline.moveEntry(entry, outline.getFirst(), false)` moves an entry to the front, which makes it top-level.

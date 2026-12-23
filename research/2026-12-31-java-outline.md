@@ -81,5 +81,7 @@ VERDICT：ISSUES（0 BLOCKER）→ 全部修正後 ship
 
 ## 異動日誌
 
+- 2026-12-24 依 1/1 ssjs-outline 審查 minor 1：moveEntry「after true 時 preceding = referenceEntry」改標為推論、補 getParent 確認 —— 本 session
+
 - 2026-12-24 建檔 / 研究（NotebookLM 汙染 → 官方 Java 頁 + 範例頁 + javap Notes.jar 12.0.2）/ 雙語稿 / 自審（拿掉無依據的 LS SetNoteLink 參數比較）/ 標題 —— 本 session
 - 2026-12-24 獨立審查 ISSUES（0 BLOCKER）→ 7 項全修；status staged —— 本 session
