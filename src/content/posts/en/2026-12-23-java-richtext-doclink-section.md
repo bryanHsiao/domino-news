@@ -19,6 +19,8 @@ coversClass:
   - "RichTextDoclink"
   - "RichTextSection"
 apiLang: "java"
+cover: "/covers/java-richtext-doclink-section.webp"
+coverStyle: "low-poly-3d"
 ---
 
 Rich text isn't only text and tables. You're assembling a notification email in back-end Domino Java and want a doclink that "jumps to that order"; or producing a report and want to tuck the line items into a collapsible section. Each of these structured blocks is represented by a class: `RichTextDoclink` and `RichTextSection`.

@@ -19,6 +19,8 @@ coversClass:
   - "RichTextDoclink"
   - "RichTextSection"
 apiLang: "java"
+cover: "/covers/java-richtext-doclink-section.webp"
+coverStyle: "low-poly-3d"
 ---
 
 rich text 裡不只有文字和表格。你在 Domino 後端 Java 要組一封通知信,想塞一個「點了跳到那份訂單」的 doclink;或產一份報告,想把細項收進一個可折疊的 section。這兩種結構區塊各由一個類別代表:`RichTextDoclink` 和 `RichTextSection`。
