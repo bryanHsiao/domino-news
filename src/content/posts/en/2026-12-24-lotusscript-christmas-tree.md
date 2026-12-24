@@ -195,13 +195,11 @@ So after changing `style.NotesColor`, call `AppendStyle(style)` again or the new
 
 ## Bonus: make the lights actually blink
 
-Once the static tree is up, the next question is always "can it blink?" It can, with a detour.
+Once the static tree is up, the next question is always "can it blink?" It can, in three parts: a timer that fires every second, a few frames drawn up front, and hide-when to show them in turn.
 
-The first attempt was a loop inside the agent: draw, open, `Sleep`, close, redraw, a few times over. In testing there was no visible change. My guess is that the client doesn't repaint while the agent is still running, but the docs don't say so, so treat that as inference.
+The timer is [`NotesTimer`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESTIMER_CLASS.html), LotusScript's answer to `setInterval`. The docs define it as a class that "Represents a mechanism for triggering an event every fixed number of seconds"; the interval is a whole number of seconds, and the docs warn that "The interval is not guaranteed". The class page also says "NotesTimer is intended for use in Notes UI objects and not agents", so it lives on a form event: the official example creates it in `PostOpen` with `New NotesTimer(1, ...)` and attaches a handler with `On Event Alarm From`.
 
-What does work is [`NotesTimer`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESTIMER_CLASS.html), LotusScript's answer to `setInterval`. The docs define it as a class that "Represents a mechanism for triggering an event every fixed number of seconds"; the interval is a whole number of seconds, and the docs warn that "The interval is not guaranteed". The class page also says "NotesTimer is intended for use in Notes UI objects and not agents", so it lives on a form event: the official example creates it in `PostOpen` with `New NotesTimer(1, ...)` and attaches a handler with `On Event Alarm From`.
-
-That leaves the earlier problem: per the docs, rich text changed in an open document only shows after you close and reopen it (the note quoted under "Before you run it" below). So instead of redrawing the open document, **draw three frames up front and show them in turn with hide-when**. Each tick the timer changes one field and calls `RefreshHideFormulas`, which per the docs "Recalculates the hide-when formulas on the current document form".
+As for switching frames: per the docs, rich text changed in an open document only shows after you close and reopen it (the note quoted under "Before you run it" below). So instead of redrawing the open document, **draw three frames up front and show them in turn with hide-when**. Each tick the timer changes one field and calls `RefreshHideFormulas`, which per the docs "Recalculates the hide-when formulas on the current document form".
 
 The `XmasTree` form:
 
@@ -244,7 +242,7 @@ Sub Queryclose(Source As Notesuidocument, Continue As Variant)
 End Sub
 ```
 
-The agent pulls the tree-drawing code from the main course out into `DrawTree`, draws three frames and opens the document with the `XmasTree` form. Here's the full code; `DrawTree` is already in its blinking form (the next paragraph explains why):
+The agent pulls the tree-drawing code from the main course out into `DrawTree`, draws three frames and opens the document with the `XmasTree` form. Here's the full code (`DrawTree` differs from the main course in two places, explained below):
 
 ```lotusscript
 Option Public
@@ -329,14 +327,12 @@ Sub DrawTree(session As NotesSession, body As NotesRichTextItem)
 End Sub
 ```
 
-Compared with the main course, `DrawTree` changes in two places, and this is the trap the test hit. The first run (with two frames) reused the main-course drawing code, both trees showed at once, and when the timer ticked the whole thing just jumped up and down by a line. My reading of it (inference): the hide-when sits on the form paragraph that holds the field, but the rich text content's own paragraphs aren't governed by it. The main-course code starts with `AppendParagraphStyle` and ends each row with `AddNewLine(1)`, so the tree is a dozen separate paragraphs and only the leading line was being hidden.
-
-So for the blinking version, `DrawTree`:
+The key is that the whole tree has to be one paragraph. The hide-when sits on the form paragraph that holds the field, and if the rich text content is split into several paragraphs of its own, hide-when only hides the first one (the docs don't say this; it's what the test showed). The main-course code starts with `AppendParagraphStyle` and ends each row with `AddNewLine(1)`, so the tree is a dozen paragraphs. The blinking version of `DrawTree` therefore changes two things:
 
 - drops `AppendParagraphStyle`, leaving the centring to the form paragraph;
 - uses `AddNewLine(1, False)` for every line break. With `forceParagraph` set to False, [`AddNewLine`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_ADDNEWLINE_METHOD.html) adds a new line that "does not force a new paragragh" (sic), so the whole tree is one paragraph.
 
-After that there's a single tree on screen and the bulbs move and change colour every second. Recorded in Notes 12.0.2:
+That way only one of the three frames shows at a time, and the bulbs move and change colour every second. Recorded in Notes 12.0.2:
 
 <video src="/domino-news/post-images/xmas-tree-blink.mp4" autoplay loop muted playsinline controls style="width:100%;max-width:640px"></video>
 

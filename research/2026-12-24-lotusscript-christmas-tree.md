@@ -105,4 +105,5 @@ VERDICT：ISSUES（1 BLOCKER）→ 全部修正後 ship
 - 2026-12-24 初稿 —— 本 session
 - 2026-12-24 審查修正＋實測截圖，Path B 當日發布 —— 本 session
 - 2026-12-24 追加「加碼：讓燈真的閃起來」（NotesTimer + hide-when，實測影片）—— 本 session
+- 2026-12-24 依使用者意見，加碼段拿掉失敗嘗試（Sleep 迴圈、兩棵樹同時出現），只講可行做法與原理 —— 本 session
 - 2026-12-24 pubDate 改 08:00，讓首頁排在同日的 check-stored-formula 前面 —— 本 session

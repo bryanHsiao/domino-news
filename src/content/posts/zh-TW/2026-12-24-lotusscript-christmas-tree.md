@@ -195,13 +195,11 @@ ASCII 版最麻煩的是算空白：第 i 層要補幾格，樹才會對齊。Ri
 
 ## 加碼：讓燈真的閃起來
 
-靜態的樹貼出來之後，下一個念頭一定是「能不能閃」。可以，但要繞一點路。
+靜態的樹貼出來之後，下一個念頭一定是「能不能閃」。可以，做法分三塊：一個每秒觸發的計時器、預先畫好的幾格畫面、用 hide-when 輪流顯示。
 
-第一個試法是在 agent 裡用迴圈：畫一次、打開、`Sleep`、關掉、重畫，連跑幾次。實測看不出什麼變化。我推測是 agent 執行期間用戶端不會重畫畫面，但官方頁沒有寫，這點是推論。
+計時器用 [`NotesTimer`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESTIMER_CLASS.html)，也就是 LotusScript 版的 `setInterval`。官方的定義是「Represents a mechanism for triggering an event every fixed number of seconds」，間隔用整數秒指定，而且官方提醒「The interval is not guaranteed」。類別頁也寫明「NotesTimer is intended for use in Notes UI objects and not agents」，所以它要掛在表單事件上，官方範例就是在 `PostOpen` 裡 `New NotesTimer(1, ...)`，再用 `On Event Alarm From` 掛處理函式。
 
-真正可行的是 [`NotesTimer`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESTIMER_CLASS.html)，也就是 LotusScript 版的 `setInterval`。官方的定義是「Represents a mechanism for triggering an event every fixed number of seconds」，間隔用整數秒指定，而且官方提醒「The interval is not guaranteed」。類別頁也寫明「NotesTimer is intended for use in Notes UI objects and not agents」，所以它要掛在表單事件上，官方範例就是在 `PostOpen` 裡 `New NotesTimer(1, ...)`，再用 `On Event Alarm From` 掛處理函式。
-
-剩下的問題是：開著的文件改 rich text，官方說要關掉重開才看得到（後面「跑之前要知道的幾件事」引的「close and reopen」）。所以換個做法，不在開著的文件裡重畫，而是**先畫好三格畫面，用 hide-when 輪流顯示**。計時器每秒切換一個欄位的值，再呼叫 `RefreshHideFormulas` 重算 hide-when，官方說明它「Recalculates the hide-when formulas on the current document form」。
+至於怎麼換畫面：開著的文件改 rich text，官方說要關掉重開才看得到（後面「跑之前要知道的幾件事」引的「close and reopen」）。所以換個做法，不在開著的文件裡重畫，而是**先畫好三格畫面，用 hide-when 輪流顯示**。計時器每秒切換一個欄位的值，再呼叫 `RefreshHideFormulas` 重算 hide-when，官方說明它「Recalculates the hide-when formulas on the current document form」。
 
 表單 `XmasTree` 的設計：
 
@@ -244,7 +242,7 @@ Sub Queryclose(Source As Notesuidocument, Continue As Variant)
 End Sub
 ```
 
-agent 把主菜那段畫樹的程式抽成 `DrawTree`，主程式畫三格、用 `XmasTree` 表單打開。完整程式如下，`DrawTree` 已經是閃燈版的寫法（原因見下一段）：
+agent 把主菜那段畫樹的程式抽成 `DrawTree`，主程式畫三格、用 `XmasTree` 表單打開。完整程式如下（`DrawTree` 跟主菜的寫法有兩處不同，下面說明）：
 
 ```lotusscript
 Option Public
@@ -329,14 +327,12 @@ Sub DrawTree(session As NotesSession, body As NotesRichTextItem)
 End Sub
 ```
 
-跟主菜比，`DrawTree` 改了兩個地方，這是實測踩到的坑。第一次測試（當時只做兩格）直接沿用主菜的畫法，兩棵樹同時出現在畫面上，計時器一跑只會整片上下跳一行。原因（我的推論）：hide-when 設在表單「放欄位的那個段落」，但 rich text 內容自己的段落不受它管。主菜的寫法一開頭就 `AppendParagraphStyle`，每一層又用 `AddNewLine(1)` 開新段落，整棵樹是十幾個獨立段落，被藏起來的只有開頭那一行。
-
-所以閃燈版的 `DrawTree`：
+關鍵是整棵樹要只占一個段落。hide-when 設在表單「放欄位的那個段落」上，rich text 內容如果自己分成好幾個段落，hide-when 只藏得住開頭那一段（官方沒寫，這是實測觀察）。主菜的寫法一開頭就 `AppendParagraphStyle`，每一層又用 `AddNewLine(1)` 開新段落，整棵樹是十幾個段落，所以閃燈版的 `DrawTree` 改了兩處：
 
 - 拿掉 `AppendParagraphStyle`，置中改由表單段落負責。
 - 所有換行改成 `AddNewLine(1, False)`。[`AddNewLine`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_ADDNEWLINE_METHOD.html) 的 `forceParagraph` 設成 False 時，官方說「the new line is added, but does not force a new paragragh」（原文拼錯，照引），整棵樹就只有一個段落。
 
-改完之後，畫面上只剩一棵樹，燈泡每秒換一次位置和顏色。在 Notes 12.0.2 錄下來的樣子：
+這樣三格畫面一次只顯示一格，燈泡每秒換一次位置和顏色。在 Notes 12.0.2 錄下來的樣子：
 
 <video src="/domino-news/post-images/xmas-tree-blink.mp4" autoplay loop muted playsinline controls style="width:100%;max-width:640px"></video>
 
