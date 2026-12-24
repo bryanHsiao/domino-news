@@ -25,6 +25,12 @@ sources:
     url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESFONT_PROPERTY.html"
   - title: "EditDocument (NotesUIWorkspace - LotusScript) — HCL Domino Designer Help"
     url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_EDITDOCUMENT_METHOD.html"
+  - title: "NotesTimer (LotusScript) — HCL Domino Designer Help"
+    url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESTIMER_CLASS.html"
+  - title: "RefreshHideFormulas (NotesUIDocument - LotusScript) — HCL Domino Designer Help"
+    url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_REFRESHHIDEFORMULAS_METHOD.html"
+  - title: "AddNewLine (NotesRichTextItem - LotusScript) — HCL Domino Designer Help"
+    url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_ADDNEWLINE_METHOD.html"
 relatedJava: ["RichTextStyle", "RichTextParagraphStyle", "ColorObject"]
 relatedSsjs: ["RichTextStyle", "RichTextParagraphStyle", "ColorObject"]
 cover: "/covers/lotusscript-christmas-tree.webp"
@@ -44,6 +50,7 @@ coverStyle: "ukiyo-e"
 - 字型設 `FONT_COURIER`（等寬），樹葉和燈泡才會一樣寬，樹的輪廓不會歪。
 - 顏色用 `NotesColorObject.SetRGB` 從 RGB 換成最接近的 Domino 色號，再指派給 `NotesRichTextStyle.NotesColor`。
 - 每換一次顏色就 `AppendStyle` 一次，之後 `AppendText` 的字都套用這個 style，直到下一次 `AppendStyle`。
+- 想讓燈真的閃：表單 `PostOpen` 掛一個 `NotesTimer`，預先畫好三格畫面，用 hide-when 輪流顯示。rich text 的換行要用 `AddNewLine(1, False)`，否則 hide-when 藏不住整棵樹。
 - 兩支程式都在 Notes 12.0.2 用戶端跑過，截圖附在文中。Formula 版的樹會歪，原因在下面。
 
 ## 暖身：Formula 版，一個對話框裝一棵樹
@@ -185,6 +192,155 @@ ASCII 版最麻煩的是算空白：第 i 層要補幾格，樹才會對齊。Ri
 所以改了 `style.NotesColor` 之後，一定要再 `AppendStyle(style)` 一次，新顏色才會生效。程式裡每畫一格都 append 一次，寫法最直白。想省一點，可以記住上一格的顏色，相同就不 append。
 
 `Randomize` 加 `Rnd` 決定每一格是樹葉還是燈泡：`Rnd < 0.2` 大約兩成的格子掛燈泡，`Int(Rnd * 4)` 從四種顏色挑一個。所以每跑一次，燈泡的位置和顏色都會換。
+
+## 加碼：讓燈真的閃起來
+
+靜態的樹貼出來之後，下一個念頭一定是「能不能閃」。可以，但要繞一點路。
+
+第一個試法是在 agent 裡用迴圈：畫一次、打開、`Sleep`、關掉、重畫，連跑幾次。實測看不出什麼變化。我推測是 agent 執行期間用戶端不會重畫畫面，但官方頁沒有寫，這點是推論。
+
+真正可行的是 [`NotesTimer`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESTIMER_CLASS.html)，也就是 LotusScript 版的 `setInterval`。官方的定義是「Represents a mechanism for triggering an event every fixed number of seconds」，間隔用整數秒指定，而且官方提醒「The interval is not guaranteed」。類別頁也寫明「NotesTimer is intended for use in Notes UI objects and not agents」，所以它要掛在表單事件上，官方範例就是在 `PostOpen` 裡 `New NotesTimer(1, ...)`，再用 `On Event Alarm From` 掛處理函式。
+
+剩下的問題是：開著的文件改 rich text，官方說要關掉重開才看得到（後面「跑之前要知道的幾件事」引的「close and reopen」）。所以換個做法，不在開著的文件裡重畫，而是**先畫好三格畫面，用 hide-when 輪流顯示**。計時器每秒切換一個欄位的值，再呼叫 `RefreshHideFormulas` 重算 hide-when，官方說明它「Recalculates the hide-when formulas on the current document form」。
+
+表單 `XmasTree` 的設計：
+
+| 段落 | 內容 | 段落設定 |
+|---|---|---|
+| 1 | 欄位 `Phase`（Text，預設 `"1"`） | 永遠隱藏 |
+| 2 | 欄位 `Lights1`（Rich Text） | 置中；Hide-when `Phase != "1"` |
+| 3 | 欄位 `Lights2`（Rich Text） | 置中；Hide-when `Phase != "2"` |
+| 4 | 欄位 `Lights3`（Rich Text） | 置中；Hide-when `Phase != "3"` |
+
+表單的 LotusScript：
+
+```lotusscript
+' (Globals) XmasTree → (Declarations)
+Dim tick As NotesTimer
+Dim ui As NotesUIDocument
+Const FRAMES = 3
+
+' (Globals) XmasTree
+Sub Blink(Source As NotesTimer)
+	Dim doc As NotesDocument
+	Dim p As Integer
+	Set doc = ui.Document
+	p = Cint(doc.GetItemValue("Phase")(0)) + 1
+	If p > FRAMES Then p = 1
+	Call doc.ReplaceItemValue("Phase", Cstr(p))
+	Call ui.RefreshHideFormulas
+End Sub
+
+' XmasTree → Postopen
+Sub Postopen(Source As Notesuidocument)
+	Set ui = Source
+	Set tick = New NotesTimer(1, "xmas blink")
+	On Event Alarm From tick Call Blink
+End Sub
+
+' XmasTree → Queryclose
+Sub Queryclose(Source As Notesuidocument, Continue As Variant)
+	If Not tick Is Nothing Then tick.Enabled = False
+End Sub
+```
+
+agent 把主菜那段畫樹的程式抽成 `DrawTree`，主程式畫三格、用 `XmasTree` 表單打開。完整程式如下，`DrawTree` 已經是閃燈版的寫法（原因見下一段）：
+
+```lotusscript
+Option Public
+Option Declare
+
+' 產生三格畫面（各自隨機的燈泡），交給 XmasTree 表單每秒輪流顯示
+' 整棵樹只用一個段落：換行用 AddNewLine(1, False)，置中和 hide-when 交給表單的段落
+Const HEIGHT = 9
+
+Sub Initialize
+	Dim session As New NotesSession
+	Dim ws As New NotesUIWorkspace
+	Dim db As NotesDatabase
+	Dim doc As NotesDocument
+	Dim f As Integer
+
+	Randomize
+	Set db = session.CurrentDatabase
+	Set doc = db.CreateDocument
+	doc.Form = "XmasTree"
+	doc.Subject = "Merry Christmas from LotusScript"
+	doc.Phase = "1"
+	For f = 1 To 3
+		Call DrawTree(session, doc.CreateRichTextItem("Lights" & Cstr(f)))
+	Next
+	Call doc.Save(True, False)
+	Call ws.EditDocument(False, doc)
+End Sub
+
+Sub DrawTree(session As NotesSession, body As NotesRichTextItem)
+	Dim style As NotesRichTextStyle
+	Dim c As NotesColorObject
+	Dim leaf As Integer, trunk As Integer, star As Integer
+	Dim bulbs(3) As Integer
+	Dim i As Integer, j As Integer
+
+	Set c = session.CreateColorObject
+	leaf = c.SetRGB(0, 128, 0)
+	trunk = c.SetRGB(128, 64, 0)
+	star = c.SetRGB(255, 200, 0)
+	bulbs(0) = c.SetRGB(255, 0, 0)
+	bulbs(1) = c.SetRGB(255, 200, 0)
+	bulbs(2) = c.SetRGB(0, 128, 255)
+	bulbs(3) = c.SetRGB(255, 0, 255)
+
+	Set style = session.CreateRichTextStyle
+	style.NotesFont = FONT_COURIER
+	style.FontSize = 16
+	style.Bold = True
+
+	style.NotesColor = star
+	Call body.AppendStyle(style)
+	Call body.AppendText("*")
+	Call body.AddNewLine(1, False)
+
+	For i = 1 To HEIGHT
+		For j = 1 To 2 * i - 1
+			If Rnd < 0.2 Then
+				style.NotesColor = bulbs(Int(Rnd * 4))
+				Call body.AppendStyle(style)
+				Call body.AppendText("o")
+			Else
+				style.NotesColor = leaf
+				Call body.AppendStyle(style)
+				Call body.AppendText("^")
+			End If
+		Next
+		Call body.AddNewLine(1, False)
+	Next
+
+	style.NotesColor = trunk
+	Call body.AppendStyle(style)
+	For i = 1 To 2
+		Call body.AppendText("###")
+		Call body.AddNewLine(1, False)
+	Next
+
+	style.NotesColor = bulbs(0)
+	style.FontSize = 12
+	Call body.AppendStyle(style)
+	Call body.AppendText("Merry Christmas")
+End Sub
+```
+
+跟主菜比，`DrawTree` 改了兩個地方，這是實測踩到的坑。第一次測試（當時只做兩格）直接沿用主菜的畫法，兩棵樹同時出現在畫面上，計時器一跑只會整片上下跳一行。原因（我的推論）：hide-when 設在表單「放欄位的那個段落」，但 rich text 內容自己的段落不受它管。主菜的寫法一開頭就 `AppendParagraphStyle`，每一層又用 `AddNewLine(1)` 開新段落，整棵樹是十幾個獨立段落，被藏起來的只有開頭那一行。
+
+所以閃燈版的 `DrawTree`：
+
+- 拿掉 `AppendParagraphStyle`，置中改由表單段落負責。
+- 所有換行改成 `AddNewLine(1, False)`。[`AddNewLine`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_ADDNEWLINE_METHOD.html) 的 `forceParagraph` 設成 False 時，官方說「the new line is added, but does not force a new paragragh」（原文拼錯，照引），整棵樹就只有一個段落。
+
+改完之後，畫面上只剩一棵樹，燈泡每秒換一次位置和顏色。在 Notes 12.0.2 錄下來的樣子：
+
+<video src="/domino-news/post-images/xmas-tree-blink.mp4" autoplay loop muted playsinline controls style="width:100%;max-width:640px"></video>
+
+在讀取模式改 `uidoc.Document` 的 `Phase`，hide-when 讀得到新值，這是這次實測的結果，官方頁沒有明寫。另外 `RefreshHideFormulas` 頁提醒它「is an expensive operation」，每秒呼叫一次在小表單上沒感覺，表單複雜的話要留意。
 
 ## 跑之前要知道的幾件事
 

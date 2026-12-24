@@ -53,6 +53,19 @@ review_result: ISSUES → 已修（0 BLOCKER / 3 minor / 2 nit，全部採納）
 - LS 版：每一層都置中 → AddNewLine 開的新段落沿用 ALIGN_CENTER（截圖 public/post-images/xmas-tree-richtext.png）；SetRGB 顏色、隨機燈泡皆正常。
 - 在 mail file 跑（Memo 表單、Body 為 Rich Text）。
 
+## 加碼段：閃燈（2026-12-24 晚追加）
+
+- H_NOTESTIMER_CLASS.html：「Represents a mechanism for triggering an event every fixed number of seconds.」；New NotesTimer(interval [, comment])；「The interval is not guaranteed」；Interval 為 Integer 秒（H_INTERVAL_PROPERTY）。
+- H_EXAMPLES_NOTESTIMER_CLASS.html：官方範例在 PostOpen 建 timer、On Event Alarm From ... Call handler。
+- H_ALARM_EVENT.html：handler 用 On Event 建立。
+- H_REFRESHHIDEFORMULAS_METHOD.html：「Recalculates the hide-when formulas on the current document form.」
+- H_REFRESH_METHOD_UIDOC.html：Refresh(True) 是前端→後端同步 rich text、只在 Edit mode 有效 → 不適用。
+- H_CLOSE_METHOD_UIDOC.html：Close([immediate])。
+- H_ADDNEWLINE_METHOD.html：forceParagraph False「the new line is added, but does not force a new paragragh」（官方原文拼錯，照引）。
+- 使用者另一個 app（員工打卡 Main.form）用同樣 PostOpen + NotesTimer + FieldSetText 每秒更新時鐘，佐證 timer 事件間用戶端會重畫。
+- 實測：① agent 內 Sleep + Close(True) + EditDocument 迴圈 → 看不出變化（原因推論：agent 執行中不重畫）。② 兩格 hide-when，DrawTree 用 AppendParagraphStyle + AddNewLine(1) → 兩棵樹同時顯示、只上下跳一行（推論：hide-when 只管表單段落，不管 RT 內容自己的段落）。③ 拿掉 AppendParagraphStyle、改 AddNewLine(1, False)、置中交給表單段落、三格 → 單棵樹每秒換燈（影片 public/post-images/xmas-tree-blink.mp4）。讀取模式改 uidoc.Document 的 Phase，hide-when 讀得到新值（官方沒寫，實測）。
+- 表單以 DXL 寫進使用者的 ODP（odp-xmas/Forms/XmasTree.form，無 noteinfo，Designer Refresh + Sync 成功匯入）。
+
 ## 獨立審查 (review)
 
 VERDICT：ISSUES（0 BLOCKER）→ 全部修正後 ship
@@ -63,6 +76,15 @@ VERDICT：ISSUES（0 BLOCKER）→ 全部修正後 ship
 - nit 4：「預設字型」→「字型常數」，補「編號從 5 開始」。
 - nit 5：寄卡片寫明加兩行 `doc.SendTo` 與 `Call doc.Send(False)`。
 - 審查者確認：所有引述逐字、LS／Formula 範例方法名參數型別、SSJS 類別名稱、站內連結 slug、inline link 多樣性。
+
+## 加碼段獨立審查
+
+VERDICT：ISSUES（1 BLOCKER）→ 全部修正後 ship
+
+- BLOCKER：文中說「沿用前面的 DrawTree」但主菜沒有這個 Sub → 改放完整閃燈版 agent（Initialize + DrawTree，含 Dim f）。
+- minor：片段缺 Dim f；「前面引過 close and reopen」方向錯（實際在後面）；實測描述「三格同時出現」與 sidecar「兩格」不符 → 改「當時只做兩格」。
+- nit：zh 照引 paragragh 補「原文拼錯，照引」；補 NotesTimer 頁「intended for use in Notes UI objects and not agents」；補 RefreshHideFormulas「is an expensive operation」提醒。
+- 審查者確認：NotesTimer / RefreshHideFormulas / AddNewLine 引述逐字、官方範例在 PostOpen 建 timer、表單程式碼語法、推論標示。
 
 ## 檢查清單
 
@@ -82,4 +104,5 @@ VERDICT：ISSUES（0 BLOCKER）→ 全部修正後 ship
 
 - 2026-12-24 初稿 —— 本 session
 - 2026-12-24 審查修正＋實測截圖，Path B 當日發布 —— 本 session
+- 2026-12-24 追加「加碼：讓燈真的閃起來」（NotesTimer + hide-when，實測影片）—— 本 session
 - 2026-12-24 pubDate 改 08:00，讓首頁排在同日的 check-stored-formula 前面 —— 本 session

@@ -25,6 +25,12 @@ sources:
     url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESFONT_PROPERTY.html"
   - title: "EditDocument (NotesUIWorkspace - LotusScript) — HCL Domino Designer Help"
     url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_EDITDOCUMENT_METHOD.html"
+  - title: "NotesTimer (LotusScript) — HCL Domino Designer Help"
+    url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESTIMER_CLASS.html"
+  - title: "RefreshHideFormulas (NotesUIDocument - LotusScript) — HCL Domino Designer Help"
+    url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_REFRESHHIDEFORMULAS_METHOD.html"
+  - title: "AddNewLine (NotesRichTextItem - LotusScript) — HCL Domino Designer Help"
+    url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_ADDNEWLINE_METHOD.html"
 relatedJava: ["RichTextStyle", "RichTextParagraphStyle", "ColorObject"]
 relatedSsjs: ["RichTextStyle", "RichTextParagraphStyle", "ColorObject"]
 cover: "/covers/lotusscript-christmas-tree.webp"
@@ -44,6 +50,7 @@ It's also an excuse to use a few rich text classes this site has covered: [`Note
 - The font is `FONT_COURIER` (monospace), so leaves and bulbs are the same width and the outline stays straight.
 - Colours go through `NotesColorObject.SetRGB`, which turns RGB into the closest Domino colour index, and that index is assigned to `NotesRichTextStyle.NotesColor`.
 - Every colour change needs another `AppendStyle`; text appended afterwards uses that style until the next `AppendStyle`.
+- To make the lights really blink: a `NotesTimer` on the form's `PostOpen`, three frames drawn up front, and hide-when to show one at a time. Line breaks in the rich text must be `AddNewLine(1, False)`, or hide-when won't hide the whole tree.
 - Both programs were run in the Notes 12.0.2 client; screenshots are below. The Formula tree comes out lopsided, and the reason is explained there.
 
 ## Warm-up: a tree in a dialog box, in Formula
@@ -185,6 +192,155 @@ The `AppendStyle` page says:
 So after changing `style.NotesColor`, call `AppendStyle(style)` again or the new colour won't take effect. The example appends a style for every cell, which is the plainest way to write it. To save a little, remember the previous cell's colour and skip the append when it's unchanged.
 
 `Randomize` plus `Rnd` decides whether each cell is a leaf or a bulb: `Rnd < 0.2` puts a bulb on roughly one cell in five, and `Int(Rnd * 4)` picks one of four colours. That's why the bulbs move and change colour on every run.
+
+## Bonus: make the lights actually blink
+
+Once the static tree is up, the next question is always "can it blink?" It can, with a detour.
+
+The first attempt was a loop inside the agent: draw, open, `Sleep`, close, redraw, a few times over. In testing there was no visible change. My guess is that the client doesn't repaint while the agent is still running, but the docs don't say so, so treat that as inference.
+
+What does work is [`NotesTimer`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESTIMER_CLASS.html), LotusScript's answer to `setInterval`. The docs define it as a class that "Represents a mechanism for triggering an event every fixed number of seconds"; the interval is a whole number of seconds, and the docs warn that "The interval is not guaranteed". The class page also says "NotesTimer is intended for use in Notes UI objects and not agents", so it lives on a form event: the official example creates it in `PostOpen` with `New NotesTimer(1, ...)` and attaches a handler with `On Event Alarm From`.
+
+That leaves the earlier problem: per the docs, rich text changed in an open document only shows after you close and reopen it (the note quoted under "Before you run it" below). So instead of redrawing the open document, **draw three frames up front and show them in turn with hide-when**. Each tick the timer changes one field and calls `RefreshHideFormulas`, which per the docs "Recalculates the hide-when formulas on the current document form".
+
+The `XmasTree` form:
+
+| Paragraph | Content | Paragraph settings |
+|---|---|---|
+| 1 | Field `Phase` (Text, default `"1"`) | Always hidden |
+| 2 | Field `Lights1` (Rich Text) | Centred; hide-when `Phase != "1"` |
+| 3 | Field `Lights2` (Rich Text) | Centred; hide-when `Phase != "2"` |
+| 4 | Field `Lights3` (Rich Text) | Centred; hide-when `Phase != "3"` |
+
+The form's LotusScript:
+
+```lotusscript
+' (Globals) XmasTree → (Declarations)
+Dim tick As NotesTimer
+Dim ui As NotesUIDocument
+Const FRAMES = 3
+
+' (Globals) XmasTree
+Sub Blink(Source As NotesTimer)
+	Dim doc As NotesDocument
+	Dim p As Integer
+	Set doc = ui.Document
+	p = Cint(doc.GetItemValue("Phase")(0)) + 1
+	If p > FRAMES Then p = 1
+	Call doc.ReplaceItemValue("Phase", Cstr(p))
+	Call ui.RefreshHideFormulas
+End Sub
+
+' XmasTree → Postopen
+Sub Postopen(Source As Notesuidocument)
+	Set ui = Source
+	Set tick = New NotesTimer(1, "xmas blink")
+	On Event Alarm From tick Call Blink
+End Sub
+
+' XmasTree → Queryclose
+Sub Queryclose(Source As Notesuidocument, Continue As Variant)
+	If Not tick Is Nothing Then tick.Enabled = False
+End Sub
+```
+
+The agent pulls the tree-drawing code from the main course out into `DrawTree`, draws three frames and opens the document with the `XmasTree` form. Here's the full code; `DrawTree` is already in its blinking form (the next paragraph explains why):
+
+```lotusscript
+Option Public
+Option Declare
+
+' Draw three frames (each with random bulbs) for the XmasTree form to cycle through
+' The whole tree is one paragraph: line breaks use AddNewLine(1, False), centring and hide-when come from the form paragraph
+Const HEIGHT = 9
+
+Sub Initialize
+	Dim session As New NotesSession
+	Dim ws As New NotesUIWorkspace
+	Dim db As NotesDatabase
+	Dim doc As NotesDocument
+	Dim f As Integer
+
+	Randomize
+	Set db = session.CurrentDatabase
+	Set doc = db.CreateDocument
+	doc.Form = "XmasTree"
+	doc.Subject = "Merry Christmas from LotusScript"
+	doc.Phase = "1"
+	For f = 1 To 3
+		Call DrawTree(session, doc.CreateRichTextItem("Lights" & Cstr(f)))
+	Next
+	Call doc.Save(True, False)
+	Call ws.EditDocument(False, doc)
+End Sub
+
+Sub DrawTree(session As NotesSession, body As NotesRichTextItem)
+	Dim style As NotesRichTextStyle
+	Dim c As NotesColorObject
+	Dim leaf As Integer, trunk As Integer, star As Integer
+	Dim bulbs(3) As Integer
+	Dim i As Integer, j As Integer
+
+	Set c = session.CreateColorObject
+	leaf = c.SetRGB(0, 128, 0)
+	trunk = c.SetRGB(128, 64, 0)
+	star = c.SetRGB(255, 200, 0)
+	bulbs(0) = c.SetRGB(255, 0, 0)
+	bulbs(1) = c.SetRGB(255, 200, 0)
+	bulbs(2) = c.SetRGB(0, 128, 255)
+	bulbs(3) = c.SetRGB(255, 0, 255)
+
+	Set style = session.CreateRichTextStyle
+	style.NotesFont = FONT_COURIER
+	style.FontSize = 16
+	style.Bold = True
+
+	style.NotesColor = star
+	Call body.AppendStyle(style)
+	Call body.AppendText("*")
+	Call body.AddNewLine(1, False)
+
+	For i = 1 To HEIGHT
+		For j = 1 To 2 * i - 1
+			If Rnd < 0.2 Then
+				style.NotesColor = bulbs(Int(Rnd * 4))
+				Call body.AppendStyle(style)
+				Call body.AppendText("o")
+			Else
+				style.NotesColor = leaf
+				Call body.AppendStyle(style)
+				Call body.AppendText("^")
+			End If
+		Next
+		Call body.AddNewLine(1, False)
+	Next
+
+	style.NotesColor = trunk
+	Call body.AppendStyle(style)
+	For i = 1 To 2
+		Call body.AppendText("###")
+		Call body.AddNewLine(1, False)
+	Next
+
+	style.NotesColor = bulbs(0)
+	style.FontSize = 12
+	Call body.AppendStyle(style)
+	Call body.AppendText("Merry Christmas")
+End Sub
+```
+
+Compared with the main course, `DrawTree` changes in two places, and this is the trap the test hit. The first run (with two frames) reused the main-course drawing code, both trees showed at once, and when the timer ticked the whole thing just jumped up and down by a line. My reading of it (inference): the hide-when sits on the form paragraph that holds the field, but the rich text content's own paragraphs aren't governed by it. The main-course code starts with `AppendParagraphStyle` and ends each row with `AddNewLine(1)`, so the tree is a dozen separate paragraphs and only the leading line was being hidden.
+
+So for the blinking version, `DrawTree`:
+
+- drops `AppendParagraphStyle`, leaving the centring to the form paragraph;
+- uses `AddNewLine(1, False)` for every line break. With `forceParagraph` set to False, [`AddNewLine`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_ADDNEWLINE_METHOD.html) adds a new line that "does not force a new paragragh" (sic), so the whole tree is one paragraph.
+
+After that there's a single tree on screen and the bulbs move and change colour every second. Recorded in Notes 12.0.2:
+
+<video src="/domino-news/post-images/xmas-tree-blink.mp4" autoplay loop muted playsinline controls style="width:100%;max-width:640px"></video>
+
+Changing `Phase` through `uidoc.Document` in read mode and having hide-when pick up the new value is what this test showed; the docs don't state it. The `RefreshHideFormulas` page also warns it "is an expensive operation"; once a second is fine on a small form like this, but keep it in mind on a complex one.
 
 ## Before you run it
 
