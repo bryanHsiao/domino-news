@@ -1,6 +1,6 @@
 # LotusScript Class Coverage
 
-*Generated: 2026-12-23 · Posts scanned: 256 · Classes catalogued: 97*
+*Generated: 2026-12-24 · Posts scanned: 257 · Classes catalogued: 97*
 
 > Source data: [OpenNTF/ls-classmap](https://github.com/OpenNTF/ls-classmap), 14.5.1 catalogue.
 
@@ -249,6 +249,7 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 
 | Post | Classes covered | Java mentions | SSJS mentions |
 |---|---|---|---|
+| [check-stored-formula](https://bryanhsiao.github.io/domino-news/posts/check-stored-formula/) | — | `Session` | `session` |
 | [java-richtext-doclink-section](https://bryanhsiao.github.io/domino-news/posts/java-richtext-doclink-section/) | — | — | — |
 | [ssjs-agent](https://bryanhsiao.github.io/domino-news/posts/ssjs-agent/) | — | — | — |
 | [ssjs-viewcolumn](https://bryanhsiao.github.io/domino-news/posts/ssjs-viewcolumn/) | — | — | — |
