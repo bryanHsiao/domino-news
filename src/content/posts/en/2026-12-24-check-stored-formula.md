@@ -22,6 +22,8 @@ sources:
     url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_USING_THE_EVALUATE_STATEMENT.html"
 relatedJava: ["Session"]
 relatedSsjs: ["session"]
+cover: "/covers/check-stored-formula.webp"
+coverStyle: "pixel-art"
 ---
 
 Some applications keep formulas as configuration, in a field on a document: calculation rules, recipient conditions, numbering formats. An administrator edits the field and the change takes effect, with no design work.

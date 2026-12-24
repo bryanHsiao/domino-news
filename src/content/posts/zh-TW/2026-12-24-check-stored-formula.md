@@ -22,6 +22,8 @@ sources:
     url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_USING_THE_EVALUATE_STATEMENT.html"
 relatedJava: ["Session"]
 relatedSsjs: ["session"]
+cover: "/covers/check-stored-formula.webp"
+coverStyle: "pixel-art"
 ---
 
 有些系統會把公式當成設定，存在文件的欄位裡：計算規則、收件人條件、編號格式。管理者改一改欄位就生效，不用動設計。
