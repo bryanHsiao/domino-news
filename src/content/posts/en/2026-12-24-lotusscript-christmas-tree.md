@@ -27,6 +27,8 @@ sources:
     url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_EDITDOCUMENT_METHOD.html"
 relatedJava: ["RichTextStyle", "RichTextParagraphStyle", "ColorObject"]
 relatedSsjs: ["RichTextStyle", "RichTextParagraphStyle", "ColorObject"]
+cover: "/covers/lotusscript-christmas-tree.webp"
+coverStyle: "ukiyo-e"
 ---
 
 It's Christmas Eve and the real agents are all scheduled, so here's one that does nothing useful: it grows a Christmas tree inside a Notes document, hangs coloured bulbs on it, and puts the bulbs somewhere different every time it runs.

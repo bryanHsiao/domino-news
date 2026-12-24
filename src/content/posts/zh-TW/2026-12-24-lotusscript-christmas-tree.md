@@ -27,6 +27,8 @@ sources:
     url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_EDITDOCUMENT_METHOD.html"
 relatedJava: ["RichTextStyle", "RichTextParagraphStyle", "ColorObject"]
 relatedSsjs: ["RichTextStyle", "RichTextParagraphStyle", "ColorObject"]
+cover: "/covers/lotusscript-christmas-tree.webp"
+coverStyle: "ukiyo-e"
 ---
 
 今天平安夜，手上的 agent 都排好了，乾脆寫一支不辦正事的：在 Notes 文件裡種一棵聖誕樹，樹上掛彩色燈泡，每跑一次燈泡的位置都不一樣。
