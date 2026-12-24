@@ -157,6 +157,25 @@ const defaultLangUrl = lang === defaultLang ? canonicalUrl : otherLangUrl;
     </footer>
 
     <script is:inline>
+      // Reload <video> elements that failed during a view-transition swap.
+      //
+      // When the ClientRouter swaps in a new page, a <video> parsed into
+      // the incoming document ends up with error 4 / NETWORK_NO_SOURCE and
+      // never plays (shows a black box at 0:00). A full page load is fine.
+      // Calling load() after the swap recovers it. Guarded so the listener
+      // is only attached once even though inline scripts re-run per swap.
+      (function () {
+        if (window.__videoReloadFix) return;
+        window.__videoReloadFix = true;
+        document.addEventListener('astro:page-load', function () {
+          document.querySelectorAll('main video').forEach(function (v) {
+            if (v.error || v.networkState === 3) v.load();
+          });
+        });
+      })();
+    </script>
+
+    <script is:inline>
       // Cross-language scroll restoration.
       //
       // When user clicks the language switcher, save their position so the
