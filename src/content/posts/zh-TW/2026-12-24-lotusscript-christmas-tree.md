@@ -1,7 +1,7 @@
 ---
 title: "平安夜用 LotusScript 種一棵聖誕樹：Rich Text 置中、等寬字和隨機燈泡"
 description: "平安夜不辦正事，寫一支 agent 在 Notes 文件裡種一棵會亮燈的聖誕樹。先用 Formula 的 @For 和 @Prompt 畫一棵 ASCII 樹當暖身，再用 LotusScript 的 NotesRichTextStyle、NotesRichTextParagraphStyle 和 NotesColorObject 把彩色的樹寫進 Rich Text，每跑一次燈泡位置都不一樣。"
-pubDate: 2026-12-24T07:30:00+08:00
+pubDate: 2026-12-24T08:00:00+08:00
 lang: zh-TW
 slug: lotusscript-christmas-tree
 tags:

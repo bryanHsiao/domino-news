@@ -1,7 +1,7 @@
 ---
 title: "A Christmas Eve tree in LotusScript: centered rich text, a monospace font and random bulbs"
 description: "A Christmas Eve agent that does nothing useful: it grows a lit-up Christmas tree inside a Notes document. A Formula warm-up draws an ASCII tree with @For and @Prompt, then LotusScript writes a coloured tree into rich text with NotesRichTextStyle, NotesRichTextParagraphStyle and NotesColorObject, with the bulbs landing somewhere different on every run."
-pubDate: 2026-12-24T07:30:00+08:00
+pubDate: 2026-12-24T08:00:00+08:00
 lang: en
 slug: lotusscript-christmas-tree
 tags:

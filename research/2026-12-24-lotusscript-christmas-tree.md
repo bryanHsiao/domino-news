@@ -82,3 +82,4 @@ VERDICT：ISSUES（0 BLOCKER）→ 全部修正後 ship
 
 - 2026-12-24 初稿 —— 本 session
 - 2026-12-24 審查修正＋實測截圖，Path B 當日發布 —— 本 session
+- 2026-12-24 pubDate 改 08:00，讓首頁排在同日的 check-stored-formula 前面 —— 本 session
