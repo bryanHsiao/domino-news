@@ -162,7 +162,7 @@ End Sub
 
 One run in Notes 12.0.2:
 
-![A memo opened in read mode in Notes 12.0.2, subject Merry Christmas from LotusScript, with a centred coloured Christmas tree in the Body: a gold star, green ^ leaves, red, gold, blue and magenta o bulbs, a brown ### trunk, and Merry Christmas in red underneath](/domino-news/post-images/xmas-tree-richtext.png)
+![A memo opened in read mode in Notes 12.0.2, with a centred coloured Christmas tree in the Body: a gold star, green ^ leaves, red, gold, blue and magenta o bulbs, a brown ### trunk, and Merry Christmas in red underneath](/domino-news/post-images/xmas-tree-richtext.png)
 
 Every row sits on the centre line and the bulbs are scattered at random. Run it again and they move and change colour.
 

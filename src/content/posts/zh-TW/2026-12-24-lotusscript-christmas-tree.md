@@ -162,7 +162,7 @@ End Sub
 
 在 Notes 12.0.2 跑一次的結果：
 
-![Notes 12.0.2 用讀取模式打開的 Memo，主旨 Merry Christmas from LotusScript，Body 裡是一棵置中的彩色聖誕樹：金色星星、綠色 ^ 樹葉、紅黃藍紫的 o 燈泡、棕色 ### 樹幹，最下面是紅字 Merry Christmas](/domino-news/post-images/xmas-tree-richtext.png)
+![Notes 12.0.2 用讀取模式打開的 Memo，Body 裡是一棵置中的彩色聖誕樹：金色星星、綠色 ^ 樹葉、紅黃藍紫的 o 燈泡、棕色 ### 樹幹，最下面是紅字 Merry Christmas](/domino-news/post-images/xmas-tree-richtext.png)
 
 每一層都對齊中線，燈泡隨機散在樹上。再跑一次，燈泡就換位置、換顏色。
 
