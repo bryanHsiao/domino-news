@@ -20,6 +20,8 @@ relatedSsjs: []
 coversClass:
   - "RichTextTable"
 apiLang: "java"
+cover: "/covers/java-richtext-table.webp"
+coverStyle: "risograph"
 ---
 
 You're writing a Java agent on the Domino back end that produces an inventory report document every day. The body needs a table: a header row, then one row per item. `RichTextItem.appendTable(rows, columns)` builds the empty table in one line. Then you go to put text in the cells, open the method list for `RichTextTable`, and find `addRow`, `removeRow`, `remove`, `setColor` and so on, but nothing that writes a cell.

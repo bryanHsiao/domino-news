@@ -20,6 +20,8 @@ relatedSsjs: []
 coversClass:
   - "RichTextTable"
 apiLang: "java"
+cover: "/covers/java-richtext-table.webp"
+coverStyle: "risograph"
 ---
 
 你在 Domino 後端寫一支 Java agent，每天產一份庫存報表文件，內文要一張表：第一列是表頭，下面每列一個品項。`RichTextItem.appendTable(rows, columns)` 一行就建好空表，接下來要把字放進格子裡——打開 `RichTextTable` 的方法清單，只有 `addRow`、`removeRow`、`remove`、`setColor` 這些，沒有任何一個方法能寫儲存格。
