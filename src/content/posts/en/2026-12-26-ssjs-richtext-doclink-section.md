@@ -24,6 +24,8 @@ coversClass:
   - "RichTextDoclink"
   - "RichTextSection"
 apiLang: "ssjs"
+cover: "/covers/ssjs-richtext-doclink-section.webp"
+coverStyle: "pencil-sketch"
 ---
 
 You've inherited an XPages application whose old documents have plenty of doclinks in their Body fields, all pointing at another database. That database has since moved and got a new replica ID, so the old links lead nowhere. You want a batch job in SSJS that finds the doclinks in each document, checks where they point, and fixes the ones that need it.

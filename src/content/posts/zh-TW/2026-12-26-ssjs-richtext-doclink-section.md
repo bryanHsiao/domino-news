@@ -24,6 +24,8 @@ coversClass:
   - "RichTextDoclink"
   - "RichTextSection"
 apiLang: "ssjs"
+cover: "/covers/ssjs-richtext-doclink-section.webp"
+coverStyle: "pencil-sketch"
 ---
 
 你接手一個 XPages 應用，舊文件的 Body 裡有不少 doclink，指向另一個資料庫。後來那個資料庫搬了家，replica ID 換了，舊連結點下去就找不到。你想寫一段 SSJS 批次程式：把每份文件裡的 doclink 找出來，看它連到哪裡，該改的改掉。
