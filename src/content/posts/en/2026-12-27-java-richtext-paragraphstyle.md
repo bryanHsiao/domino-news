@@ -25,6 +25,8 @@ coversClass:
   - "RichTextParagraphStyle"
   - "RichTextTab"
 apiLang: "java"
+cover: "/covers/java-richtext-paragraphstyle.webp"
+coverStyle: "watercolor"
 ---
 
 You're writing a Java agent on the Domino back end that produces a daily inventory report as text: item, warehouse, quantity. You don't want a table, just columns lined up with tabs. The docs say a left margin can be written as "`RULER_ONE_INCH * 0.75`", so you paste that into Java and the compile fails. Once that's fixed you set tab stops, and the output still runs together on one line, because there are no tab characters between the words.

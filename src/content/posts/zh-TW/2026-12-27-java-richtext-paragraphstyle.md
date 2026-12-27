@@ -25,6 +25,8 @@ coversClass:
   - "RichTextParagraphStyle"
   - "RichTextTab"
 apiLang: "java"
+cover: "/covers/java-richtext-paragraphstyle.webp"
+coverStyle: "watercolor"
 ---
 
 你在 Domino 後端寫一支 Java agent，產一份每日庫存的文字報告。品項、倉庫、數量三欄，不想用表格，想用 tab 對齊。翻官方文件看到左邊界可以寫成「`RULER_ONE_INCH * 0.75`」，照抄進 Java，編譯就失敗了。改好之後設了 tab 停點，輸出卻還是擠成一行，因為文字之間根本沒有 tab 字元。
