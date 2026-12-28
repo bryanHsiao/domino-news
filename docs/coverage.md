@@ -1,6 +1,6 @@
 # LotusScript Class Coverage
 
-*Generated: 2026-12-27 · Posts scanned: 261 · Classes catalogued: 97*
+*Generated: 2026-12-28 · Posts scanned: 262 · Classes catalogued: 97*
 
 > Source data: [OpenNTF/ls-classmap](https://github.com/OpenNTF/ls-classmap), 14.5.1 catalogue.
 
@@ -143,7 +143,7 @@
 
 **Dedicated** = the class has its own Java / SSJS deep-dive (`coversClass` + `apiLang` frontmatter — the authoritative "already written" list). **Gap** = Java / SSJS counterparts that LS posts point to (via `relatedJava` / `relatedSsjs`) but that do **not** yet have a dedicated article — the natural pool of "topics worth a single-language deep-dive next." A `relatedJava` pointer alone is NOT an article; only `coversClass` + `apiLang` counts as written.
 
-**Summary** — Java: **41** classes have a dedicated article, **11** referenced counterparts still in the gap. SSJS: **32** dedicated, **7** in the gap, plus **13** off-shore island posts (XPages / Java-runtime, not tied to a backend class).
+**Summary** — Java: **41** classes have a dedicated article, **11** referenced counterparts still in the gap. SSJS: **34** dedicated, **5** in the gap, plus **13** off-shore island posts (XPages / Java-runtime, not tied to a backend class).
 
 ### Dedicated Java / SSJS articles
 
@@ -180,11 +180,11 @@
 | `NotesRichTextDocLink` | [java-richtext-doclink-section](https://bryanhsiao.github.io/domino-news/posts/java-richtext-doclink-section/) | [ssjs-richtext-doclink-section](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-doclink-section/) |
 | `NotesRichTextItem` | [java-richtextitem](https://bryanhsiao.github.io/domino-news/posts/java-richtextitem/) | [ssjs-richtextitem](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtextitem/) |
 | `NotesRichTextNavigator` | [java-richtext-navigator](https://bryanhsiao.github.io/domino-news/posts/java-richtext-navigator/) | [ssjs-richtext-navigator](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-navigator/) |
-| `NotesRichTextParagraphStyle` | [java-richtext-paragraphstyle](https://bryanhsiao.github.io/domino-news/posts/java-richtext-paragraphstyle/) | — |
+| `NotesRichTextParagraphStyle` | [java-richtext-paragraphstyle](https://bryanhsiao.github.io/domino-news/posts/java-richtext-paragraphstyle/) | [ssjs-richtext-paragraphstyle](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-paragraphstyle/) |
 | `NotesRichTextRange` | [java-richtext-navigator](https://bryanhsiao.github.io/domino-news/posts/java-richtext-navigator/) | [ssjs-richtext-navigator](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-navigator/) |
 | `NotesRichTextSection` | [java-richtext-doclink-section](https://bryanhsiao.github.io/domino-news/posts/java-richtext-doclink-section/) | [ssjs-richtext-doclink-section](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-doclink-section/) |
 | `NotesRichTextStyle` | [java-richtext-style](https://bryanhsiao.github.io/domino-news/posts/java-richtext-style/) | [ssjs-richtext-style](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-style/) |
-| `NotesRichTextTab` | [java-richtext-paragraphstyle](https://bryanhsiao.github.io/domino-news/posts/java-richtext-paragraphstyle/) | — |
+| `NotesRichTextTab` | [java-richtext-paragraphstyle](https://bryanhsiao.github.io/domino-news/posts/java-richtext-paragraphstyle/) | [ssjs-richtext-paragraphstyle](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-paragraphstyle/) |
 | `NotesRichTextTable` | [java-richtext-table](https://bryanhsiao.github.io/domino-news/posts/java-richtext-table/) | [ssjs-richtext-table](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-table/) |
 | `NotesSession` | [java-session-notesfactory](https://bryanhsiao.github.io/domino-news/posts/java-session-notesfactory/) | [ssjs-session-evaluate-formula](https://bryanhsiao.github.io/domino-news/posts/ssjs-session-evaluate-formula/) |
 | `NotesStream` | [java-stream](https://bryanhsiao.github.io/domino-news/posts/java-stream/) | [ssjs-stream](https://bryanhsiao.github.io/domino-news/posts/ssjs-stream/) |
@@ -230,7 +230,7 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 | `ViewColumn` | [notes-view-column](https://bryanhsiao.github.io/domino-news/posts/notes-view-column/) |
 | `ViewEntry` | [domino-web-view-start-parameter](https://bryanhsiao.github.io/domino-news/posts/domino-web-view-start-parameter/), [notes-view-entry](https://bryanhsiao.github.io/domino-news/posts/notes-view-entry/) |
 
-### SSJS counterparts still in the gap (7)
+### SSJS counterparts still in the gap (5)
 
 | SSJS class | LS posts that point to it |
 |---|---|
@@ -239,13 +239,12 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 | `Outline` | [notes-outline](https://bryanhsiao.github.io/domino-news/posts/notes-outline/) |
 | `OutlineEntry` | [notes-outline](https://bryanhsiao.github.io/domino-news/posts/notes-outline/) |
 | `QueryResultsProcessor` | [notes-query-results-processor](https://bryanhsiao.github.io/domino-news/posts/notes-query-results-processor/) |
-| `RichTextParagraphStyle` | [lotusscript-christmas-tree](https://bryanhsiao.github.io/domino-news/posts/lotusscript-christmas-tree/), [notes-rich-text-paragraph-style](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-paragraph-style/) |
-| `RichTextTab` | [notes-rich-text-paragraph-style](https://bryanhsiao.github.io/domino-news/posts/notes-rich-text-paragraph-style/) |
 
 ## Per-post coverage summary
 
 | Post | Classes covered | Java mentions | SSJS mentions |
 |---|---|---|---|
+| [ssjs-richtext-paragraphstyle](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-paragraphstyle/) | — | — | — |
 | [java-richtext-paragraphstyle](https://bryanhsiao.github.io/domino-news/posts/java-richtext-paragraphstyle/) | — | — | — |
 | [ssjs-richtext-doclink-section](https://bryanhsiao.github.io/domino-news/posts/ssjs-richtext-doclink-section/) | — | — | — |
 | [java-richtext-table](https://bryanhsiao.github.io/domino-news/posts/java-richtext-table/) | — | — | — |
