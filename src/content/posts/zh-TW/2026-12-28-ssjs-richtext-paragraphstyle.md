@@ -22,6 +22,8 @@ coversClass:
   - "RichTextParagraphStyle"
   - "RichTextTab"
 apiLang: "ssjs"
+cover: "/covers/ssjs-richtext-paragraphstyle.webp"
+coverStyle: "ligne-claire"
 ---
 
 你在 XPages 做一個「產生會議紀錄」的按鈕，SSJS 要往文件的 Body 寫兩種段落：一段縮排的決議事項，一段用 tab 對齊的出席名單。官方 `setTab` 頁有一句範例「`(int)(RULER_ONE_INCH * 0.75)`」，你照抄進 SSJS，才發現 JavaScript 沒有這種寫法。

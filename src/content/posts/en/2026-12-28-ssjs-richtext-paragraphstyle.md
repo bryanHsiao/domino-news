@@ -22,6 +22,8 @@ coversClass:
   - "RichTextParagraphStyle"
   - "RichTextTab"
 apiLang: "ssjs"
+cover: "/covers/ssjs-richtext-paragraphstyle.webp"
+coverStyle: "ligne-claire"
 ---
 
 You're building a "generate minutes" button in XPages, and its SSJS writes two kinds of paragraph into the document's Body: an indented block of decisions, and an attendee list lined up with tabs. The official `setTab` page has the example "`(int)(RULER_ONE_INCH * 0.75)`"; you paste it into SSJS, and find JavaScript has no such syntax.
