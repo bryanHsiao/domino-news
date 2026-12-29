@@ -20,6 +20,8 @@ relatedSsjs: []
 coversClass:
   - "ViewColumn"
 apiLang: "java"
+cover: "/covers/java-viewcolumn.webp"
+coverStyle: "embroidery"
 ---
 
 You need to add a "Status" column to the "Orders" view in over a hundred branch databases. Opening each one in Designer is too slow, so you write a Java agent to do it in bulk. `View.createColumn(2, "Status", "Status")` puts it in column 2, and when you read it back with `getColumns()` to check, `columns.elementAt(2)` isn't the column you just added.

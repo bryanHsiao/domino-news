@@ -20,6 +20,8 @@ relatedSsjs: []
 coversClass:
   - "ViewColumn"
 apiLang: "java"
+cover: "/covers/java-viewcolumn.webp"
+coverStyle: "embroidery"
 ---
 
 你要幫一百多個分行資料庫的「Orders」view 都加上一欄「狀態」，一個個開 Designer 太慢，想寫一支 Java agent 批次處理。`View.createColumn(2, "狀態", "Status")` 加在第 2 欄，然後順手用 `getColumns()` 讀回來確認，`columns.elementAt(2)` 拿到的卻不是剛加的那欄。
