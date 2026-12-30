@@ -40,7 +40,7 @@ UNID 是什麼、跟 NoteID 差在哪，〈[NoteID、UNID、@DocumentUniqueID：
 - **要保留 UNID，最直接的做法**：在目標庫建新文件，用 `CopyAllItems` 複製所有欄位，**存檔前**把 `UniversalID` 設成原本的值。UNID、父子關係、附件和建立時間都會保留下來。
 - **`CopyToDatabase` 複製到非 replica 的庫會換 UNID**，但第一次複製時換法有規律：前半換掉、後半保留。回覆文件記父文件的欄位也照同樣規則改寫，所以父子一起搬過去，關係還接得上。
 - **用 DXL 也能保留 UNID**，前提是目標庫先有同 UNID 的文件可以取代。實測發現 DXL 匯入會把指向來源庫的 doclink 改成指向目標庫，前兩種做法不會。
-- **重跑之前要先查**：同一個庫裡 UNID 不能重複，存第二份會報錯 4000。改既有文件的 UNID 也不是改名，原文件會留著，另外多出一份。
+- **重跑之前要先查**：同一個庫裡 UNID 不能重複，存第二份會報錯 4000。查的時候，`GetDocumentByUNID` 沒報錯不等於文件在，還要看 `IsValid`、`IsDeleted`、`Size`。改既有文件的 UNID 也不是改名，原文件會留著，另外多出一份。
 
 ---
 
@@ -60,7 +60,7 @@ UNID 是什麼、跟 NoteID 差在哪，〈[NoteID、UNID、@DocumentUniqueID：
 怎麼選：
 
 - **一般情況用 `CopyAllItems`＋設 `UniversalID`。** 程式最短，結果最好預期。
-- **搬完要停用來源庫，又希望文件裡的 doclink 改指新庫**，用 DXL 那一種。
+- **搬完要停用來源庫，又希望文件裡的 doclink 改指新庫**：可以用做法一搬完後再改 doclink 的 `DbReplicaID`（見下），或用 DXL 那一種，匯入時會自動改。
 - **整個資料庫都要搬**，直接做 New Copy 或 New Replica 就好，UNID 會整批保留，不用寫程式（[DXL 那篇](/domino-news/posts/dxl-file-encoding-replica-test/)測過）。
 
 另外，NoteID 不用管。它只在單一資料庫檔案裡有意義，而且是唯讀的，搬到別的庫不保證相同，也不能指定。
@@ -90,54 +90,9 @@ End Function
 - **父子關係**還在。回覆文件記父文件的地方是 `$REF` 欄位，存的就是父文件的 UNID。`CopyAllItems` 把 `$REF` 原樣複製過去，父文件的 UNID 也沒變，所以對得上。前提是父文件也要搬過去。
 - **附件**還在。
 - **建立時間（`Created`）** 跟來源一樣。新文件明明是幾秒後才建的，讀出來的卻是來源的建立時間。官方的 Created 說明沒提這件事；從 `CopyToDatabase` 的結果看（見下一節），`Created` 應該是跟著 UNID 的後半走。
-- **內文裡的 doclink** 還是指向來源庫。如果之後要停用來源庫，這些連結會斷。`NotesRichTextDocLink` 的 [`DbReplicaID`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_DBREPLICAID_PROPERTY_RTDOCLINK.html) 官方標為 Read-write，理論上可以逐一改成目標庫，這個我沒有實測。
+- **內文裡的 doclink** 還是指向來源庫。如果之後要停用來源庫，這些連結會斷。`NotesRichTextDocLink` 的 [`DbReplicaID`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_DBREPLICAID_PROPERTY_RTDOCLINK.html) 官方標為 Read-write，實測把它改成目標庫的 Replica ID 再存檔，連結就改指目標庫裡的同一份文件（只在 12.0.2 測過；是用 `OpenByReplicaID` 加 `GetDocumentByUNID` 確認，沒有在用戶端點開）。
 
-### 批次搬移，重跑也不會出錯
-
-同一個庫裡不能有兩份同 UNID 的文件，存第二份會報錯 4000（下面「兩個限制」有實測）。所以搬移程式如果要能重跑，存檔前要先查目標庫有沒有這份。[`GetDocumentByUNID`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_GETDOCUMENTBYUNID_METHOD.html) 找不到文件時，官方寫明會報 `lsERR_NOTES_BAD_UNID`（4091），可以拿來判斷：
-
-```lotusscript
-Function HasUnid(db As NotesDatabase, unid As String) As Boolean
-	Dim d As NotesDocument
-	On Error 4091 GoTo notFound    ' lsERR_NOTES_BAD_UNID：找不到這個 UNID
-	Set d = db.GetDocumentByUNID(unid)
-	HasUnid = True
-	Exit Function
-notFound:
-	HasUnid = False
-	Exit Function
-End Function
-
-Sub Initialize
-	Dim session As New NotesSession
-	Dim srcDb As NotesDatabase, dstDb As NotesDatabase
-	Dim col As NotesDocumentCollection, doc As NotesDocument, nd As NotesDocument
-	Dim copied As Long, skipped As Long
-
-	Set srcDb = session.CurrentDatabase
-	Set dstDb = New NotesDatabase(srcDb.Server, "archive\closed.nsf")
-	If Not dstDb.IsOpen Then
-		Print "開不了目標庫"
-		Exit Sub
-	End If
-
-	Set col = srcDb.UnprocessedDocuments    ' 選取的文件；整庫搬可改 srcDb.AllDocuments
-	Set doc = col.GetFirstDocument
-	Do Until doc Is Nothing
-		If HasUnid(dstDb, doc.UniversalID) Then
-			skipped = skipped + 1
-		Else
-			Set nd = CopyKeepUnid(doc, dstDb)
-			Delete nd
-			copied = copied + 1
-		End If
-		Set doc = col.GetNextDocument(doc)
-	Loop
-	Print "複製 " & copied & " 份，略過 " & skipped & " 份（目標庫已有同 UNID）"
-End Sub
-```
-
-`CopyKeepUnid` 裡的每一行都實測過，這支批次程式則沒有另外整支跑過，用之前先拿測試庫試一次。這裡只複製、不刪來源；確認目標庫沒問題之後，要不要刪來源文件再另外決定。
+**要整批搬、而且要能重跑**，存檔前得先查目標庫有沒有這份，因為同一個庫裡 UNID 不能重複（見下面「兩個限制」）。要注意的是，[`GetDocumentByUNID`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_GETDOCUMENTBYUNID_METHOD.html) 沒報錯，不代表文件真的在。實測刪過的文件會留下 deletion stub；回覆文件比父文件先存進來時，父文件的 UNID 也會先查到一個空的物件（這點官方文件沒寫）。兩種情況它都回傳物件、不報 4091。判斷時要再看 `IsValid`、`IsDeleted` 和 `Size`。
 
 ---
 
@@ -186,9 +141,9 @@ Call dxi.Import(exporter.Export(doc), dstDb)
   database='48258ED7004CD944' description='父文件' ...>
 ```
 
-`database` 是來源庫的 Replica ID。匯入後再讀這個 doclink，`DbReplicaID` 變成了**目標庫**的 Replica ID，加上 UNID 也保留了，照這兩個值，連結會指向目標庫裡的那份父文件（我沒有實際點開連結確認）。官方文件沒提到這個行為。我只測了「指向來源庫本身」的 doclink，指向其他資料庫的 doclink 會不會也被改，沒有測。
+`database` 是來源庫的 Replica ID。匯入後再讀這個 doclink，`DbReplicaID` 變成了**目標庫**的 Replica ID，加上 UNID 也保留了，照這兩個值，連結會指向目標庫裡的那份父文件（我沒有實際點開連結確認）。官方文件沒提到這個行為。後來在 12.0.2 上補測，指向第三個資料庫的 doclink 匯入後沒有變。
 
-這個做法步驟比較多，又會碰到 DXL 的編碼問題（寫成檔案時要指定 UTF-8，見 DXL 那篇）。除非你需要 doclink 跟著搬，不然做法一比較省事。
+這個做法步驟比較多，又會碰到 DXL 的編碼問題（寫成檔案時要指定 UTF-8，見 DXL 那篇）。doclink 也能在做法一搬完後改 `DbReplicaID` 處理，所以多數情況做法一比較省事。
 
 ---
 
@@ -204,7 +159,7 @@ Call dxi.Import(exporter.Export(doc), dstDb)
 
 ## 附錄：測試怎麼做
 
-**環境**：Notes 12.0.2 FP5，繁中 Windows 64 位元；Notes 14.5.1 FP2，另一台 Windows 64 位元。測試分兩輪：第一輪比較三種做法，並測同一個庫存第二份同 UNID 會怎樣；第二輪看 `CopyToDatabase` 怎麼換 UNID、DXL 匯入後的 doclink、改既有文件的 UNID。兩輪在兩個版本上各跑一次，結果一致。
+**環境**：Notes 12.0.2 FP5，繁中 Windows 64 位元；Notes 14.5.1 FP2，另一台 Windows 64 位元。測試分兩輪：第一輪比較三種做法，並測同一個庫存第二份同 UNID 會怎樣；第二輪看 `CopyToDatabase` 怎麼換 UNID、DXL 匯入後的 doclink、改既有文件的 UNID。兩輪在兩個版本上各跑一次，結果一致。之後另外補測了兩件事：改 doclink 的 `DbReplicaID`（只在 12.0.2 上跑過），以及刪除後、回覆先存進來時 `GetDocumentByUNID` 會回什麼（兩個版本都跑過，結果一致）。
 
 **測試資料**：在測試庫建一份父文件（`Subject`、rich text 內文、一個附件）和一份回覆文件（用 `MakeResponse` 建立，內文用 `AppendDocLink` 放一個連回父文件的 doclink）。等幾秒再開始搬，這樣才看得出 `Created` 有沒有變。
 
