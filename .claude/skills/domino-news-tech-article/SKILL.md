@@ -394,6 +394,14 @@ one method page, and a related sibling class page. Internal site
 anchors (`/domino-news/posts/...`) don't count toward the diversity
 math, so use them freely for cross-references between articles.
 
+**Internal link format — exactly two shapes:** zh posts link to
+`/domino-news/posts/<slug>/`, en posts to `/domino-news/en/posts/<slug>/`
+(`<slug>` = the target's frontmatter `slug`). Never `/domino-news/zh-TW/...`
+(404s live) and never drop `/en/` in an en post (English readers land on
+the Chinese page). Astro doesn't rewrite these. **Before staging, run
+`npm run check:links`** — it scans posts + `_pending/` and fails on either
+mistake or an unknown slug.
+
 **Plan the link distribution before drafting, not after.** Twice in
 the same week I've shipped articles with the diversity check
 failing (one with a single URL at 100%, another with the most-cited

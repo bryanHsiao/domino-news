@@ -335,7 +335,7 @@ Server-side agent 通常無所謂（view 物件 scope 內就 GC 了）、但 XPa
 
 ## 跟其他搜尋機制的關係
 
-FTSearch 不是 Domino 唯一的搜尋機制 — 是「文字索引」這條路線。本系列**續篇 [`db.Search`](/domino-news/zh-TW/posts/lotusscript-db-search)** 會講 formula-based search（不需要 index、走暴力掃描）、第三篇會把 FTSearch / db.Search / DQL 三個機制放在一起比較適用情境、跟 [DQL 三部曲](/domino-news/zh-TW/posts/dql-getting-started)做交叉連結。
+FTSearch 不是 Domino 唯一的搜尋機制 — 是「文字索引」這條路線。本系列**續篇 [`db.Search`](/domino-news/posts/lotusscript-db-search/)** 會講 formula-based search（不需要 index、走暴力掃描）、第三篇會把 FTSearch / db.Search / DQL 三個機制放在一起比較適用情境、跟 [DQL 三部曲](/domino-news/posts/dql-getting-started/)做交叉連結。
 
 Domino 14 之後 DQL 也整合了 `@FTSearch()` term、可以把全文檢索直接寫進 DQL query — 這個關係在第三篇深入。
 

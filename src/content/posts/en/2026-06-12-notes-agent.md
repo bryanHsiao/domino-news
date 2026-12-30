@@ -119,7 +119,7 @@ Calling agents isn't unlimited; the docs list some hard rules:
 - **No recursion**: "You cannot run an agent recursively (cannot call it from itself)."
 - **No debugging**: "You cannot debug a called agent." One fired via `Run` / `RunOnServer` won't enter the debugger.
 - **No user interaction**: "The user cannot interact directly with a called agent." Don't put dialogs in a called agent — nobody can click them.
-- **Output goes to the log**: "User output goes to the Domino log." `Print` and the like land in the Domino log, not in front of the user. To record a called agent's progress, the [`NotesLog`](/domino-news/posts/notes-log/) class covered earlier is the more controllable route.
+- **Output goes to the log**: "User output goes to the Domino log." `Print` and the like land in the Domino log, not in front of the user. To record a called agent's progress, the [`NotesLog`](/domino-news/en/posts/notes-log/) class covered earlier is the more controllable route.
 
 ## What about Java and SSJS?
 

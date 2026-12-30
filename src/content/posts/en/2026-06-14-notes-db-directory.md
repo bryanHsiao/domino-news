@@ -20,7 +20,7 @@ cover: "/covers/notes-db-directory.webp"
 coverStyle: "paper-craft"
 ---
 
-You're writing an admin agent: sweep **every NSF** on a server and check whether any ACL is too open, or tally each database's size. The thing is — you have `NotesDatabase` (for one database) and the earlier [`NotesDirectory`](/domino-news/posts/notes-directory/), but that one looks things up in the **Domino Directory** (people, groups, and servers in names.nsf), not the files on disk.
+You're writing an admin agent: sweep **every NSF** on a server and check whether any ACL is too open, or tally each database's size. The thing is — you have `NotesDatabase` (for one database) and the earlier [`NotesDirectory`](/domino-news/en/posts/notes-directory/), but that one looks things up in the **Domino Directory** (people, groups, and servers in names.nsf), not the files on disk.
 
 To "list which databases exist on a server", you reach for the similarly named but entirely different [`NotesDbDirectory`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESDBDIRECTORY_CLASS.html). The official definition: "Represents the Notes databases on a specific server or local computer." This article covers how to walk it, what methods it has, and the one trap you're guaranteed to hit.
 
@@ -33,7 +33,7 @@ To "list which databases exist on a server", you reach for the similarly named b
 - **Four file-type constants**: `DATABASE` (.nsf etc.), `TEMPLATE` (.ntf), `REPLICA_CANDIDATE` (not disabled for replication), `TEMPLATE_CANDIDATE`
 - **The big trap**: the `NotesDatabase` you get back is **closed** — the docs say plainly "The database is closed", so call `.Open` before reading anything beyond Title
 - More than walking: `OpenDatabase`, `CreateDatabase`, `OpenDatabaseByReplicaID`, `OpenMailDatabase`, `OpenDatabaseIfModified`
-- Don't confuse it with [`NotesDirectory`](/domino-news/posts/notes-directory/): that looks up people/groups, this lists database files
+- Don't confuse it with [`NotesDirectory`](/domino-news/en/posts/notes-directory/): that looks up people/groups, this lists database files
 
 ---
 

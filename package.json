@@ -14,6 +14,7 @@
     "backfill:covers": "tsx scripts/backfill-covers.ts",
     "generate:hero": "tsx scripts/generate-hero-banner.ts",
     "check:urls": "tsx scripts/check-post-urls.ts",
+    "check:links": "tsx scripts/check-internal-links.ts",
     "coverage": "tsx scripts/coverage-report.ts",
     "map-lang-report": "tsx scripts/map-lang-report.ts"
   },

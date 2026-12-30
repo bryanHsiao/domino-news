@@ -78,7 +78,7 @@ Two documented details: "If no next note exists, this method returns a string of
 
 What you get is a note id string; turn it back into a `Document` with `database.getDocumentByID(id)` (docs: "Finds a document in a database, given the document note ID.").
 
-A common downstream: `NoteCollection` is a natural input to a **selective DXL export** — you pick exactly "these design elements plus this data", then hand it to DxlExporter to write out as one DXL file. The round-trip wrinkles of DXL itself are in [the DXL exporter / importer piece](/domino-news/posts/java-dxl-exporter-importer/).
+A common downstream: `NoteCollection` is a natural input to a **selective DXL export** — you pick exactly "these design elements plus this data", then hand it to DxlExporter to write out as one DXL file. The round-trip wrinkles of DXL itself are in [the DXL exporter / importer piece](/domino-news/en/posts/java-dxl-exporter-importer/).
 
 ## What about LotusScript and SSJS?
 

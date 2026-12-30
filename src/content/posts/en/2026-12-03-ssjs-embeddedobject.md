@@ -83,5 +83,5 @@ And of the OLE-only methods, `activate` and `getVerbs` throw if you call them on
 The same `NotesEmbeddedObject`:
 
 - **LotusScript**: `NotesEmbeddedObject`, with the same `ExtractFile`, `Source` / `Name`, `Type`, and the same split — `NotesDocument.EmbeddedObjects` excludes attachments, `NotesRichTextItem.EmbeddedObjects` includes them, `GetAttachment` fetches one by name.
-- **Java**: `EmbeddedObject`, the same API plus recycle — the full treatment is in [the Java EmbeddedObject piece](/domino-news/posts/java-embeddedobject/). Java hands you objects to recycle; XPages / SSJS doesn't need that.
+- **Java**: `EmbeddedObject`, the same API plus recycle — the full treatment is in [the Java EmbeddedObject piece](/domino-news/en/posts/java-embeddedobject/). Java hands you objects to recycle; XPages / SSJS doesn't need that.
 - **What's SSJS-specific** isn't the API (it's shared) — it's the setting: in XPages you'll usually surface attachments through the bound File Upload / Download controls, and drop to these methods only when server-side code needs to read or extract the bytes. When you do, remember the one thing everyone hits first: `document.getEmbeddedObjects()` won't show you the attachments — reach through the rich text item or `getAttachment`, and read `Source` for the real filename.

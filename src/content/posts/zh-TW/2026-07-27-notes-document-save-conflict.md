@@ -19,7 +19,7 @@ cover: "/covers/notes-document-save-conflict.webp"
 coverStyle: "minimalist-mono"
 ---
 
-一個排程 agent 走過一個 view、更新訂單文件。它跑的時候，有個使用者正在 client 裡開著其中一筆訂單、按了儲存。兩邊都寫同一份 note。兩次寫入裡有一次靜靜地消失 —— 或者一份 `$Conflict` 文件悄悄出現在 view 裡、一個禮拜都沒人注意到。你拿到這兩種結果的哪一種，不是運氣。是你傳給 [`NotesDocument.Save`](/domino-news/zh-TW/posts/notes-document) 的那兩個布林值，而多數程式傳它們的時候根本沒想。
+一個排程 agent 走過一個 view、更新訂單文件。它跑的時候，有個使用者正在 client 裡開著其中一筆訂單、按了儲存。兩邊都寫同一份 note。兩次寫入裡有一次靜靜地消失 —— 或者一份 `$Conflict` 文件悄悄出現在 view 裡、一個禮拜都沒人注意到。你拿到這兩種結果的哪一種，不是運氣。是你傳給 [`NotesDocument.Save`](/domino-news/posts/notes-document/) 的那兩個布林值，而多數程式傳它們的時候根本沒想。
 
 這是一篇關於 `Save(force, createResponse)` 的實測報告 —— 並行寫入背後的真值表、為什麼常見的 `Save(True, False)` 是一個被包裝成方便的丟資料決定、以及怎麼刻意地選這一對。
 

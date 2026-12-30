@@ -100,7 +100,7 @@ _d := @If(@IsText(DocDate); @TextToTime(DocDate); DocDate);
 
 ## 還有一個值得排除的第四成因
 
-如果做完這一切、查詢還是短少，還有一個跟型別或時區都無關的無聲篩選：當 view 的**選取公式不是 `@All`**，被那個選取排除的文件根本不在 view 裡、DQL 找不到——又一種讓列「消失」而不報錯的方式。那個機制是姊妹篇 [DQL @All 踩坑筆記](/domino-news/zh-TW/posts/dql-pitfalls)的主題；當筆數不對、型別卻對時，它是第四個要檢查的東西。
+如果做完這一切、查詢還是短少，還有一個跟型別或時區都無關的無聲篩選：當 view 的**選取公式不是 `@All`**，被那個選取排除的文件根本不在 view 裡、DQL 找不到——又一種讓列「消失」而不報錯的方式。那個機制是姊妹篇 [DQL @All 踩坑筆記](/domino-news/posts/dql-pitfalls/)的主題；當筆數不對、型別卻對時，它是第四個要檢查的東西。
 
 ## 同類別在其他語言
 
@@ -110,4 +110,4 @@ _d := @If(@IsText(DocDate); @TextToTime(DocDate); DocDate);
 | Java | `lotus.domino.DominoQuery` |
 | SSJS / XPages | 透過 Java 後端的 `DominoQuery` |
 
-DQL 是一個查詢引擎、經由各語言的薄包裝抵達，所以這些都不是語言特有的：型別比對規則、`@dt` 的 UTC 預設、view 查詢的完整-timestamp 要求，不管你用 LotusScript、Java 或 SSJS 建查詢都一樣。查詢語言本身的入門見 [DQL 入門](/domino-news/zh-TW/posts/dql-getting-started)。
+DQL 是一個查詢引擎、經由各語言的薄包裝抵達，所以這些都不是語言特有的：型別比對規則、`@dt` 的 UTC 預設、view 查詢的完整-timestamp 要求，不管你用 LotusScript、Java 或 SSJS 建查詢都一樣。查詢語言本身的入門見 [DQL 入門](/domino-news/posts/dql-getting-started/)。

@@ -20,9 +20,9 @@ cover: "/covers/notes-dom-document-node.webp"
 coverStyle: "art-deco"
 ---
 
-你把一份 XML 餵進 [`NotesDOMParser`](/domino-news/zh-TW/posts/notes-dom-parser) 並呼叫了 `Process`。現在記憶體裡有一棵樹，你得把值從裡面撈出來 —— 根元素、它底下每個 `<item>`、每個上面的 `id` 屬性。導覽介面是一小組節點類別，雖然它照著 W3C DOM 的形狀，但 LotusScript 的繫結有幾個鋒利的邊角，值得在寫迴圈之前先知道。
+你把一份 XML 餵進 [`NotesDOMParser`](/domino-news/posts/notes-dom-parser/) 並呼叫了 `Process`。現在記憶體裡有一棵樹，你得把值從裡面撈出來 —— 根元素、它底下每個 `<item>`、每個上面的 `id` 屬性。導覽介面是一小組節點類別，雖然它照著 W3C DOM 的形狀，但 LotusScript 的繫結有幾個鋒利的邊角，值得在寫迴圈之前先知道。
 
-這是 Domino DOM 節點類別三篇系列的第一篇：這篇講導覽，[承載內容的節點類型](/domino-news/zh-TW/posts/notes-dom-text-node)是下一篇，[DTD/宣告層加上 SAX 錯誤處理](/domino-news/zh-TW/posts/notes-dom-xmldecl-node)是再下一篇。
+這是 Domino DOM 節點類別三篇系列的第一篇：這篇講導覽，[承載內容的節點類型](/domino-news/posts/notes-dom-text-node/)是下一篇，[DTD/宣告層加上 SAX 錯誤處理](/domino-news/posts/notes-dom-xmldecl-node/)是再下一篇。
 
 ---
 
@@ -48,7 +48,7 @@ coverStyle: "art-deco"
 | `DOMNODETYPE_COMMENT_NODE` | 8 |
 | `DOMNODETYPE_DOCUMENT_NODE` | 9 |
 
-（完整清單從 0 到 13；其餘的會在[後面幾篇](/domino-news/zh-TW/posts/notes-dom-text-node)出現。）
+（完整清單從 0 到 13；其餘的會在[後面幾篇](/domino-news/posts/notes-dom-text-node/)出現。）
 
 [`NotesDOMDocumentNode`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESDOMDOCUMENTNODE_CLASS.html) 坐在最上面 ——「文件樹的根」—— 它比基底節點多一個關鍵屬性：`DocumentElement`，讓你直接跳到根元素。[`NotesDOMElementNode`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESDOMELEMENTNODE_CLASS.html) 則多了 `TagName` 以及屬性存取子 `GetAttribute` / `GetAttributeNode`。
 
@@ -134,7 +134,7 @@ Sub walkTree(node As NotesDOMNode)
 End Sub
 ```
 
-這個形狀 —— `IsNull` 防呆、`Select Case node.NodeType`、用 `FirstChild`/`NextSibling` 依數量走子節點 —— 正是[官方 `NotesDOMParser` walk-tree 範例](/domino-news/zh-TW/posts/notes-dom-parser)用的。注意沒有 `node.ChildNodes` 可迭代；`NumberOfChildNodes` 加上一步步走 sibling，才是你遍歷的方式。
+這個形狀 —— `IsNull` 防呆、`Select Case node.NodeType`、用 `FirstChild`/`NextSibling` 依數量走子節點 —— 正是[官方 `NotesDOMParser` walk-tree 範例](/domino-news/posts/notes-dom-parser/)用的。注意沒有 `node.ChildNodes` 可迭代；`NumberOfChildNodes` 加上一步步走 sibling，才是你遍歷的方式。
 
 ## 同類別在其他語言
 

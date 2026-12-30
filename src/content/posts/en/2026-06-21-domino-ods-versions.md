@@ -23,7 +23,7 @@ coverStyle: "oil-chiaroscuro"
 
 As a developer you spend all day in LotusScript, XPages, and agents, and you've probably never actively wondered: the database you're working with — **which version is its underlying file format?** That version is the **ODS (on-disk structure)**, and normally it's invisible, until one day it suddenly becomes a problem —
 
-- you want to use a feature (like the [LargeSummary covered in the previous article](/domino-news/posts/domino-large-summary-field-too-large/)) and it requires the database to be at a certain ODS or higher;
+- you want to use a feature (like the [LargeSummary covered in the previous article](/domino-news/en/posts/domino-large-summary-field-too-large/)) and it requires the database to be at a certain ODS or higher;
 - or you move an old database around between servers and can't tell whether the ODS follows, or when it changes.
 
 This article lays out, from a developer's angle, how ODS has evolved and — the key part — **what triggers an upgrade and what governs it**, then answers a very concrete case a lot of people are unsure about: **an R9-era, ODS 51 database, manually new-copied from an R12 client to a second R12 server — does its ODS change automatically?**
@@ -121,7 +121,7 @@ So "does it change automatically?" The answer is: **it depends on whether you do
 
 ## How this connects to LargeSummary
 
-This also completes the chain the [previous LargeSummary article](/domino-news/posts/domino-large-summary-field-too-large/) left open. That piece described a trap: a customer's database was upgraded from R9 to R12, its ODS looked like 55, **yet LargeSummary was off**.
+This also completes the chain the [previous LargeSummary article](/domino-news/en/posts/domino-large-summary-field-too-large/) left open. That piece described a trap: a customer's database was upgraded from R9 to R12, its ODS looked like 55, **yet LargeSummary was off**.
 
 Put the two together and the full set of layers is:
 

@@ -20,15 +20,15 @@ coverStyle: "collage"
 ---
 
 > 📚 **「DQL 三部曲」系列**
-> - **Part 1**：[DQL 實戰指南：類 SQL 語法表面熟悉，Notes 慣例遍地是雷](/domino-news/zh-TW/posts/dql-getting-started)
+> - **Part 1**：[DQL 實戰指南：類 SQL 語法表面熟悉，Notes 慣例遍地是雷](/domino-news/posts/dql-getting-started/)
 > - **Part 2**：DQL 踩雷集（你在這裡）
-> - **Part 3**：[DQL Production-Ready：Catalog 維運、權限、與 sessionAsSigner](/domino-news/zh-TW/posts/dql-production)
+> - **Part 3**：[DQL Production-Ready：Catalog 維運、權限、與 sessionAsSigner](/domino-news/posts/dql-production/)
 
 寫過幾個 DQL 查詢之後，你會發現「類 SQL 語法」這個賣點是真的很表面 —— 底下是 Notes 引擎，自帶一整套**官方文件不會明說、SQL 直覺也救不了**的細節。
 
 本文整理 6 個從實戰累積出來的踩雷案例，每個都附**真實錯誤訊息原文**跟可用的解法。建議寫 DQL 之前先掃過一遍，省你 debug 半天的時間。
 
-如果你還沒看過基本語法跟怎麼從程式呼叫，先看 [Part 1 DQL 入門](/domino-news/zh-TW/posts/dql-getting-started)；如果你要把 DQL 上 production 處理 catalog 跟權限問題，請看 [Part 3 Production-Ready](/domino-news/zh-TW/posts/dql-production)。
+如果你還沒看過基本語法跟怎麼從程式呼叫，先看 [Part 1 DQL 入門](/domino-news/posts/dql-getting-started/)；如果你要把 DQL 上 production 處理 catalog 跟權限問題，請看 [Part 3 Production-Ready](/domino-news/posts/dql-production/)。
 
 ## 用 view 做基底時：view selection 會限縮結果範圍
 
@@ -372,14 +372,14 @@ DQL 規劃器會先用 `Form = 'Order'`（如果有 view 索引就走索引）�
 |---|---|---|
 | `必須有至少一個運算子` | 比較運算子兩邊沒空白 | `=` 兩側各加一個空白 |
 | `incorrect column name or no valid sorted column` | 引用的直欄程式名稱不存在 | 看 Designer 屬性面板的「程式設計時使用 → 名稱」改 query，或改用 `in()` 語法 |
-| `invalid view name or database needs to be cataloged via updall -e` | （A）catalog 不存在 →（B）view 名稱含反斜線沒 escape | 先看 view 名稱有沒有 `\`，有就 escape 成 `\\`；確定不是反斜線問題再看 [Part 3 catalog 維運](/domino-news/zh-TW/posts/dql-production) |
+| `invalid view name or database needs to be cataloged via updall -e` | （A）catalog 不存在 →（B）view 名稱含反斜線沒 escape | 先看 view 名稱有沒有 `\`，有就 escape 成 `\\`；確定不是反斜線問題再看 [Part 3 catalog 維運](/domino-news/posts/dql-production/) |
 | `Formula Error - 規劃及產生樹狀結構時發生錯誤` / `Error filling node` | `@formula` 內用了 DQL 原生 `@` 函式（`@dt` 等） | 換成 Formula Language 的對應函式（`@TextToTime` 等），或拉出 `@formula` 改用 DQL 原生語法 |
 | 結果 count 比預期少（不噴錯） | view selection 不是 `Select @All`，被默默限縮範圍 | 改 view 為 `Select @All`、改用 `in()` 語法、或建專屬 DQL view |
 
 ---
 
-> 📚 **下一篇：[DQL Production-Ready：Catalog 維運、權限、與 sessionAsSigner](/domino-news/zh-TW/posts/dql-production)**
+> 📚 **下一篇：[DQL Production-Ready：Catalog 維運、權限、與 sessionAsSigner](/domino-news/posts/dql-production/)**
 >
 > 寫得出能跑的 query 後，下一個 hurdle 是**怎麼 ship 到 production**：catalog 怎麼自動維護、設計變更怎麼自動處理、為什麼一般使用者跑會噴權限錯。Part 3 會把實戰 pattern 完整講完。
 >
-> 想複習基礎語法或從 LotusScript / Java / REST API 呼叫的細節，回到 [Part 1 DQL 入門](/domino-news/zh-TW/posts/dql-getting-started)。
+> 想複習基礎語法或從 LotusScript / Java / REST API 呼叫的細節，回到 [Part 1 DQL 入門](/domino-news/posts/dql-getting-started/)。

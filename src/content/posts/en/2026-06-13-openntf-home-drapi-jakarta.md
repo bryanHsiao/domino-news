@@ -51,7 +51,7 @@ Jesse describes most of this as just "the same specs" — because Jakarta EE is 
 
 For anyone investing long-term in DRAPI, this is a weighty signal: **a Jakarta EE app written for Domino can be genuinely portable.** The same codebase can run on Domino's built-in Jakarta EE support or move to Open Liberty, carried by standard specs plus the DRAPI abstraction layer.
 
-It also extends the thread this site has been pulling — from the [DRAPI quickstart](/domino-news/posts/hcl-domino-rest-api-quickstart/) to [DRAPI sign-in via Keycloak OIDC](/domino-news/posts/drapi-keycloak-oidc/) — all of which treat Domino as a modern REST backend. This pushes the same idea to its limit: even the runtime drops Domino. For teams that want to modernise the front end incrementally without throwing away years of data in the NSF, there's now a complete, referenceable implementation to look at.
+It also extends the thread this site has been pulling — from the [DRAPI quickstart](/domino-news/en/posts/hcl-domino-rest-api-quickstart/) to [DRAPI sign-in via Keycloak OIDC](/domino-news/en/posts/drapi-keycloak-oidc/) — all of which treat Domino as a modern REST backend. This pushes the same idea to its limit: even the runtime drops Domino. For teams that want to modernise the front end incrementally without throwing away years of data in the NSF, there's now a complete, referenceable implementation to look at.
 
 ## The rough edges
 

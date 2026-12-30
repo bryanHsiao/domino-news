@@ -20,7 +20,7 @@ cover: "/covers/notes-rich-text-navigator.webp"
 coverStyle: "photoreal-3d"
 ---
 
-Here's the task: across 500 documents, replace the old company name "Acme" with "AcmeCorp" everywhere in the `Body` field, and while you're at it, count how many doclinks each document has. The earlier [`NotesRichTextItem`](/domino-news/posts/notes-rich-text-item/) piece gets you the whole Body field and lets you `AppendText`, but it hands you the field as one block — it can't say "move to the next table" or "select this span and swap the text."
+Here's the task: across 500 documents, replace the old company name "Acme" with "AcmeCorp" everywhere in the `Body` field, and while you're at it, count how many doclinks each document has. The earlier [`NotesRichTextItem`](/domino-news/en/posts/notes-rich-text-item/) piece gets you the whole Body field and lets you `AppendText`, but it hands you the field as one block — it can't say "move to the next table" or "select this span and swap the text."
 
 For that kind of **fine-grained traversal and rewriting**, Domino added two companions back in Release 6: [`NotesRichTextNavigator`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESRICHTEXTNAVIGATOR_CLASS.html) (move a "cursor" through rich text) and [`NotesRichTextRange`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESRICHTEXTRANGE_CLASS.html) (select a span and then act on it). This article shows how they work together — and the one `FindAndReplace` trap that bites if nobody warns you.
 

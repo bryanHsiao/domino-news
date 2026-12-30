@@ -20,7 +20,7 @@ cover: "/covers/notes-rich-text-table.webp"
 coverStyle: "minimalist-mono"
 ---
 
-You're assembling a rich text notification email in code with [`NotesRichTextItem`](/domino-news/posts/notes-rich-text-item/), and the body needs a small table — order line items, an approval summary, a reconciliation list. Plain text can't lay out clean gridlines, and that's where [`NotesRichTextTable`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESRICHTEXTTABLE_CLASS.html) comes in.
+You're assembling a rich text notification email in code with [`NotesRichTextItem`](/domino-news/en/posts/notes-rich-text-item/), and the body needs a small table — order line items, an approval summary, a reconciliation list. Plain text can't lay out clean gridlines, and that's where [`NotesRichTextTable`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESRICHTEXTTABLE_CLASS.html) comes in.
 
 The official definition is short: "Represents a table in a rich text item." (new in Release 6). Like the other classes in this site's Rich Text series, it isn't created with `New` — it grows out of a rich text item: call `AppendTable`, and what comes back is the table object.
 
@@ -74,7 +74,7 @@ Call table.SetAlternateColor(gray)
 
 ## Walking an existing table
 
-To read a table in an existing document (not build a new one), use a [`NotesRichTextNavigator`](/domino-news/posts/notes-rich-text-navigator/): find the table with `RTELEM_TYPE_TABLE` and walk cell by cell with `RTELEM_TYPE_TABLECELL` (the docs: cells are ordered "by row, then column").
+To read a table in an existing document (not build a new one), use a [`NotesRichTextNavigator`](/domino-news/en/posts/notes-rich-text-navigator/): find the table with `RTELEM_TYPE_TABLE` and walk cell by cell with `RTELEM_TYPE_TABLECELL` (the docs: cells are ordered "by row, then column").
 
 But there's a limitation you must know, and the docs state it plainly:
 
@@ -89,4 +89,4 @@ In other words — you can reach "which cell", but **whether that cell holds tex
 | Java (`lotus.domino.*`) | `RichTextTable` | `rtitem.appendTable(rows, cols)` |
 | SSJS / XPages | `RichTextTable` | same |
 
-Consistent across all three: `appendTable` to create, `addRow` / `removeRow`, the alternate-color pattern. To produce table-bearing rich text in a back-end Java agent (an automated reconciliation email, say), this carries straight over. Pair it with the site's [`NotesRichTextStyle`](/domino-news/posts/notes-rich-text-style/) to control fonts and colors along the way.
+Consistent across all three: `appendTable` to create, `addRow` / `removeRow`, the alternate-color pattern. To produce table-bearing rich text in a back-end Java agent (an automated reconciliation email, say), this carries straight over. Pair it with the site's [`NotesRichTextStyle`](/domino-news/en/posts/notes-rich-text-style/) to control fonts and colors along the way.

@@ -67,7 +67,7 @@ Once you have a collection, you can refine it:
 
 ## Whose rights? stampAll and removeAll both answer to the ACL
 
-These batch operations run in SSJS under the **current user's** credentials — `stampAll` can change, and `removeAll` can delete, only to the extent that user has the rights (author / editor / delete access) on those documents. A regular user can't `removeAll` documents they have no rights to, which is correct. Conversely, if you need higher rights for batch maintenance (clearing a batch of audit records, say), get the database from `sessionAsSigner.getDatabase(...)` and search off that — the SSJS rights model is in [whose rights open the database in XPages](/domino-news/posts/ssjs-database/).
+These batch operations run in SSJS under the **current user's** credentials — `stampAll` can change, and `removeAll` can delete, only to the extent that user has the rights (author / editor / delete access) on those documents. A regular user can't `removeAll` documents they have no rights to, which is correct. Conversely, if you need higher rights for batch maintenance (clearing a batch of audit records, say), get the database from `sessionAsSigner.getDatabase(...)` and search off that — the SSJS rights model is in [whose rights open the database in XPages](/domino-news/en/posts/ssjs-database/).
 
 Also, in XPages, don't run a large collection (especially a per-document loop) on the partial-refresh path — like any expensive back-end operation, put it in an event and cache where it helps. The collection's lifecycle is managed by the XPages request, so you don't recycle it by hand the way you would in standalone Java.
 
@@ -75,6 +75,6 @@ Also, in XPages, don't run a large collection (especially a per-document loop) o
 
 The same `NotesDocumentCollection`:
 
-- **LotusScript**: `NotesDocumentCollection`, with `StampAll` / `RemoveAll` / `Intersect`; the full LotusScript usage is in [the NotesDocumentCollection piece](/domino-news/posts/notes-document-collection/).
+- **LotusScript**: `NotesDocumentCollection`, with `StampAll` / `RemoveAll` / `Intersect`; the full LotusScript usage is in [the NotesDocumentCollection piece](/domino-news/en/posts/notes-document-collection/).
 - **Java**: `DocumentCollection`, same method names — plus one chore: `recycle()` the collection and each document when done.
 - **What's SSJS-specific** isn't the API (the methods are shared) — it's **how you use it in XPages**: batch operations run as the user, elevate via `sessionAsSigner`, keep large collections off the render path, and no manual recycle.

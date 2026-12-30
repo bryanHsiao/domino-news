@@ -77,7 +77,7 @@ That lets Domino's Stream interoperate cleanly with standard Java I/O — one co
 
 The class page states a sentence that's easy to skim past: "**Use of a Stream object is limited to the thread in which is created.**" You can't create a stream on one thread and use it on another — in a multi-threaded Java agent or an XPages background job, that becomes a hard-to-trace bug. Create the stream on the thread that uses it.
 
-Stream is also a back-end handle: `recycle()` it when done, and release it per file rather than letting it pile up across a loop. The full recycle discipline is in [the Java recycle blow-up piece](/domino-news/posts/java-recycle-memory/).
+Stream is also a back-end handle: `recycle()` it when done, and release it per file rather than letting it pile up across a loop. The full recycle discipline is in [the Java recycle blow-up piece](/domino-news/en/posts/java-recycle-memory/).
 
 ## A complete example
 
@@ -107,6 +107,6 @@ The load-bearing piece is that `"UTF-8"`: drop it and the same code writes a dif
 
 The same `Stream`:
 
-- **LotusScript**: `NotesStream`, with `Open` / `WriteText` / `ReadText`; the charset and encoding details are in [the NotesStream encoding piece](/domino-news/posts/notes-stream-encoding/). LS has the same charset-default issue, but no `getContents` / `setContents` bridge to `java.io`.
+- **LotusScript**: `NotesStream`, with `Open` / `WriteText` / `ReadText`; the charset and encoding details are in [the NotesStream encoding piece](/domino-news/en/posts/notes-stream-encoding/). LS has the same charset-default issue, but no `getContents` / `setContents` bridge to `java.io`.
 - **SSJS / XPages**: `NotesStream`, same `session.createStream()`; in XPages it's often used to build a file to stream for download, with the request managing the lifecycle.
 - **The Java-specific part** is this piece's two points: `getContents` / `setContents` let Domino's Stream interoperate with standard Java I/O, and strong typing won't save you from the charset default — leave one argument off `open` and non-ASCII text quietly goes out in System encoding.

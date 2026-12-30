@@ -20,7 +20,7 @@ cover: "/covers/notes-dom-xmldecl-node.webp"
 coverStyle: "collage"
 ---
 
-[導覽](/domino-news/zh-TW/posts/notes-dom-document-node)與[內容](/domino-news/zh-TW/posts/notes-dom-text-node)那兩篇講的是你每天都會用到的 DOM 節點。這一篇講你幾乎不會碰的那一層 —— XML 宣告、DOCTYPE、processing instruction、entity、notation —— 加上 SAX 那一側唯一真正有用的類別 `NotesSAXException`。老實說的主題是：在 Domino 的 LotusScript 繫結裡，這個 DTD/宣告層多半是*導覽*層、不是*資料*層。這裡好幾個類別除了基底節點成員之外什麼都不給你。
+[導覽](/domino-news/posts/notes-dom-document-node/)與[內容](/domino-news/posts/notes-dom-text-node/)那兩篇講的是你每天都會用到的 DOM 節點。這一篇講你幾乎不會碰的那一層 —— XML 宣告、DOCTYPE、processing instruction、entity、notation —— 加上 SAX 那一側唯一真正有用的類別 `NotesSAXException`。老實說的主題是：在 Domino 的 LotusScript 繫結裡，這個 DTD/宣告層多半是*導覽*層、不是*資料*層。這裡好幾個類別除了基底節點成員之外什麼都不給你。
 
 ---
 
@@ -108,7 +108,7 @@ End Sub
 
 那組 `Row`/`Column` 正是你需要告訴使用者他們的 XML *哪裡*壞掉時、該用 SAX（或攔這個例外）的理由 —— DOM parser 的失敗在位置上精確度差很多。
 
-這是 Domino DOM 節點類別三篇系列的第三篇，接在[導覽](/domino-news/zh-TW/posts/notes-dom-document-node)與[內容節點](/domino-news/zh-TW/posts/notes-dom-text-node)之後。
+這是 Domino DOM 節點類別三篇系列的第三篇，接在[導覽](/domino-news/posts/notes-dom-document-node/)與[內容節點](/domino-news/posts/notes-dom-text-node/)之後。
 
 ## 同類別在其他語言
 

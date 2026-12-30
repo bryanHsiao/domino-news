@@ -21,7 +21,7 @@ cover: "/covers/notes-dxl-importer.webp"
 coverStyle: "art-deco"
 ---
 
-The earlier [`NotesXMLProcessor`](/domino-news/posts/notes-xml-processor/) piece introduced `NotesDXLExporter` — turning Domino design elements or documents into **DXL (Domino XML)**. The natural reverse question: given a piece of DXL, how do you push it **back** into a database?
+The earlier [`NotesXMLProcessor`](/domino-news/en/posts/notes-xml-processor/) piece introduced `NotesDXLExporter` — turning Domino design elements or documents into **DXL (Domino XML)**. The natural reverse question: given a piece of DXL, how do you push it **back** into a database?
 
 That's the job of [`NotesDXLImporter`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESDXLIMPORTER_CLASS.html). The official definition: "Represents the conversion of DXL (Domino XML) to Domino data." It turns DXL back into Domino data — design elements, documents, ACL. Common uses: **programmatically deploying design** (pushing a few forms / views to several databases), **restoring documents from backup DXL**, or moving data between systems.
 

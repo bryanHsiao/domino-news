@@ -44,7 +44,7 @@ coverStyle: "photoreal-3d"
 - **XPages 編輯器整個換掉** — 14.5 起 CKEditor 4 換成 TinyMCE 6.7、**沒有退出選項**（CKEditor 不再隨 Domino 出貨）
 - **14.5 移除 5 個東西**：[iNotes UI](https://help.hcl-software.com/domino/14.5.0/admin/wn_components_no_longer_included_in_release.html)、SNMP MIB 開關機、Domino Configuration Tuner、Server Load Utility 安裝面板、跟 `pubnames.ntf` 的「Send upgrade notifications」動作
 - **14.0 新增**：AdminCentral 應用程式（`admincentral.nsf`）、AutoUpdate 自動更新、只支援 64 位元 Notes Client、Domino Restyle UI
-- **14.5 新增**：[Domino IQ](/domino-news/zh-TW/posts/domino-iq)（伺服器內建 LLM 推論引擎）、DQL 整合 `@FTSearch`、外部會議邀請描述上限從 40 KB 拉到 1 MB
+- **14.5 新增**：[Domino IQ](/domino-news/posts/domino-iq/)（伺服器內建 LLM 推論引擎）、DQL 整合 `@FTSearch`、外部會議邀請描述上限從 40 KB 拉到 1 MB
 - **14.5.1 新增**：[NotesJSONArray / NotesJSONObject / NotesJSONElement 的 Copy 方法](https://help.hcl-software.com/dom_designer/14.5.1/basic/whats_new_14.5.1.html)、取 OIDC token 的新 NotesSession 方法（LotusScript + Java 雙語）、跟 [XPages 檔案上傳 UI 預設支援多檔選擇](https://help.hcl-software.com/domino/14.5.1/admin/wn_xpages_support_for_multiple_file_uploads.html)
 
 ---
@@ -134,7 +134,7 @@ V12 時可以：  <domino>/jvm/lib/ext/yourlib.jar   （Java 8 ext 機制掃）
 
 - **14.5**：新的 64 位元 NotesSession API（LotusScript）
 - **14.5**：XPages 加 [CSP `unsafe-inline` 程式碼支援](https://help.hcl-software.com/dom_designer/14.5.0/basic/wn_generalupdates.html)、伺服器端可開啟（之前 XPages 寫行內腳本會撞 CSP 政策、現在有路）
-- **14.5.1**：[`NotesJSONArray` / `NotesJSONObject` / `NotesJSONElement` 多了 `Copy` 方法](https://help.hcl-software.com/dom_designer/14.5.1/basic/whats_new_14.5.1.html)（之前複製 JSON 結構要自己走訪、現在有原生 API、可參考站上[拆 JSON 三劍客那篇](/domino-news/zh-TW/posts/notes-json-array-element-object)）
+- **14.5.1**：[`NotesJSONArray` / `NotesJSONObject` / `NotesJSONElement` 多了 `Copy` 方法](https://help.hcl-software.com/dom_designer/14.5.1/basic/whats_new_14.5.1.html)（之前複製 JSON 結構要自己走訪、現在有原生 API、可參考站上[拆 JSON 三劍客那篇](/domino-news/posts/notes-json-array-element-object/)）
 - **14.5.1**：新的 `NotesSession` 方法（LotusScript）跟 `Session` 方法（Java）、用來從 Domino OIDC Provider 取存取權杖
 - **14.5.1**：[XPages 檔案上傳 UI 預設支援多檔選擇](https://help.hcl-software.com/domino/14.5.1/admin/wn_xpages_support_for_multiple_file_uploads.html)、官方原文「The XPages file upload UI now supports multiple selections by default」— 使用者可一次選多個檔案、`fileUpload` 控制項預設行為改變、不需額外屬性設定
 
@@ -213,11 +213,11 @@ TinyMCE **不支援這種動態運算** — 必須事先決定值。
 
 ### Domino IQ — 伺服器內建 LLM 推論引擎（14.5）
 
-Domino 14.5 把 LLM 推論引擎搬進伺服器程序、讓 Domino 應用可以呼叫本地 AI 而不需外連 OpenAI / Azure。新的 [`NotesLLMRequest` / `NotesLLMResponse` 類別](/domino-news/zh-TW/posts/notes-llm-request)（站上有專文）讓 LotusScript / Java 可以直接互動。配合 [RAG 設定](/domino-news/zh-TW/posts/domino-iq-rag)可以把 NSF 內容當知識庫。
+Domino 14.5 把 LLM 推論引擎搬進伺服器程序、讓 Domino 應用可以呼叫本地 AI 而不需外連 OpenAI / Azure。新的 [`NotesLLMRequest` / `NotesLLMResponse` 類別](/domino-news/posts/notes-llm-request/)（站上有專文）讓 LotusScript / Java 可以直接互動。配合 [RAG 設定](/domino-news/posts/domino-iq-rag/)可以把 NSF 內容當知識庫。
 
 ### DQL 整合 `@FTSearch`（14.0）
 
-[Domino 14 把 FTSearch 整合進 DQL 條件](/domino-news/zh-TW/posts/domino-search-decision)、用 `@FTSearch('query')` 或 `@FTS('query')` 把文字檢索條件寫進 DQL 查詢。這讓「文字 + 結構化條件」一次表達、不必再寫兩階段串接。
+[Domino 14 把 FTSearch 整合進 DQL 條件](/domino-news/posts/domino-search-decision/)、用 `@FTSearch('query')` 或 `@FTS('query')` 把文字檢索條件寫進 DQL 查詢。這讓「文字 + 結構化條件」一次表達、不必再寫兩階段串接。
 
 ### AdminCentral — 新的管理應用程式（14.0）
 
@@ -261,8 +261,8 @@ iNotes 移除是這份清單最大的衝擊 — 多數還有 iNotes 使用者的
 
 14.5 在這方面有兩個對既有部署影響大的變動、站上都有專文深入：
 
-- **強制連接埠加密**（14.5）：詳見[那篇強制連接埠加密的文章](/domino-news/zh-TW/posts/mandated-port-encryption)
-- **TLS 信任儲存從 `cacerts.pem` 改 Domino Directory**（14.5）：詳見 [NotesHTTPRequest 14.5 信任儲存變動那篇](/domino-news/zh-TW/posts/notes-httprequest-14-5-trust-store)
+- **強制連接埠加密**（14.5）：詳見[那篇強制連接埠加密的文章](/domino-news/posts/mandated-port-encryption/)
+- **TLS 信任儲存從 `cacerts.pem` 改 Domino Directory**（14.5）：詳見 [NotesHTTPRequest 14.5 信任儲存變動那篇](/domino-news/posts/notes-httprequest-14-5-trust-store/)
 
 兩條都會讓「之前能跑的程式碼升上去之後突然連不上」、強烈建議升級前先看過。
 

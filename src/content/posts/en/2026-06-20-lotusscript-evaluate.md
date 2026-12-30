@@ -83,7 +83,7 @@ The reasoning is the same as the UI classes covered earlier — `Evaluate` runs 
 Not everything should detour through formula — for plain string and number work, LotusScript's own functions are more direct. `Evaluate` pays off when **one @function solves it in a line while LotusScript would take a chunk**. Common cases:
 
 - `@Unique` — dedup a list
-- `@Name` — every flavour of hierarchical-name conversion (the site also covered doing this with [`NotesName`](/domino-news/posts/notes-name/) — use whichever fits)
+- `@Name` — every flavour of hierarchical-name conversion (the site also covered doing this with [`NotesName`](/domino-news/en/posts/notes-name/) — use whichever fits)
 - `@Explode` / `@Implode` / `@Trim` — split, join, and trim strings
 - `@DbLookup` / `@DbColumn` — cross-database lookups
 - `@Abstract` — summarise text

@@ -22,7 +22,7 @@ coverStyle: "collage"
 
 You inherit an undocumented database and want to figure out what a view actually looks like: which columns it has, whether each shows a field or a formula, which are sorted, which is a category, which are hidden. Clicking through Designer column by column works — but what about a tool to inventory dozens of views?
 
-That's what [`NotesViewColumn`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESVIEWCOLUMN_CLASS.html) is for. The official definition: "Represents a column in a view or folder." It lets you **read a view's column definitions from code** — the same "read the design" capability as the earlier [`NotesForm`](/domino-news/posts/notes-form/) piece reading form design. And it lines up neatly with the recent [`NotesViewEntry`](/domino-news/posts/notes-view-entry/): the values in `ViewEntry.ColumnValues` correspond to exactly these columns.
+That's what [`NotesViewColumn`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESVIEWCOLUMN_CLASS.html) is for. The official definition: "Represents a column in a view or folder." It lets you **read a view's column definitions from code** — the same "read the design" capability as the earlier [`NotesForm`](/domino-news/en/posts/notes-form/) piece reading form design. And it lines up neatly with the recent [`NotesViewEntry`](/domino-news/en/posts/notes-view-entry/): the values in `ViewEntry.ColumnValues` correspond to exactly these columns.
 
 ---
 

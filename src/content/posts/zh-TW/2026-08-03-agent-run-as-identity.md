@@ -56,7 +56,7 @@ effective user 是 agent *代表*誰在動作，透過 `NotesAgent.OnBehalfOf`�
 
 ## 雷二：Readers 欄位讓文件憑空消失
 
-這是微妙的那個。開了「run as web user」（或「run on behalf of」），agent 現在透過 *effective user 的*眼睛看資料庫 —— 包含 [Readers 欄位](/domino-news/zh-TW/posts/readers-authors-fields)。如果一份文件有個 Readers 欄位、而它沒列出 effective user，agent 就完全看不到那份文件：`db.Search`、view 迴圈、`GetDocumentByKey` 全都跳過它，不報錯。所以一個你執行時處理了 400 份文件的 agent（你在每個 Readers 欄位裡、或你是 admin），換成用一個「只是自己紀錄的 reader」的 web 使用者跑時，處理了 3 份。這個 agent 沒壞；它正確地為它所用的身分執行讀取權限。修法是設計決策、不是程式決策：把你的 agent 所用的角色或群組放進 Readers 欄位，或用一個「本來就該看到全部」的 signer／身分跑 agent。
+這是微妙的那個。開了「run as web user」（或「run on behalf of」），agent 現在透過 *effective user 的*眼睛看資料庫 —— 包含 [Readers 欄位](/domino-news/posts/readers-authors-fields/)。如果一份文件有個 Readers 欄位、而它沒列出 effective user，agent 就完全看不到那份文件：`db.Search`、view 迴圈、`GetDocumentByKey` 全都跳過它，不報錯。所以一個你執行時處理了 400 份文件的 agent（你在每個 Readers 欄位裡、或你是 admin），換成用一個「只是自己紀錄的 reader」的 web 使用者跑時，處理了 3 份。這個 agent 沒壞；它正確地為它所用的身分執行讀取權限。修法是設計決策、不是程式決策：把你的 agent 所用的角色或群組放進 Readers 欄位，或用一個「本來就該看到全部」的 signer／身分跑 agent。
 
 ## RunOnServer，以及認得自己的身分
 

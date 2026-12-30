@@ -22,7 +22,7 @@ cover: "/covers/lotusscript-db-search.webp"
 coverStyle: "watercolor"
 ---
 
-你想找這個 DB 裡「所有 `Type = "Order"` 而且 `Total > 1000` 的訂單」。條件結構化、跟「文字搜尋」沒太大關係。能用 [Part 1 講的 FTSearch](/domino-news/zh-TW/posts/lotusscript-ftsearch) 嗎？技術上可以、但條件寫成 FT query 既不直觀、又得依賴 admin 端建好 FT index。
+你想找這個 DB 裡「所有 `Type = "Order"` 而且 `Total > 1000` 的訂單」。條件結構化、跟「文字搜尋」沒太大關係。能用 [Part 1 講的 FTSearch](/domino-news/posts/lotusscript-ftsearch/) 嗎？技術上可以、但條件寫成 FT query 既不直觀、又得依賴 admin 端建好 FT index。
 
 LotusScript 給的第二條路是 `NotesDatabase.Search` — 直接寫 `@Formula` 條件、Domino 對每份文件 evaluate 一次、回傳符合的。沒索引依賴、沒 5000 上限、語法跟你寫 view selection formula 同一套。代價是 O(N) 全表掃描 — 對小 / 中型庫無妨、對百萬文件級的就要重新評估。
 
@@ -33,19 +33,19 @@ LotusScript 給的第二條路是 `NotesDatabase.Search` — 直接寫 `@Formula
 ## 重點摘要
 
 - [**`db.Search(formula$, dateTime, maxDocs%)`**](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_SEARCH_METHOD.html) 是 LotusScript 用 @Formula 對每份文件跑判斷式的搜尋 — **不需要 full-text index**、走文件逐筆掃描
-- 官方明示「the search query is a formula」、跟 [FTSearch](/domino-news/zh-TW/posts/lotusscript-ftsearch) 的 query 字串完全是兩套語言
+- 官方明示「the search query is a formula」、跟 [FTSearch](/domino-news/posts/lotusscript-ftsearch/) 的 query 字串完全是兩套語言
 - **`maxDocs=0` 是真的「全部」** — 不像 FTSearch 0 = default cap (5000)、Search 0 真的無上限
 - **回傳 unsorted `NotesDocumentCollection`** — 沒有 sortopt / options 參數、要排序自己處理
 - **`dateTime` 是「只看這時間之後修改過的文件」** — 增量處理場景的天然 cursor、傳 `Nothing` 等同看全庫
 - **Formula 是 @Formula language 的子集** — UI 互動類（`@Prompt` / `@Picklist` / `@DbColumn` 等）不能用、邏輯運算 / 字串操作 / 日期算術 OK
 - **Stamp / Save 改完內容、原 collection 不會 refresh** — 是 snapshot、不是 live view
-- **效能特性**：O(N) 文件數、適合條件選擇性高的小型 / 中型 DB；大表 + 高頻率查詢請改 [DQL](/domino-news/zh-TW/posts/dql-getting-started)
+- **效能特性**：O(N) 文件數、適合條件選擇性高的小型 / 中型 DB；大表 + 高頻率查詢請改 [DQL](/domino-news/posts/dql-getting-started/)
 
 ---
 
 ## 為什麼還需要 db.Search
 
-[Part 1 FTSearch](/domino-news/zh-TW/posts/lotusscript-ftsearch) 講了文字索引的高效路徑。但 FTSearch 有兩個前提：
+[Part 1 FTSearch](/domino-news/posts/lotusscript-ftsearch/) 講了文字索引的高效路徑。但 FTSearch 有兩個前提：
 
 1. **要建 full-text index** — server 端要 admin 配合、disk 要空間
 2. **Query 是文字導向** — 你想搜「Status = 'Open' AND Total > 1000」這種結構化條件、用 FT operators 寫得彆扭
@@ -288,7 +288,7 @@ End Sub
 
 ## 跟 FTSearch / DQL 的關係
 
-`db.Search` 跟前一篇 [`FTSearch`](/domino-news/zh-TW/posts/lotusscript-ftsearch) 兩種搜尋並非互斥 — 實務上常組合：
+`db.Search` 跟前一篇 [`FTSearch`](/domino-news/posts/lotusscript-ftsearch/) 兩種搜尋並非互斥 — 實務上常組合：
 
 ```lotusscript
 ' 先用 Search 篩結構化條件、再用 FTSearch 過文字
@@ -301,7 +301,7 @@ Call docs.FTSearch("urgent", 0)  ' 在這批 orders 裡再找含 urgent 的
 - `db.Search` 不需 FT index、可以對「沒索引的欄位」做精準條件過濾
 - `collection.FTSearch` 直接縮減原 collection、第二層文字過濾不浪費 index lookup 跑全庫
 
-**Domino 14 後**還多了 [DQL](/domino-news/zh-TW/posts/dql-getting-started) — 結構化查詢的第三條路、效能優於 Search、語法跟 SQL 接近。Domino 14 同時把 FTSearch 整合進 DQL — 用 [`@FTSearch()` term](https://help.hcl-software.com/dom_designer/14.5.0/basic/dql_fulltextsearch.html) 可以把文字檢索條件寫進 DQL query 裡。三選一何時用誰、續篇詳述。
+**Domino 14 後**還多了 [DQL](/domino-news/posts/dql-getting-started/) — 結構化查詢的第三條路、效能優於 Search、語法跟 SQL 接近。Domino 14 同時把 FTSearch 整合進 DQL — 用 [`@FTSearch()` term](https://help.hcl-software.com/dom_designer/14.5.0/basic/dql_fulltextsearch.html) 可以把文字檢索條件寫進 DQL query 裡。三選一何時用誰、續篇詳述。
 
 ---
 

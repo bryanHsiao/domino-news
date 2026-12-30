@@ -63,16 +63,16 @@ RichTextItem rt = (RichTextItem) doc.getFirstItem("Body");   // cast first (see 
 Vector<?> objs = rt.getEmbeddedObjects();                     // this one includes attachments
 ```
 
-Or, if you know the name, `rt.getEmbeddedObject("report.pdf")` directly. `RichTextItem`'s [`getEmbeddedObjects` / `embedObject`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESRICHTEXTITEM_CLASS_JAVA.html) is the front door for attachments; the cast of `Body` to RichTextItem, and the MIME caveat, are in [the Java rich text piece](/domino-news/posts/java-richtextitem/).
+Or, if you know the name, `rt.getEmbeddedObject("report.pdf")` directly. `RichTextItem`'s [`getEmbeddedObjects` / `embedObject`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESRICHTEXTITEM_CLASS_JAVA.html) is the front door for attachments; the cast of `Body` to RichTextItem, and the MIME caveat, are in [the Java rich text piece](/domino-news/en/posts/java-richtextitem/).
 
 ## What about recycle?
 
-`EmbeddedObject`, the `RichTextItem` it belongs to, and the collections in your loop are all back-end handles — `recycle()` them when done in Java, and don't free a parent too early. The full discipline is in [the Java recycle blow-up piece](/domino-news/posts/java-collection-iteration/); not repeated here.
+`EmbeddedObject`, the `RichTextItem` it belongs to, and the collections in your loop are all back-end handles — `recycle()` them when done in Java, and don't free a parent too early. The full discipline is in [the Java recycle blow-up piece](/domino-news/en/posts/java-collection-iteration/); not repeated here.
 
 ## What about LotusScript and SSJS?
 
 The same `EmbeddedObject`, in each language:
 
-- **LotusScript**: `NotesEmbeddedObject`, with `ExtractFile` to write an attachment to disk; no `getInputStream`-style streaming read, and no recycle. The full catalogue is in [the NotesEmbeddedObject piece](/domino-news/posts/notes-embedded-object/).
+- **LotusScript**: `NotesEmbeddedObject`, with `ExtractFile` to write an attachment to disk; no `getInputStream`-style streaming read, and no recycle. The full catalogue is in [the NotesEmbeddedObject piece](/domino-news/en/posts/notes-embedded-object/).
 - **SSJS / XPages**: `NotesEmbeddedObject`, with the same `extractFile` / `getType`; the XPages request manages the lifecycle.
-- **The Java-specific part** is this piece: `getInputStream` lets you read an attachment without landing it, and strong typing makes the two traps — `extractFile`'s exception and `Document.getEmbeddedObjects` skipping attachments — bite sooner and surface faster. The broader attachment strategy is in [attachments three ways](/domino-news/posts/domino-attachments-three-ways/).
+- **The Java-specific part** is this piece: `getInputStream` lets you read an attachment without landing it, and strong typing makes the two traps — `extractFile`'s exception and `Document.getEmbeddedObjects` skipping attachments — bite sooner and surface faster. The broader attachment strategy is in [attachments three ways](/domino-news/en/posts/domino-attachments-three-ways/).

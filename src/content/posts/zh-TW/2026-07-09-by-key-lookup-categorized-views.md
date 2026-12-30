@@ -53,11 +53,11 @@ coverStyle: "risograph"
 - **單層分類 view + by-key = 正確運作。** 傳分類值、拿到該分類下所有文件。
 - **多層分類 view + 單一 key = 悄悄被截斷。** 查詢在第一個子分類邊界就停了。你拿到的是一個*看起來*對的部分結果（不是零、不是錯誤、是一個合理的 count），但後面的子分類全部都漏掉了。
 - `GetAllDocumentsByKey` 文件說 key 是「由左至右比對已排序欄位」— 但它沒警告在多層分類 view 裡單一 key 只會回傳到第一個子分類的文件。
-- **繞法：** 用一個平面的（非分類）查詢 view；或用不依賴 view 分類結構的 [`db.Search`](/domino-news/zh-TW/posts/lotusscript-db-search) / [DQL](/domino-news/zh-TW/posts/dql-getting-started)；或用 `GetAllEntriesByKey` 明確地走子分類。
+- **繞法：** 用一個平面的（非分類）查詢 view；或用不依賴 view 分類結構的 [`db.Search`](/domino-news/posts/lotusscript-db-search/) / [DQL](/domino-news/posts/dql-getting-started/)；或用 `GetAllEntriesByKey` 明確地走子分類。
 
 ## 單層分類做對了什麼
 
-先把基線講清楚：只有一個分類欄位的 view 運作如預期。[五個 pitfall 的那篇](/domino-news/zh-TW/posts/getalldocumentsbykey)講的是正常的 by-key 機制 — key 由左至右比對已排序欄位、`exactMatch` 預設 False 等等。在一個只以 Country 分類的 Customers view 裡，`GetAllDocumentsByKey("Belgien", True)` 正確回傳 Belgien 底下的 2 筆文件。沒什麼意外。
+先把基線講清楚：只有一個分類欄位的 view 運作如預期。[五個 pitfall 的那篇](/domino-news/posts/getalldocumentsbykey/)講的是正常的 by-key 機制 — key 由左至右比對已排序欄位、`exactMatch` 預設 False 等等。在一個只以 Country 分類的 Customers view 裡，`GetAllDocumentsByKey("Belgien", True)` 正確回傳 Belgien 底下的 2 筆文件。沒什麼意外。
 
 陷阱只在 view 有**分類再分類**時才出現。
 

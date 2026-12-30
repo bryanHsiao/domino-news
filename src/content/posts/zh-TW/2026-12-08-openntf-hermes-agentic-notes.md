@@ -68,7 +68,7 @@ coverStyle: "photoreal-3d"
 - **既有的應用邏輯可以被重用**:讀 DB、填表單、產報表,這些你早就寫好了,agent 只是多了一個會自己判斷何時該呼叫它們的使用者。
 - **Domino 的安全模型是資產不是包袱**:細到文件層級的存取控制,正好拿來當 agent 的護欄。把邏輯包成 skill 時,安全邊界是現成的。
 
-換句話說,對一個資料跟邏輯都還鎖在 Domino 裡的組織來說,「接 agent」不是打掉重練,是在既有資產上面加一層自動化。這跟本站之前談 [Domino IQ 把推論引擎搬進伺服器](/domino-news/posts/domino-iq/)、或 [RAG 怎麼接自家資料](/domino-news/posts/openntf-rag-webinar-recap/)是同一個方向:AI 往資料走,而不是把資料往 AI 搬。
+換句話說,對一個資料跟邏輯都還鎖在 Domino 裡的組織來說,「接 agent」不是打掉重練,是在既有資產上面加一層自動化。這跟本站之前談 [Domino IQ 把推論引擎搬進伺服器](/domino-news/posts/domino-iq/)、或 [RAG 怎麼接自家資料](/domino-news/posts/openntf-domino-iq-rag-webinar/)是同一個方向:AI 往資料走,而不是把資料往 AI 搬。
 
 ## Demo 在做什麼
 

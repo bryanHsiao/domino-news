@@ -81,7 +81,7 @@ Call broker.Publish()
 
 ## What it means today
 
-Honestly: if you're building a new system, you almost certainly won't use Composite Applications — a modern front end goes through XPages, or the [DRAPI-to-external-framework](/domino-news/posts/openntf-home-drapi-jakarta/) path discussed earlier on the site. `NotesPropertyBroker` mostly shows up in **8.x-era composite apps still under maintenance**: you meet these classes when you inherit such a system and need to understand or tweak how its components pass values.
+Honestly: if you're building a new system, you almost certainly won't use Composite Applications — a modern front end goes through XPages, or the [DRAPI-to-external-framework](/domino-news/en/posts/openntf-home-drapi-jakarta/) path discussed earlier on the site. `NotesPropertyBroker` mostly shows up in **8.x-era composite apps still under maintenance**: you meet these classes when you inherit such a system and need to understand or tweak how its components pass values.
 
 This is here for "understanding the old system" — not a recommendation to use it in new work.
 

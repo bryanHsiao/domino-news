@@ -120,12 +120,12 @@ doc.replaceItemValue("DueDate", session.createDateTime("Today"));
 
 ## Time zones, in one line
 
-A `NotesDateTime`'s zone comes from Domino's setting, `convertToZone` changes it, and `GMTTime` gives you the GMT string directly. When XPages passes a `+08:00` value between layers (back end, display, request zone), off-by-an-hour / off-by-a-day is an old problem — the full time-zone story is in [the LotusScript NotesDateTime time-zone piece](/domino-news/posts/notes-datetime-timezone/), and it's the same rules underneath.
+A `NotesDateTime`'s zone comes from Domino's setting, `convertToZone` changes it, and `GMTTime` gives you the GMT string directly. When XPages passes a `+08:00` value between layers (back end, display, request zone), off-by-an-hour / off-by-a-day is an old problem — the full time-zone story is in [the LotusScript NotesDateTime time-zone piece](/domino-news/en/posts/notes-datetime-timezone/), and it's the same rules underneath.
 
 ## What about Java and LotusScript?
 
 The same `NotesDateTime`, but the emphasis shifts by language:
 
-- **LotusScript**: `New NotesDateTime(...)` or `session.CreateDateTime(...)`, same method names; the basics are in [the NotesDateTime piece](/domino-news/posts/notes-datetime/). There's no "three types to juggle" — in LS it's just `NotesDateTime`.
-- **Java**: `session.createDateTime(...)`, with the same `toJavaDate()` / `java.util.Date` round-trip, plus one extra chore — `recycle()` when done. Java date handling is in [Java's NotesDateTime](/domino-news/posts/java-datetime/).
+- **LotusScript**: `New NotesDateTime(...)` or `session.CreateDateTime(...)`, same method names; the basics are in [the NotesDateTime piece](/domino-news/en/posts/notes-datetime/). There's no "three types to juggle" — in LS it's just `NotesDateTime`.
+- **Java**: `session.createDateTime(...)`, with the same `toJavaDate()` / `java.util.Date` round-trip, plus one extra chore — `recycle()` when done. Java date handling is in [Java's NotesDateTime](/domino-news/en/posts/java-datetime/).
 - **The SSJS-specific pain** is exactly this piece's subject: you're caught between `NotesDateTime`, `java.util.Date`, and JavaScript's `Date` all at once — `toJavaDate()` is the bridge, `session.createDateTime` is the way back, and knowing which one you're holding is how dates stop drifting.

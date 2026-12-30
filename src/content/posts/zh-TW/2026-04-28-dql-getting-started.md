@@ -24,8 +24,8 @@ coverStyle: "art-deco"
 
 > 📚 **「DQL 三部曲」系列**
 > - **Part 1**：DQL 入門（你在這裡）
-> - **Part 2**：[DQL 踩雷集：寫 query 時 6 個官方文件不會明說的細節](/domino-news/zh-TW/posts/dql-pitfalls)
-> - **Part 3**：[DQL Production-Ready：Catalog 維運、權限、與 sessionAsSigner](/domino-news/zh-TW/posts/dql-production)
+> - **Part 2**：[DQL 踩雷集：寫 query 時 6 個官方文件不會明說的細節](/domino-news/posts/dql-pitfalls/)
+> - **Part 3**：[DQL Production-Ready：Catalog 維運、權限、與 sessionAsSigner](/domino-news/posts/dql-production/)
 
 ## 為什麼需要 DQL
 
@@ -44,8 +44,8 @@ coverStyle: "art-deco"
 
 剛接觸 DQL 的開發者很容易被「near-SQL 語法」這個賣點誤導，以為從 SQL / 傳統 Notes API 過來能無痛上手。**實際上不是** —— DQL 表面像 SQL，底下是 Notes 引擎，自帶一整套 Notes 特有的細節要注意：
 
-- **寫 query 時的雷**：view selection 默默限縮範圍、`'view'.column` 的 column 不是文件欄位名（是直欄程式名稱）、比較運算子兩邊要空白、反斜線要 escape、`@formula` 是獨立 parser、字串日期欄位要 `@TextToTime` —— 全部詳見 [Part 2 踩雷集](/domino-news/zh-TW/posts/dql-pitfalls)
-- **上 production 的雷**：Design Catalog 怎麼自動維護、為什麼一般使用者跑會撞權限、`sessionAsSigner` 怎麼配合 —— 全部詳見 [Part 3 Production-Ready](/domino-news/zh-TW/posts/dql-production)
+- **寫 query 時的雷**：view selection 默默限縮範圍、`'view'.column` 的 column 不是文件欄位名（是直欄程式名稱）、比較運算子兩邊要空白、反斜線要 escape、`@formula` 是獨立 parser、字串日期欄位要 `@TextToTime` —— 全部詳見 [Part 2 踩雷集](/domino-news/posts/dql-pitfalls/)
+- **上 production 的雷**：Design Catalog 怎麼自動維護、為什麼一般使用者跑會撞權限、`sessionAsSigner` 怎麼配合 —— 全部詳見 [Part 3 Production-Ready](/domino-news/posts/dql-production/)
 
 本篇 Part 1 涵蓋基本款：DQL 是什麼、第一個 query 怎麼寫、怎麼從各語言呼叫、常用語法速查。看完這篇可以把 DQL 用起來；要 ship 到 production 之前，**務必把 Part 2 跟 Part 3 也看過**。
 
@@ -76,7 +76,7 @@ Form in ('Invoice', 'CreditNote') and Status = 'Open'
 Subject contains 'Domino' and Author like 'Bryan%'
 ```
 
-> 💡 **用到 view 名稱的 query 需要先建立 Design Catalog**。Catalog 怎麼自動維護、權限怎麼處理，詳見 [Part 3 Production-Ready](/domino-news/zh-TW/posts/dql-production)。裸欄位 query（不引用 view）不需要 catalog。
+> 💡 **用到 view 名稱的 query 需要先建立 Design Catalog**。Catalog 怎麼自動維護、權限怎麼處理，詳見 [Part 3 Production-Ready](/domino-news/posts/dql-production/)。裸欄位 query（不引用 view）不需要 catalog。
 
 ## 從 LotusScript 呼叫 DQL
 
@@ -183,13 +183,13 @@ Content-Type: application/json
 | 部分字串 | `Subject contains 'urgent'` |
 | 萬用字元 | `Author like 'B%'` |
 | 日期 | `Created >= @dt('2026-01-01')` |
-| 用視圖做基底（直接讀欄位） | `'Customers'.Country = 'Taiwan'`（[細節與雷點見 Part 2](/domino-news/zh-TW/posts/dql-pitfalls)） |
+| 用視圖做基底（直接讀欄位） | `'Customers'.Country = 'Taiwan'`（[細節與雷點見 Part 2](/domino-news/posts/dql-pitfalls/)） |
 | 用視圖做基底（限縮範圍） | `in ('Customers') and Country = 'Taiwan'` |
-| 嵌 Formula Language | `@formula('@Year(orderDate) = 2026')`（[語法與 parser context 見 Part 2](/domino-news/zh-TW/posts/dql-pitfalls)） |
+| 嵌 Formula Language | `@formula('@Year(orderDate) = 2026')`（[語法與 parser context 見 Part 2](/domino-news/posts/dql-pitfalls/)） |
 
 ## 效能要點
 
-1. **盡量用視圖索引**：`'ViewName'.Field = ...` 比裸欄位快（[注意 view selection 限縮的細節](/domino-news/zh-TW/posts/dql-pitfalls)）
+1. **盡量用視圖索引**：`'ViewName'.Field = ...` 比裸欄位快（[注意 view selection 限縮的細節](/domino-news/posts/dql-pitfalls/)）
 2. **避免前置萬用字元（leading wildcard）**：`like '%abc'` 無法用索引
 3. **打開執行計畫觀察**：`dq.Explain = True` 印出實際執行路徑
 4. **取少量結果模式**：要少量結果用 `Execute(query, "", 0, 10)` 限制筆數
@@ -197,20 +197,20 @@ Content-Type: application/json
 
 ## 常見錯誤
 
-- **「No design catalog found」** — 跑 `load updall -e` 或用 `setRebuildDesignCatalog(true)` 觸發（[詳見 Part 3](/domino-news/zh-TW/posts/dql-production)）
-- **「needs to be cataloged via updall -e」** — NSF 從沒 catalog 過（[Refresh vs Rebuild 差異見 Part 3](/domino-news/zh-TW/posts/dql-production)）
-- **「您沒有權限執行此作業」** — catalog 操作需要 Designer ACL（[sessionAsSigner 解法見 Part 3](/domino-news/zh-TW/posts/dql-production)）
-- **「必須有至少一個運算子」** — 比較運算子兩邊沒空白（[詳見 Part 2](/domino-news/zh-TW/posts/dql-pitfalls)）
-- **「incorrect column name」** — 直欄程式名稱不對（[詳見 Part 2](/domino-news/zh-TW/posts/dql-pitfalls)）
+- **「No design catalog found」** — 跑 `load updall -e` 或用 `setRebuildDesignCatalog(true)` 觸發（[詳見 Part 3](/domino-news/posts/dql-production/)）
+- **「needs to be cataloged via updall -e」** — NSF 從沒 catalog 過（[Refresh vs Rebuild 差異見 Part 3](/domino-news/posts/dql-production/)）
+- **「您沒有權限執行此作業」** — catalog 操作需要 Designer ACL（[sessionAsSigner 解法見 Part 3](/domino-news/posts/dql-production/)）
+- **「必須有至少一個運算子」** — 比較運算子兩邊沒空白（[詳見 Part 2](/domino-news/posts/dql-pitfalls/)）
+- **「incorrect column name」** — 直欄程式名稱不對（[詳見 Part 2](/domino-news/posts/dql-pitfalls/)）
 
 ---
 
 > 📚 **下一篇**
 >
-> **[Part 2：DQL 踩雷集 — 寫 query 時 6 個官方文件不會明說的細節](/domino-news/zh-TW/posts/dql-pitfalls)**
+> **[Part 2：DQL 踩雷集 — 寫 query 時 6 個官方文件不會明說的細節](/domino-news/posts/dql-pitfalls/)**
 >
 > 寫完第一個 query 之後，你很快會遇到「結果不如預期」或「莫名噴錯」的情境。Part 2 用實測的錯誤訊息原文逐個拆解，附上可用的解法。
 >
-> **[Part 3：DQL Production-Ready — Catalog 維運、權限、與 sessionAsSigner](/domino-news/zh-TW/posts/dql-production)**
+> **[Part 3：DQL Production-Ready — Catalog 維運、權限、與 sessionAsSigner](/domino-news/posts/dql-production/)**
 >
 > 要上 production 之前的最後一哩路：Design Catalog 自動維護、權限問題的 sessionAsSigner 解法、production-ready Java helper。

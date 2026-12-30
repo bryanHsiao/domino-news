@@ -95,5 +95,5 @@ For "HTML plus an attachment" style multipart mail, build child entities with `c
 The same `MIMEEntity`:
 
 - **LotusScript**: `NotesMIMEEntity`, with `CreateMIMEEntity` / `SetContentFromText`, `session.ConvertMIME = False`, and `CloseMIMEEntities` — same "turn conversion off first."
-- **Java**: `MIMEEntity`, the same `setConvertMIME(false)` + `closeMIMEEntities`, plus recycle; the full treatment is in [the Java MIMEEntity piece](/domino-news/posts/java-mimeentity/).
+- **Java**: `MIMEEntity`, the same `setConvertMIME(false)` + `closeMIMEEntities`, plus recycle; the full treatment is in [the Java MIMEEntity piece](/domino-news/en/posts/java-mimeentity/).
 - **What's SSJS-specific** isn't the API (the methods are shared) — it's the setting: assembling page content (even an `inputRichText`'s `getHTML()`) into an HTML mail inside an XPages event. The API is the back-end MIME one; the three cuts — `setConvertMime` timing, charset, the invalidated handle — are the ones XPages mail code hits most.

@@ -28,7 +28,7 @@ Volt MX is HCL's **low-code application development platform**, used to build cr
 
 **1. Figma designs straight into apps.** You can import Figma design files into Volt Iris (its design tool) and convert them to forms via GenAI. HCL claims this cuts development effort "by half or more." For the age-old "designer hands over a mockup, engineer rebuilds it from scratch" problem, this is a shortcut.
 
-**2. AIAD (AI Assisted Dev).** This release enhances Volt IQ with **RAG**[^rag] for context-aware code generation and documentation retrieval — ask how to do something and it returns answers and code that fit the context, with documentation links. That's the same approach as the [Domino IQ RAG](/domino-news/posts/domino-iq-rag/) work covered earlier on this site: treat the product docs as a knowledge base and feed them to the model via RAG.
+**2. AIAD (AI Assisted Dev).** This release enhances Volt IQ with **RAG**[^rag] for context-aware code generation and documentation retrieval — ask how to do something and it returns answers and code that fit the context, with documentation links. That's the same approach as the [Domino IQ RAG](/domino-news/en/posts/domino-iq-rag/) work covered earlier on this site: treat the product docs as a knowledge base and feed them to the model via RAG.
 
 **3. CarPlay / Android Auto.** Developers can build car apps that "integrate seamlessly with Apple CarPlay and Google's Android Auto" — extending Volt MX's target devices from phones and tablets to the screen in the car.
 

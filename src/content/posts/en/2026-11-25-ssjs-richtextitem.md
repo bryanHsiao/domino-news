@@ -40,7 +40,7 @@ var rt:NotesRichTextItem = doc.createRichTextItem("Body");
 // get an existing one → getFirstItem("Body")
 ```
 
-The docs are blunt: "To create a new NotesRichTextItem object, use createRichTextItem in NotesDocument." and, to read one, "use getFirstItem in NotesDocument." Here `doc` is the back-end `NotesDocument` — in XPages often the one you pulled off the data source via `document1.getDocument(true)` (see [the XPages back-end NotesDocument piece](/domino-news/posts/ssjs-backend-document/)).
+The docs are blunt: "To create a new NotesRichTextItem object, use createRichTextItem in NotesDocument." and, to read one, "use getFirstItem in NotesDocument." Here `doc` is the back-end `NotesDocument` — in XPages often the one you pulled off the data source via `document1.getDocument(true)` (see [the XPages back-end NotesDocument piece](/domino-news/en/posts/ssjs-backend-document/)).
 
 ## The trap: appendText doesn't break paragraphs — addNewLine does
 
@@ -83,7 +83,7 @@ rt.appendText("…"); rt.addNewLine(); rt.embedObject(…);
 doc.save();     // without this line, all of the above is thrown away
 ```
 
-In XPages there's a second layer: if you edit rich text on the **data source's back-end doc** and then let the data source save too, the two saves overwrite each other and can throw a save conflict — the same trap as [the XPages back-end NotesDocument piece](/domino-news/posts/ssjs-backend-document/). The rule: be clear which doc you're writing to and who owns the save; don't save on both sides.
+In XPages there's a second layer: if you edit rich text on the **data source's back-end doc** and then let the data source save too, the two saves overwrite each other and can throw a save conflict — the same trap as [the XPages back-end NotesDocument piece](/domino-news/en/posts/ssjs-backend-document/). The rule: be clear which doc you're writing to and who owns the save; don't save on both sides.
 
 (If the document is open in edit mode, rich text changes won't show immediately — docs: "You must close and reopen the document to see changes." That's expected, not a lost write.)
 
@@ -99,5 +99,5 @@ Two ways to get a rich text item as a string:
 The same `RichTextItem`:
 
 - **LotusScript**: `NotesRichTextItem`, with `AppendText` / `AddNewLine` / `EmbedObject` — same behaviour, same "AppendText doesn't break paragraphs", same need for `NotesDocument.Save`.
-- **Java**: `RichTextItem`, same API, plus recycle; the full treatment is in [the Java RichTextItem piece](/domino-news/posts/java-richtextitem/).
+- **Java**: `RichTextItem`, same API, plus recycle; the full treatment is in [the Java RichTextItem piece](/domino-news/en/posts/java-richtextitem/).
 - **What's SSJS-specific** isn't the API (the methods are shared) — it's the setting: building a body in an XPages button/event, attaching a file, then deciding who saves. The API is the back-end one; "how the save boundary meets the data source" is the part only XPages makes you think about.

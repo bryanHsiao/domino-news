@@ -20,7 +20,7 @@ cover: "/covers/notes-rich-text-style.webp"
 coverStyle: "pencil-sketch"
 ---
 
-You're appending text into Body span by span with [`NotesRichTextItem`](/domino-news/posts/notes-rich-text-item/), and now you want the heading span to be bold, two sizes bigger, in blue. The question is — when you append text, where does the "style" come from?
+You're appending text into Body span by span with [`NotesRichTextItem`](/domino-news/en/posts/notes-rich-text-item/), and now you want the heading span to be bold, two sizes bigger, in blue. The question is — when you append text, where does the "style" come from?
 
 The answer is [`NotesRichTextStyle`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESRICHTEXTSTYLE_CLASS.html). Its definition is just "Represents rich text attributes" — a bundle of "how the text should look" (bold, size, colour, font…). You build a style, set the attributes you want, then apply it to the rich text. This piece also clears up a design that's easy to misread at first: **STYLE_NO_CHANGE**.
 
@@ -31,7 +31,7 @@ The answer is [`NotesRichTextStyle`](https://help.hcl-software.com/dom_designer/
 - Create with `session.CreateRichTextStyle()`
 - **Properties** (read-write): `Bold`, `Italic`, `Underline`, `StrikeThrough`, `Effects`, `FontSize`, `NotesColor`, `NotesFont`, `PassThruHTML`
 - **Key**: a freshly created style has every property at **`STYLE_NO_CHANGE`** — meaning "leave this alone." You **set only the ones you want to change** and the rest stay untouched
-- **Apply** with `NotesRichTextItem.AppendStyle(style)` (text appended afterward uses it) or [`NotesRichTextRange`](/domino-news/posts/notes-rich-text-navigator/)'s `SetStyle(style)` (applies to a selected range)
+- **Apply** with `NotesRichTextItem.AppendStyle(style)` (text appended afterward uses it) or [`NotesRichTextRange`](/domino-news/en/posts/notes-rich-text-navigator/)'s `SetStyle(style)` (applies to a selected range)
 - `IsDefault` (read-only): whether all attributes are still at the default state
 - No methods — it's just a bundle of properties
 
@@ -89,7 +89,7 @@ Call body.AppendStyle(style)
 Call body.AppendText("This span is bold, size 14")
 ```
 
-**2. `SetStyle` — applies to a selected range.** Call it on a [`NotesRichTextRange`](/domino-news/posts/notes-rich-text-navigator/) to apply the style to the selected span (this is the official example's approach):
+**2. `SetStyle` — applies to a selected range.** Call it on a [`NotesRichTextRange`](/domino-news/en/posts/notes-rich-text-navigator/) to apply the style to the selected span (this is the official example's approach):
 
 ```lotusscript
 Set body = doc.GetFirstItem("Body")

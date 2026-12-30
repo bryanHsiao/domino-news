@@ -38,7 +38,7 @@ coverStyle: "pencil-sketch"
 - **集合運算三個都是直接改原物件**：`Intersect`（取交集）/ `Merge`（聯集加入）/ `Subtract`（差集刪除）— 不是回傳新物件
 - [`StampAll`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_STAMPALL_METHOD.html) 可以批次寫值到所有文件、比逐文 loop 快很多
 - [`RemoveAll`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_REMOVEALL_METHOD.html) 的 `force` 參數決定並發修改時要不要還是刪 — `True` 強制刪、`False` 遇衝突跳過
-- **走訪中改文件要用 NoteID array**、不要邊走邊改 collection（跟 [db.Search 那篇](/domino-news/zh-TW/posts/lotusscript-db-search)一樣的陷阱）
+- **走訪中改文件要用 NoteID array**、不要邊走邊改 collection（跟 [db.Search 那篇](/domino-news/posts/lotusscript-db-search/)一樣的陷阱）
 
 ---
 
@@ -146,7 +146,7 @@ orders.Subtract(flagged)
 Print "最終急單數：" & orders.Count
 ```
 
-詳細的 FTSearch 用法見[FTSearch 三層 API 那篇](/domino-news/zh-TW/posts/lotusscript-ftsearch)；[`collection.FTSearch` 的官方 signature](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_FTSEARCH_METHOD_COLLECTION.html) 只有兩個參數（query、maxDocs）、沒有 sortopt / options。
+詳細的 FTSearch 用法見[FTSearch 三層 API 那篇](/domino-news/posts/lotusscript-ftsearch/)；[`collection.FTSearch` 的官方 signature](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_FTSEARCH_METHOD_COLLECTION.html) 只有兩個參數（query、maxDocs）、沒有 sortopt / options。
 
 ---
 
@@ -199,7 +199,7 @@ Print newDocs.Count     ' 0（剛才都改了）
 Print docs.Count        ' 還是 50（snapshot 沒變）
 ```
 
-詳見 [db.Search 那篇](/domino-news/zh-TW/posts/lotusscript-db-search)的 snapshot 陷阱段。
+詳見 [db.Search 那篇](/domino-news/posts/lotusscript-db-search/)的 snapshot 陷阱段。
 
 ---
 
@@ -306,7 +306,7 @@ Loop
 | 主要用途 | 業務文件操作 | DXL export、設計元件管理、跨類型掃描 |
 | 走訪 | `GetFirstDocument` 等 | `GetFirstNoteID` 等 |
 
-日常業務邏輯幾乎都用 `NotesDocumentCollection`；`NotesNoteCollection` 在自動化管理（DXL export、設計更新）時才需要（見[站上 NotesNoteCollection 那篇](/domino-news/zh-TW/posts/notes-note-collection)）。
+日常業務邏輯幾乎都用 `NotesDocumentCollection`；`NotesNoteCollection` 在自動化管理（DXL export、設計更新）時才需要（見[站上 NotesNoteCollection 那篇](/domino-news/posts/notes-note-collection/)）。
 
 ---
 

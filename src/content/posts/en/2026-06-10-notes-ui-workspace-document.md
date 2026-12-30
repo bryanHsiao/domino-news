@@ -31,7 +31,7 @@ All of that happens on the "front end" — inside the Notes Client window. The o
 
 - `NotesUIWorkspace` is created with `Dim ws As New NotesUIWorkspace` — it represents "the current workspace window"
 - `ws.CurrentDocument` gives you a `NotesUIDocument` — the document the user has **open and focused** right now
-- **The core concept**: `NotesUIDocument` is the on-screen document (including unsaved edits); its `.Document` property is the back-end [`NotesDocument`](/domino-news/posts/notes-document/) (the last-saved state)
+- **The core concept**: `NotesUIDocument` is the on-screen document (including unsaved edits); its `.Document` property is the back-end [`NotesDocument`](/domino-news/en/posts/notes-document/) (the last-saved state)
 - Read/write on-screen fields with `FieldGetText` / `FieldSetText`; they don't reach the back end until a save
 - Interact with the user via `Prompt` (yes/no / input / list dialogs) and `PickListStrings` (pick people or documents from a list)
 - **The rule**: UI classes **cannot run in a background agent, an API-called agent, or an agent triggered by NotesAgent.Run** — only workstation users can
@@ -99,7 +99,7 @@ Document state is controlled by: `Save()`, `Close()`, `Refresh()` (per the docs,
 Both change a field, but the timing differs:
 
 - **`FieldSetText`** changes the on-screen value — the user **sees it immediately**, and it triggers dependent form logic. Use it when "the user has the document open and you want to update what they see, live."
-- **`Document.ReplaceItemValue`** (via the back-end [`NotesDocument`](/domino-news/posts/notes-document/)) changes the back-end value without touching the UI. Use it for background processing or programmatic edits that need no visual feedback.
+- **`Document.ReplaceItemValue`** (via the back-end [`NotesDocument`](/domino-news/en/posts/notes-document/)) changes the back-end value without touching the UI. Use it for background processing or programmatic edits that need no visual feedback.
 
 Quick rule: **a person is looking at the screen and needs to see the change → FieldSetText; everything else → the back-end Document.**
 

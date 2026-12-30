@@ -21,7 +21,7 @@ cover: "/covers/notes-database-ft-index.webp"
 coverStyle: "low-poly-3d"
 ---
 
-全文索引是讓 [`FTSearch`](/domino-news/zh-TW/posts/lotusscript-ftsearch) 又快又強的來源 —— 它不只讓查詢變快，還開啟了萬用字元、`AND`/`OR`/`NEAR` 這類運算子、以及依相關性排序（`FTSearchScore`）這些一般公式掃描做不到的能力。少了它，`FTSearch` **不會**自動退成 `db.Search`（那是另一個以公式選取、逐份文件求值的方法）：在本機資料庫，`FTSearch` 照樣能查，只是退化成慢的即時掃描並失去相關性排序；在伺服器資料庫，沒索引的全文查詢通常直接拋出「資料庫沒有全文索引」的錯（就是你在 XPages view 搜尋沒索引時會看到的那則訊息），除非設了 `TEMP_INDEX_MAX_DOC` 之類的 ini。所以自然會想用程式建立與維護那個索引。`NotesDatabase` 讓你做：`CreateFTIndex`、`UpdateFTIndex`、`RemoveFTIndex`、`IsFTIndexed`。絆倒人的不是 API — 是一個本機 vs 伺服器的分界，直到你的程式對著伺服器資料庫悄悄什麼都沒做（或拋錯）才會發現。
+全文索引是讓 [`FTSearch`](/domino-news/posts/lotusscript-ftsearch/) 又快又強的來源 —— 它不只讓查詢變快，還開啟了萬用字元、`AND`/`OR`/`NEAR` 這類運算子、以及依相關性排序（`FTSearchScore`）這些一般公式掃描做不到的能力。少了它，`FTSearch` **不會**自動退成 `db.Search`（那是另一個以公式選取、逐份文件求值的方法）：在本機資料庫，`FTSearch` 照樣能查，只是退化成慢的即時掃描並失去相關性排序；在伺服器資料庫，沒索引的全文查詢通常直接拋出「資料庫沒有全文索引」的錯（就是你在 XPages view 搜尋沒索引時會看到的那則訊息），除非設了 `TEMP_INDEX_MAX_DOC` 之類的 ini。所以自然會想用程式建立與維護那個索引。`NotesDatabase` 讓你做：`CreateFTIndex`、`UpdateFTIndex`、`RemoveFTIndex`、`IsFTIndexed`。絆倒人的不是 API — 是一個本機 vs 伺服器的分界，直到你的程式對著伺服器資料庫悄悄什麼都沒做（或拋錯）才會發現。
 
 ---
 

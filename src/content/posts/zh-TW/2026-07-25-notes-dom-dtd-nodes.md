@@ -21,7 +21,7 @@ cover: "/covers/notes-dom-dtd-nodes.webp"
 coverStyle: "low-poly-3d"
 ---
 
-[`NotesDOMParser`](/domino-news/zh-TW/posts/notes-dom-parser) 這一家實作了完整的 W3C 節點模型，而「完整」包含那個幾乎沒人造訪的角落：Document Type Definition。四種節點型別住在那裡 —— `NotesDOMDocumentTypeNode`、`NotesDOMEntityNode`、`NotesDOMEntityReferenceNode`、`NotesDOMNotationNode`。它們是本站 DOM/XML 家族最後四個未涵蓋的類別，這篇把地圖收尾。它刻意寫得短：誠實的結論是，在 2026 年你多數日子都能直接走過這四個，這裡的價值在於「哪天走不過去時，你知道它們是什麼」。
+[`NotesDOMParser`](/domino-news/posts/notes-dom-parser/) 這一家實作了完整的 W3C 節點模型，而「完整」包含那個幾乎沒人造訪的角落：Document Type Definition。四種節點型別住在那裡 —— `NotesDOMDocumentTypeNode`、`NotesDOMEntityNode`、`NotesDOMEntityReferenceNode`、`NotesDOMNotationNode`。它們是本站 DOM/XML 家族最後四個未涵蓋的類別，這篇把地圖收尾。它刻意寫得短：誠實的結論是，在 2026 年你多數日子都能直接走過這四個，這裡的價值在於「哪天走不過去時，你知道它們是什麼」。
 
 四個都是一樣的年份 —— Release 6 新增，都不支援 COM。
 

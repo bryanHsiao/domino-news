@@ -22,8 +22,8 @@ coverStyle: "low-poly-3d"
 ---
 
 > 📚 **「DQL 三部曲」系列**
-> - **Part 1**：[DQL 實戰指南：類 SQL 語法表面熟悉，Notes 慣例遍地是雷](/domino-news/zh-TW/posts/dql-getting-started)
-> - **Part 2**：[DQL 踩雷集：寫 query 時 6 個官方文件不會明說的細節](/domino-news/zh-TW/posts/dql-pitfalls)
+> - **Part 1**：[DQL 實戰指南：類 SQL 語法表面熟悉，Notes 慣例遍地是雷](/domino-news/posts/dql-getting-started/)
+> - **Part 2**：[DQL 踩雷集：寫 query 時 6 個官方文件不會明說的細節](/domino-news/posts/dql-pitfalls/)
 > - **Part 3**：DQL Production-Ready（你在這裡）
 
 寫得出能跑的 DQL query 之後，要把它**上 production** 還會遇到兩個官方文件講得很模糊的議題：
@@ -33,7 +33,7 @@ coverStyle: "low-poly-3d"
 
 本文用實測 Domino 12 的 production log 驗證每個結論，最後給一份 **production-ready Java helper class** 直接拿去用。
 
-如果你還沒掌握基本語法，先看 [Part 1 DQL 入門](/domino-news/zh-TW/posts/dql-getting-started)；如果你的 query 結果不如預期、噴奇怪錯誤訊息，請先看 [Part 2 踩雷集](/domino-news/zh-TW/posts/dql-pitfalls)。
+如果你還沒掌握基本語法，先看 [Part 1 DQL 入門](/domino-news/posts/dql-getting-started/)；如果你的 query 結果不如預期、噴奇怪錯誤訊息，請先看 [Part 2 踩雷集](/domino-news/posts/dql-pitfalls/)。
 
 ## 為什麼需要 Design Catalog
 
@@ -365,8 +365,8 @@ var result = util.executeQuery(db, dqlQuery);
 
 > 📚 **看完三部曲了**
 >
-> - **Part 1**：[DQL 入門](/domino-news/zh-TW/posts/dql-getting-started) — 為什麼用 DQL、基本語法、從各種語言呼叫
-> - **Part 2**：[DQL 踩雷集](/domino-news/zh-TW/posts/dql-pitfalls) — 寫 query 時 6 個官方文件不會明說的細節
+> - **Part 1**：[DQL 入門](/domino-news/posts/dql-getting-started/) — 為什麼用 DQL、基本語法、從各種語言呼叫
+> - **Part 2**：[DQL 踩雷集](/domino-news/posts/dql-pitfalls/) — 寫 query 時 6 個官方文件不會明說的細節
 > - **Part 3**：DQL Production-Ready（你剛看完）—— catalog 維運與權限
 >
 > 還有踩到本文沒收錄的雷？歡迎回報，我會繼續更新這個系列。

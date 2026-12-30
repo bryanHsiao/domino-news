@@ -1,0 +1,35 @@
+name: Check Internal Links
+
+# 站內連結格式檢查：zh 用 /domino-news/posts/<slug>/、en 用 /domino-news/en/posts/<slug>/，
+# slug 要存在。純本地比對、不打外網，所以連 _pending/ 也掃 — stage 當天就會紅，
+# 不必等 cron 推上線才發現 404。刻意不放進 deploy.yml：擋 deploy 會讓整站當天發不出去。
+on:
+  push:
+    paths:
+      - 'src/content/posts/**'
+      - '_pending/**'
+      - 'scripts/check-internal-links.ts'
+      - '.github/workflows/check-internal-links.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check internal post links
+        run: npm run check:links

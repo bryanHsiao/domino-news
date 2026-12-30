@@ -64,12 +64,12 @@ For a "this year's orders, minus the already-archived" condition, select the two
 
 Before walking or batch-operating a collection, **set the [`view`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESVIEW_CLASS_JAVA.html)'s `setAutoUpdate(false)`**. The docs warn that auto-update degrades performance and can invalidate the entries you're holding, raising "Entry not found in index" — which you hit when you're processing while someone else edits the view. Call `refresh` yourself when you want fresh data.
 
-And in Java, every `ViewEntry` you walk out of the collection needs `recycle()` when done, or a big collection piles up C-layer handles until they exhaust; the discipline is in [the Java recycle blow-up piece](/domino-news/posts/java-recycle-memory/). To lazily walk a huge view (with category rows, needing performance knobs), that's `ViewNavigator`'s job — see [the Java ViewNavigator piece](/domino-news/posts/java-viewnavigator/).
+And in Java, every `ViewEntry` you walk out of the collection needs `recycle()` when done, or a big collection piles up C-layer handles until they exhaust; the discipline is in [the Java recycle blow-up piece](/domino-news/en/posts/java-recycle-memory/). To lazily walk a huge view (with category rows, needing performance knobs), that's `ViewNavigator`'s job — see [the Java ViewNavigator piece](/domino-news/en/posts/java-viewnavigator/).
 
 ## What about LotusScript and SSJS?
 
 The same `ViewEntryCollection`:
 
-- **LotusScript**: `NotesViewEntryCollection`, with `StampAll` / `FTSearch` / `Intersect` / `GetNthEntry` — same behavior, no recycle; see [the NotesViewEntry piece](/domino-news/posts/notes-view-entry/).
-- **SSJS / XPages**: `NotesViewEntryCollection`, the same stampAll / set operations; request-managed lifecycle, no recycle. The DocumentCollection version of these batch ops is in [the SSJS DocumentCollection piece](/domino-news/posts/ssjs-documentcollection/).
+- **LotusScript**: `NotesViewEntryCollection`, with `StampAll` / `FTSearch` / `Intersect` / `GetNthEntry` — same behavior, no recycle; see [the NotesViewEntry piece](/domino-news/en/posts/notes-view-entry/).
+- **SSJS / XPages**: `NotesViewEntryCollection`, the same stampAll / set operations; request-managed lifecycle, no recycle. The DocumentCollection version of these batch ops is in [the SSJS DocumentCollection piece](/domino-news/en/posts/ssjs-documentcollection/).
 - **The Java-specific part** isn't the API (the methods are shared) — it's the memory discipline: `stampAll` and the set operations are one line, but switch to a per-entry loop and each entry needs its own recycle — strong typing won't remind you of that.

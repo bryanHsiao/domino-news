@@ -68,13 +68,13 @@ End Sub
 |---|---|---|
 | `invalid view name or database needs to be cataloged via updall -e` | 缺 design catalog **或** view/直欄名打錯 | **先檢查拼字**，然後 `load updall <db> -e` |
 | `View never built [viewName] - query term will fail, aborting` | view 的 index 從沒建過（設計了卻沒開過）；DQL **不**代建 view index | 把 view 開一次，或 `load updall <db> -t <view>` |
-| `Partial TIMEDATEs NOT supported with view column lookup, specify a full TIMEDATE` | view 直欄詞裡用了只給日期的 `@dt()` | 傳完整 timestamp，例如 `@dt('2024-01-01T00:00:00+08:00')`（見[日期直欄篇](/domino-news/zh-TW/posts/dql-view-date-column)）|
+| `Partial TIMEDATEs NOT supported with view column lookup, specify a full TIMEDATE` | view 直欄詞裡用了只給日期的 `@dt()` | 傳完整 timestamp，例如 `@dt('2024-01-01T00:00:00+08:00')`（見[日期直欄篇](/domino-news/posts/dql-view-date-column/)）|
 
 第一層那個雙重意義是陷阱：*同一句訊息*，不管是 catalog 真的缺、還是你只是打錯 [view 或直欄名](https://help.hcl-software.com/dom_designer/14.5.1/basic/dql_view_column.html)，都會出現。跑 `updall` 之前先檢查名字。至於 [design catalog](https://help.hcl-software.com/dom_designer/14.5.1/basic/dql_design_catalog.html) 本身，文件對它為什麼存在講得很清楚——「為了高速存取 view 與 view 直欄的內部資訊，DQL 處理使用一個 design catalog，裡面包含從 view note 擷取的設計資料」——以及沒有它會怎樣：「其他語法仍會運作，但不會有 view 存取、所有詞都會用 NSF 掃描來滿足」。你用 `load updall <db> -e` 建它、在設計變更後用 `load updall <db> -d` 更新它。
 
 ## 當它「有時會動」：半殘的 catalog
 
-時好時壞的版本最讓人困惑，而實測報告釘出了常見的元兇。design catalog 是**存在 NSF 內的持久 state**（機制在 [DQL 正式環境筆記](/domino-news/zh-TW/posts/dql-production)裡）。當你同步了 view 設計變更，一個 `updall -d` 刷新可能*失敗*——實測裡它丟了 `DesignCatalog::LoadColumnData ... Named Object corrupt`——把 catalog 留在半殘狀態。那個半殘狀態的症狀正是「有時會動」：**有的 view 報錯、有的默默回 0 筆文件**，沒有一致性。修復是一次完整的 `updall -e` 重建（那個損毀會跨伺服器重啟持續存在，所以重啟沒用）。
+時好時壞的版本最讓人困惑，而實測報告釘出了常見的元兇。design catalog 是**存在 NSF 內的持久 state**（機制在 [DQL 正式環境筆記](/domino-news/posts/dql-production/)裡）。當你同步了 view 設計變更，一個 `updall -d` 刷新可能*失敗*——實測裡它丟了 `DesignCatalog::LoadColumnData ... Named Object corrupt`——把 catalog 留在半殘狀態。那個半殘狀態的症狀正是「有時會動」：**有的 view 報錯、有的默默回 0 筆文件**，沒有一致性。修復是一次完整的 `updall -e` 重建（那個損毀會跨伺服器重啟持續存在，所以重啟沒用）。
 
 在程式裡，用 refresh/rebuild 模式勝過手動 SOP——跟正式環境筆記用的同一套：
 
@@ -96,8 +96,8 @@ query.RebuildDesignCatalog = True
 1. **資料到底存在嗎？** 跑一個不碰 view 的對照查詢（或一個純搜尋），確認符合的文件真的在那裡。
 2. **view index 新嗎？** 在查詢上設 `RefreshViews = True`，這樣過期的 index 不會把新文件藏起來。
 3. **catalog 過期或半殘嗎？** 見上一節——這是「有時會動」的成因。
-4. **是選取公式把它們篩掉了嗎？** 如果 view 的選取不是 `@All`，被排除的文件不在 view 裡可找（[@All 踩坑篇](/domino-news/zh-TW/posts/dql-pitfalls)講這個）。
-5. **是型別或時區不符嗎？** 錯的查詢詞型別、或漏帶 `+08:00` 的 `@dt`，會無聲回 0（或錯的列）——整個是[日期直欄篇](/domino-news/zh-TW/posts/dql-view-date-column)的主題。
+4. **是選取公式把它們篩掉了嗎？** 如果 view 的選取不是 `@All`，被排除的文件不在 view 裡可找（[@All 踩坑篇](/domino-news/posts/dql-pitfalls/)講這個）。
+5. **是型別或時區不符嗎？** 錯的查詢詞型別、或漏帶 `+08:00` 的 `@dt`，會無聲回 0（或錯的列）——整個是[日期直欄篇](/domino-news/posts/dql-view-date-column/)的主題。
 
 ## 判讀 Explain 輸出
 

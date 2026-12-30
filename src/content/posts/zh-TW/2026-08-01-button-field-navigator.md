@@ -42,7 +42,7 @@ Sub Click(Source As Button)
 End Sub
 ```
 
-注意 `Source` 從頭到尾沒被碰過。它被型別化成 `Button`、讓事件毫不含糊，但因為這個類別沒有成員，所有真的事情 —— 讀欄位、存檔、重整 —— 都繞道 [`NotesUIWorkspace`](/domino-news/zh-TW/posts/notes-ui-view) 與 `NotesUIDocument`。三個都是這個樣式：空類別錨定事件；UI 類別做工。
+注意 `Source` 從頭到尾沒被碰過。它被型別化成 `Button`、讓事件毫不含糊，但因為這個類別沒有成員，所有真的事情 —— 讀欄位、存檔、重整 —— 都繞道 [`NotesUIWorkspace`](/domino-news/posts/notes-ui-view/) 與 `NotesUIDocument`。三個都是這個樣式：空類別錨定事件；UI 類別做工。
 
 ## 各自錨定什麼
 
@@ -73,4 +73,4 @@ End Sub
 
 ## 同類別在其他語言
 
-沒有對應，理由跟其他前端類別（[`NotesUIView`](/domino-news/zh-TW/posts/notes-ui-view)、`NotesUIDatabase`）一樣：Domino Java API 只有後端，而 XPages 裡的 SSJS 有它自己的「元件加事件」模型（按鈕是一個帶伺服器端 action 的 `xp:button`、欄位是一個帶 validator 的 `xp:inputText`）。那個*概念* —— 由 UI 元件觸發的一個事件 —— 到哪都通用，但這幾個特定的空類別是 classic-client 的產物。要移植這個行為，是在目標 stack 的事件模型裡重建它，不是去找一個根本不存在的 `Button` 類別。
+沒有對應，理由跟其他前端類別（[`NotesUIView`](/domino-news/posts/notes-ui-view/)、`NotesUIDatabase`）一樣：Domino Java API 只有後端，而 XPages 裡的 SSJS 有它自己的「元件加事件」模型（按鈕是一個帶伺服器端 action 的 `xp:button`、欄位是一個帶 validator 的 `xp:inputText`）。那個*概念* —— 由 UI 元件觸發的一個事件 —— 到哪都通用，但這幾個特定的空類別是 classic-client 的產物。要移植這個行為，是在目標 stack 的事件模型裡重建它，不是去找一個根本不存在的 `Button` 類別。

@@ -68,7 +68,7 @@ Worth a pause, because this is what separates the idea from a party trick. The r
 - **Existing application logic can be reused**: reading a database, filling a form, generating a report are things you wrote long ago; the agent is just a new user that decides when to call them.
 - **Domino's security model is an asset, not baggage**: document-level access control is exactly the guard rail an agent needs. Wrap logic as a skill and the security boundary is already there.
 
-For an organization whose data and logic still live in Domino, "add an agent" isn't a rewrite — it's a layer of automation on top of assets you already own. That's the same direction as [Domino IQ moving the inference engine into the server](/domino-news/en/posts/domino-iq/), or [RAG wired to your own data](/domino-news/en/posts/openntf-rag-webinar-recap/): AI goes to the data, rather than the data going to the AI.
+For an organization whose data and logic still live in Domino, "add an agent" isn't a rewrite — it's a layer of automation on top of assets you already own. That's the same direction as [Domino IQ moving the inference engine into the server](/domino-news/en/posts/domino-iq/), or [RAG wired to your own data](/domino-news/en/posts/openntf-domino-iq-rag-webinar/): AI goes to the data, rather than the data going to the AI.
 
 ## What the demos did
 

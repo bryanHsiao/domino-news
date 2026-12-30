@@ -22,7 +22,7 @@ coverStyle: "ukiyo-e"
 
 從任何一個現代 web 框架來到 LotusScript web agent，你第一個會找的是 request 物件與 response 物件。兩個都沒有。一個 Domino web agent —— 你用 `?OpenAgent` 叫起來、拿去建一個小 JSON 端點或吐一段動態片段的那種 —— 有的是兩道老得多的縫：`Print`，它累積起來的輸出*就是* HTTP 回應 body，以及 `DocumentContext`，一份記憶體裡的特殊文件、它的欄位*就是*請求的 CGI 變數。學會這兩個，整個模型就到位了；沒搞懂它們怎麼運作，你就得到一個「你要 JSON 它回 HTML」的 agent，或一個讀到空 query string、又不知道為什麼的 agent。
 
-這是一篇 web agent I/O 模型的實測報告 —— 輸出側、輸入側、以及各自的兩個陷阱。它跟[錯誤處理那篇](/domino-news/zh-TW/posts/lotusscript-error-handling)搭配；兩篇加起來，就是一個手寫 Domino web 端點需要的大部分。
+這是一篇 web agent I/O 模型的實測報告 —— 輸出側、輸入側、以及各自的兩個陷阱。它跟[錯誤處理那篇](/domino-news/posts/lotusscript-error-handling/)搭配；兩篇加起來，就是一個手寫 Domino web 端點需要的大部分。
 
 ---
 
@@ -70,7 +70,7 @@ Dim body As String
 body = ctx.Request_Content(0)         ' 原始 POST payload —— 當表單或 JSON 去 parse
 ```
 
-沒有自動 query 解析、也沒有自動 JSON 綁定；你拿到原始字串、自己切（或把 JSON body 餵給 [`NotesJSONNavigator`](/domino-news/zh-TW/posts/notes-json-navigator)）。那是這個模型年紀的代價，也正是它為什麼可預測 —— 沒有東西在你背後被解碼。
+沒有自動 query 解析、也沒有自動 JSON 綁定；你拿到原始字串、自己切（或把 JSON body 餵給 [`NotesJSONNavigator`](/domino-news/posts/notes-json-navigator/)）。那是這個模型年紀的代價，也正是它為什麼可預測 —— 沒有東西在你背後被解碼。
 
 ## 陷阱：CGI 值不是永遠都在
 
@@ -80,7 +80,7 @@ body = ctx.Request_Content(0)         ' 原始 POST payload —— 當表單或 
 
 ## 把兩半兜起來
 
-一個手寫的 JSON 端點，就是這兩側加一個守衛：從 `DocumentContext` 讀請求、做事、印出 `Content-Type` 與 JSON body —— 再用[錯誤處理那篇](/domino-news/zh-TW/posts/lotusscript-error-handling)的頂層 handler 把它包起來，讓失敗印出一個乾淨的 JSON 錯誤、而不是一個被截斷的回應。讀、做事、印、守衛。那就是一個 Domino web agent 的整個形狀，而一旦這兩道縫清楚了，它是一個「不用扯上 XPages 或 REST API 就架起一個小端點」的、意外地直接的方式。
+一個手寫的 JSON 端點，就是這兩側加一個守衛：從 `DocumentContext` 讀請求、做事、印出 `Content-Type` 與 JSON body —— 再用[錯誤處理那篇](/domino-news/posts/lotusscript-error-handling/)的頂層 handler 把它包起來，讓失敗印出一個乾淨的 JSON 錯誤、而不是一個被截斷的回應。讀、做事、印、守衛。那就是一個 Domino web agent 的整個形狀，而一旦這兩道縫清楚了，它是一個「不用扯上 XPages 或 REST API 就架起一個小端點」的、意外地直接的方式。
 
 ## 同類別在其他語言
 

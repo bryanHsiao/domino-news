@@ -23,7 +23,7 @@ coverStyle: "pencil-sketch"
 
 你在做一張自訂的會議或會議室預約表單，上面有一個內嵌排程控制項 —— 那個你把與會者跟會議室丟進去、看大家 free/busy 攤開來的忙碌時間格。控制項自己會渲染；問題是你怎麼用程式驅動它：預填必要與會者、把會議室當資源加進去、刷新那格、再讀回使用者最後選定的時段好存會議。這正是 [`NotesUIScheduler`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESUISCHEDULER_CLASS.html) 的用途。
 
-跟空空的 [`Button` / `Field` / `Navigator`](/domino-news/zh-TW/posts/button-field-navigator) 類別不同，這一個有真的狀態 —— 十五個顯示屬性、四個方法、兩個事件。這是一篇關於唯一那個前端排程類別的實測報告：怎麼取得它、管理它的與會者、刷新它的資料、掛它的 interval。它是 Release 6 新增，只在前端（Notes client）有效，不支援 COM。
+跟空空的 [`Button` / `Field` / `Navigator`](/domino-news/posts/button-field-navigator/) 類別不同，這一個有真的狀態 —— 十五個顯示屬性、四個方法、兩個事件。這是一篇關於唯一那個前端排程類別的實測報告：怎麼取得它、管理它的與會者、刷新它的資料、掛它的 interval。它是 Release 6 新增，只在前端（Notes client）有效，不支援 COM。
 
 ---
 
@@ -72,4 +72,4 @@ Call sched.GetScheduleData()                           ' 為新的名單重新�
 
 ## 同類別在其他語言
 
-那個*控制項*沒有對應，理由一樣 —— 它是 Notes client 的 UI 元件，Domino Java API 與 XPages SSJS 都沒有 `NotesUIScheduler`。真正跨得過去的是它底下的 free/busy *資料*：在後端你透過 [`NotesCalendar`](/domino-news/zh-TW/posts/notes-calendar) 與行事曆/排程儲存體計算或讀取忙碌時間，而現代的 web 排程器是建在 Domino REST API 的行事曆端點上、不是一個內嵌控制項。所以這個格子只屬於 classic client；它視覺化的那份可用時間資料，到哪都拿得到，只是走不同的門。
+那個*控制項*沒有對應，理由一樣 —— 它是 Notes client 的 UI 元件，Domino Java API 與 XPages SSJS 都沒有 `NotesUIScheduler`。真正跨得過去的是它底下的 free/busy *資料*：在後端你透過 [`NotesCalendar`](/domino-news/posts/notes-calendar/) 與行事曆/排程儲存體計算或讀取忙碌時間，而現代的 web 排程器是建在 Domino REST API 的行事曆端點上、不是一個內嵌控制項。所以這個格子只屬於 classic client；它視覺化的那份可用時間資料，到哪都拿得到，只是走不同的門。

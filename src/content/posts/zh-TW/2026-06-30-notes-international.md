@@ -33,7 +33,7 @@ coverStyle: "photoreal-3d"
 - 日期順序用三個布林值表示 —— `IsDateDMY` / `IsDateMDY` / `IsDateYMD` —— 再加上 `DateSep` / `TimeSep` 分隔符號，所以你可以組出正確的格式，而不是寫死 `/` 和 `:`。
 - 貨幣與數字格式：`CurrencySymbol`、`CurrencyDigits`、`DecimalSep`、`ThousandsSep`、`IsCurrencySuffix`、`IsCurrencySpace`、`IsCurrencyZero`。
 - `TimeZone` 用的是經典 Notes 慣例 —— **正值代表 GMT 以西**（美東標準時間是 `5`，不是 `-5`），而且官方文件還補一句它並非對每個時區都是乾淨的帶號位移。
-- 這個類別**沒有任何方法** —— 純屬性。拿它來解讀或格式化 [`NotesDateTime`](/domino-news/zh-TW/posts/notes-datetime) 的值，而不是拿來改任何東西。
+- 這個類別**沒有任何方法** —— 純屬性。拿它來解讀或格式化 [`NotesDateTime`](/domino-news/posts/notes-datetime/) 的值，而不是拿來改任何東西。
 
 ---
 
@@ -138,7 +138,7 @@ End Sub
 
 ## 搭配 NotesDateTime
 
-`NotesInternational` 告訴你這個地區*怎麼*格式化日期時間；[`NotesDateTime`](/domino-news/zh-TW/posts/notes-datetime) 則持有實際的值。拿前者去解讀或顯示後者 —— 讀 `DateSep` 和那組 `IsDateXYZ` 旗標來組出正確的顯示或解析字串，而不是寫死分隔符號和順序。兩者互補：一個是格式規則，一個是資料。
+`NotesInternational` 告訴你這個地區*怎麼*格式化日期時間；[`NotesDateTime`](/domino-news/posts/notes-datetime/) 則持有實際的值。拿前者去解讀或顯示後者 —— 讀 `DateSep` 和那組 `IsDateXYZ` 旗標來組出正確的顯示或解析字串，而不是寫死分隔符號和順序。兩者互補：一個是格式規則，一個是資料。
 
 ## 同類別在其他語言
 

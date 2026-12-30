@@ -56,7 +56,7 @@ String text = rt.getFormattedText(true, 0, 0);
 - **`int linelen`**: wrap width in characters (inserts CR/LF); **`0` means 80**.
 - **`int maxlen`**: maximum characters returned; `0` means the default.
 
-One behaviour you have to know, stated plainly in the docs: **it removes non-text content such as bitmaps and file attachments.** So if you `getFormattedText` and then wonder where the attachment went — it didn't go anywhere; this method only ever gives you the text. For the attachments, use `getEmbeddedObjects` (or see [attachments three ways](/domino-news/posts/domino-attachments-three-ways/)); for plain text without the wrapping-and-tabs treatment, there's the simpler `getUnformattedText`.
+One behaviour you have to know, stated plainly in the docs: **it removes non-text content such as bitmaps and file attachments.** So if you `getFormattedText` and then wonder where the attachment went — it didn't go anywhere; this method only ever gives you the text. For the attachments, use `getEmbeddedObjects` (or see [attachments three ways](/domino-news/en/posts/domino-attachments-three-ways/)); for plain text without the wrapping-and-tabs treatment, there's the simpler `getUnformattedText`.
 
 ## Building one: createRichTextItem + append
 
@@ -71,16 +71,16 @@ rt.appendDocLink(orderDoc, "Open the order");   // a doclink
 doc.save(true, true);                            // save after appending
 ```
 
-The `append*` calls stack **in the order you call them**: `appendText` then `appendDocLink` comes out in that order. To embed a file use `embedObject`; for tables, paragraph styles, and fonts there are many more methods — but that's the 22-method catalogue the LotusScript [NotesRichTextItem piece](/domino-news/posts/notes-rich-text-item/) already grouped and listed, and Java is the same names and concepts, so I won't repeat it; the doclink details are in [the doclink piece](/domino-news/posts/notes-rich-text-doclink/). The one thing not to forget: **`doc.save()` after appending**, or nothing is written.
+The `append*` calls stack **in the order you call them**: `appendText` then `appendDocLink` comes out in that order. To embed a file use `embedObject`; for tables, paragraph styles, and fonts there are many more methods — but that's the 22-method catalogue the LotusScript [NotesRichTextItem piece](/domino-news/en/posts/notes-rich-text-item/) already grouped and listed, and Java is the same names and concepts, so I won't repeat it; the doclink details are in [the doclink piece](/domino-news/en/posts/notes-rich-text-doclink/). The one thing not to forget: **`doc.save()` after appending**, or nothing is written.
 
 ## What about recycle?
 
-`RichTextItem`, `EmbeddedObject`, and friends are all back-end handles — `recycle()` them when done in Java, and mind the recycle chain in loops so you don't free a parent too early. The full discipline is in [the Java recycle blow-up piece](/domino-news/posts/java-collection-iteration/); not repeated here.
+`RichTextItem`, `EmbeddedObject`, and friends are all back-end handles — `recycle()` them when done in Java, and mind the recycle chain in loops so you don't free a parent too early. The full discipline is in [the Java recycle blow-up piece](/domino-news/en/posts/java-collection-iteration/); not repeated here.
 
 ## What about LotusScript and SSJS?
 
 The same rich text item, in each language:
 
-- **LotusScript**: `NotesRichTextItem`, inheriting `NotesItem`; the full 22-method catalogue is in [the NotesRichTextItem piece](/domino-news/posts/notes-rich-text-item/). No cast step, no recycle.
+- **LotusScript**: `NotesRichTextItem`, inheriting `NotesItem`; the full 22-method catalogue is in [the NotesRichTextItem piece](/domino-news/en/posts/notes-rich-text-item/). No cast step, no recycle.
 - **SSJS / XPages**: `NotesRichTextItem`, with the same `getFormattedText`, `embedObject`, and `getMIMEEntity`; the XPages request manages the lifecycle.
 - **The Java-specific part** is this piece: `getFirstItem` returns an `Item` you cast yourself, which forces you to face "is this rich text or MIME?" — and the recycle chain is Java's extra chore.

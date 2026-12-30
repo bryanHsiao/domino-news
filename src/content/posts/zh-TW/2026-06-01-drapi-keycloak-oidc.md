@@ -200,7 +200,7 @@ OIDC 設定改了之後（譬如改 `providerUrl` 或 `clientId`）、瀏覽器�
 
 ## 跟 Domino 14 / 5/31 那篇的關係
 
-這個示範走的是「**外部 IdP（Keycloak）→ DRAPI OIDC 認證**」這條路、跟 [Domino 14 跟前版差異整理](/domino-news/zh-TW/posts/domino-14-key-changes)那篇講的 Domino 14.5.1 新增的 `NotesSession` / `Session` OIDC token API 是**不同層級的事**：
+這個示範走的是「**外部 IdP（Keycloak）→ DRAPI OIDC 認證**」這條路、跟 [Domino 14 跟前版差異整理](/domino-news/posts/domino-14-key-changes/)那篇講的 Domino 14.5.1 新增的 `NotesSession` / `Session` OIDC token API 是**不同層級的事**：
 
 - **這個示範**（DRAPI + Keycloak `oidc` 模式）：認網頁 / 行動用戶端來 DRAPI 的請求、是伺服器端端點的認證
 - **14.5.1 OIDC token API**：給伺服器端 LotusScript / Java 程式碼從 Domino OIDC Provider 主動拿 token、是應用程式碼主動發起 OIDC token 請求的能力

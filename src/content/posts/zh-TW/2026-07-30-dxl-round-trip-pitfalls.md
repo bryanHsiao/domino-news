@@ -22,7 +22,7 @@ coverStyle: "bw-grain"
 
 計畫很簡單：把一組文件匯出成 DXL、搬走檔案、匯入第二個資料庫，然後兩個資料庫就一致了。你跑了，匯入成功、沒有錯誤 —— 而目標資料庫的文件數是你預期的*兩倍*，或者你本想原地更新的每一份都多了一份新副本。每一份匯入的文件都帶著全新的 UNID，跟它在來源端那個毫無關係。這趟 round-trip 沒有搬動文件；它把文件複製了。
 
-那不是 bug，那是預設。這是一篇讓 DXL round-trip 做你本意的實測報告 —— 決定 create 還是 replace 的那一個匯入選項、多數 round-trip 擺錯位置的那個 rich-text 保真開關、以及那個「讓整件事看起來成功、其實沒有」的 stale-handle 陷阱。它接續 [`NotesDXLImporter`](/domino-news/zh-TW/posts/notes-dxl-importer) 那篇的走訪；這篇專講 round-trip。
+那不是 bug，那是預設。這是一篇讓 DXL round-trip 做你本意的實測報告 —— 決定 create 還是 replace 的那一個匯入選項、多數 round-trip 擺錯位置的那個 rich-text 保真開關、以及那個「讓整件事看起來成功、其實沒有」的 stale-handle 陷阱。它接續 [`NotesDXLImporter`](/domino-news/posts/notes-dxl-importer/) 那篇的走訪；這篇專講 round-trip。
 
 ---
 
@@ -65,7 +65,7 @@ Call importer.Import(dxlText, targetDb)   ' 按 UNID 比對、原地更新
 
 ## 關於 DOCTYPE 的一點
 
-一個較小、但值得知道的匯出旋鈕，因為它接到[別處](/domino-news/zh-TW/posts/notes-dom-dtd-nodes)寫過的一個角落：`OutputDOCTYPE` 控制匯出的 DXL 帶不帶一行 `<!DOCTYPE>`，而 `DoctypeSYSTEM` 設它的 system 識別碼。對 Domino 資料庫之間的 round-trip 它很少有影響 —— 匯入器不需要 DTD 就能讀 DXL。它有影響的時候是：DXL 被一個外部 XML 工具消費、而那工具要對 Domino DTD 做驗證。如果那不是你的情況，把 DOCTYPE 留在外面能讓檔案更小更簡單；它不是一個 Domino 對 Domino 的 round-trip 會依賴的東西。
+一個較小、但值得知道的匯出旋鈕，因為它接到[別處](/domino-news/posts/notes-dom-dtd-nodes/)寫過的一個角落：`OutputDOCTYPE` 控制匯出的 DXL 帶不帶一行 `<!DOCTYPE>`，而 `DoctypeSYSTEM` 設它的 system 識別碼。對 Domino 資料庫之間的 round-trip 它很少有影響 —— 匯入器不需要 DTD 就能讀 DXL。它有影響的時候是：DXL 被一個外部 XML 工具消費、而那工具要對 Domino DTD 做驗證。如果那不是你的情況，把 DOCTYPE 留在外面能讓檔案更小更簡單；它不是一個 Domino 對 Domino 的 round-trip 會依賴的東西。
 
 ## 同類別在其他語言
 

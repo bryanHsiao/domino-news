@@ -69,7 +69,7 @@ To "set it up now, start it later," set `timer.Enabled = False` right after crea
 
 ## The four limitations in detail
 
-**1. UI-only, not agents.** Verbatim: "NotesTimer is intended for use in Notes UI objects and not agents." This is the same thread as the site's [UI classes](/domino-news/posts/notes-ui-workspace-document/) and [NotesAgent](/domino-news/posts/notes-agent/) pieces — the timer depends on a live UI event loop, and a background agent has no such loop. To do something periodic server-side, use a scheduled agent, not NotesTimer.
+**1. UI-only, not agents.** Verbatim: "NotesTimer is intended for use in Notes UI objects and not agents." This is the same thread as the site's [UI classes](/domino-news/en/posts/notes-ui-workspace-document/) and [NotesAgent](/domino-news/en/posts/notes-agent/) pieces — the timer depends on a live UI event loop, and a background agent has no such loop. To do something periodic server-side, use a scheduled agent, not NotesTimer.
 
 **2. Declare it globally.** The docs: "If you declare it in a routine such as PostOpen... it is destroyed when the routine exits." This is the most common trap — `Dim timer As NotesTimer` then New inside PostOpen, and the moment PostOpen ends the timer is gone and never fires. The variable declaration belongs in Declarations.
 

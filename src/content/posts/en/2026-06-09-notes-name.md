@@ -28,7 +28,7 @@ Domino has had a class dedicated to exactly this for a long time. The official d
 
 ## TL;DR
 
-- Create with `session.CreateName(name$ [, language$])` — **it hangs off [`NotesSession`](/domino-news/posts/notes-session/)**; `New` isn't supported under COM
+- Create with `session.CreateName(name$ [, language$])` — **it hangs off [`NotesSession`](/domino-news/en/posts/notes-session/)**; `New` isn't supported under COM
 - **The three everyday format properties**: `Common` (just `John B Goode`), `Abbreviated` (`John B Goode/Sales/East/Acme/US`), `Canonical` (`CN=John B Goode/OU=...`)
 - **Component-by-component breakdown**: `Organization` (O=), `OrgUnit1`–`OrgUnit4` (OU=), `Country` (C=), `Given` (G=), `Surname` (S=), `Initials` (I=), `Generation` (Q=) — all read-only
 - `IsHierarchical`: a `Boolean` telling you whether the name is hierarchical
@@ -40,7 +40,7 @@ Domino has had a class dedicated to exactly this for a long time. The official d
 
 ## CreateName: build it from NotesSession
 
-`NotesName` isn't created with `New` (the docs are explicit that `New` isn't supported under COM) — it's vended by `NotesSession`, the same factory-method pattern as the `CreateXxx` calls covered in the [`NotesSession`](/domino-news/posts/notes-session/) piece:
+`NotesName` isn't created with `New` (the docs are explicit that `New` isn't supported under COM) — it's vended by `NotesSession`, the same factory-method pattern as the `CreateXxx` calls covered in the [`NotesSession`](/domino-news/en/posts/notes-session/) piece:
 
 ```lotusscript
 Dim session As New NotesSession

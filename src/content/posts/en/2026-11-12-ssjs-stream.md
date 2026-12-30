@@ -56,7 +56,7 @@ The key line is `stream.getContents(response.getOutputStream())` — the docs sa
 
 A trap tied to [`open`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_Stream_open.html) applies in XPages just the same: `open(path)` with no second argument defaults the charset to **System** (the server's platform encoding), not UTF-8. The docs say plainly "Defaults to System." If your CSV has non-ASCII text and you didn't specify a charset, it mojibakes on a server whose locale isn't UTF-8 — and a response header of `charset=UTF-8` only makes it worse, because the declared encoding won't match the bytes you actually wrote.
 
-So always `open(path, "UTF-8")` when generating a file, and keep it consistent with the response's `setContentType("...; charset=UTF-8")`. The full story behind this charset default is in [the Java Stream piece](/domino-news/posts/java-stream/) — the same trap, reachable from both languages.
+So always `open(path, "UTF-8")` when generating a file, and keep it consistent with the response's `setContentType("...; charset=UTF-8")`. The full story behind this charset default is in [the Java Stream piece](/domino-news/en/posts/java-stream/) — the same trap, reachable from both languages.
 
 ## writeText adds no line ending by default
 
@@ -87,5 +87,5 @@ The class page states "Use of a NotesStream object is limited to the thread in w
 The same `Stream`:
 
 - **LotusScript**: `NotesStream`, with `Open` / `WriteText` / `ReadText`, but no `getContents` bridge straight into a `java.io.OutputStream` — that's only in Java and SSJS, which share the Java layer underneath.
-- **Java**: `Stream`, identical API; the charset-defaults-to-System trap and the `getContents`/`setContents` details are in [the Java Stream piece](/domino-news/posts/java-stream/).
+- **Java**: `Stream`, identical API; the charset-defaults-to-System trap and the `getContents`/`setContents` details are in [the Java Stream piece](/domino-news/en/posts/java-stream/).
 - **What's SSJS-specific** isn't the API (the methods are shared) — it's **how you wire it into XPages**: `getContents` into the `facesContext` response for a download, the `fileUpload` temp file as input, `responseComplete()`, and not stashing a thread-confined stream in a scope.

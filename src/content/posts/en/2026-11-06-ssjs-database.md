@@ -49,7 +49,7 @@ var view:NotesView = database.getView("vwOrders");
 var doc:NotesDocument = database.getDocumentByUNID(unid);
 ```
 
-The methods under `database` — `getView`, `getDocumentByUNID`, `createDocument`, `FTSearch` — are the same `lotus.domino` API as LotusScript and Java, differing only in casing convention. (DQL is the exception: SSJS's `database` has **no** `createDominoQuery` — `NotesDominoQuery` exists only in LotusScript and Java, so to run DQL from XPages you go through Java; see [DQL in production](/domino-news/posts/dql-production/).)
+The methods under `database` — `getView`, `getDocumentByUNID`, `createDocument`, `FTSearch` — are the same `lotus.domino` API as LotusScript and Java, differing only in casing convention. (DQL is the exception: SSJS's `database` has **no** `createDominoQuery` — `NotesDominoQuery` exists only in LotusScript and Java, so to run DQL from XPages you go through Java; see [DQL in production](/domino-news/en/posts/dql-production/).)
 
 ## To open another database: go through session
 
@@ -66,7 +66,7 @@ var cur:NotesDatabase = session.getCurrentDatabase();
 var dir:NotesDbDirectory = session.getDbDirectory("Mail01/ACME");
 ```
 
-The official [NotesSession (JavaScript)](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_Session.html) page describes `getDatabase` as "Creates a NotesDatabase object that represents the database located at the server and file name you specify," and "opens the database, if possible." Note that last clause — "if possible." As in Java, a failed open doesn't always throw on the spot; get in the habit of checking `isOpen()`. Java's "returned an object but didn't open" trap is covered in detail in [the Java Database piece](/domino-news/posts/java-database/), and SSJS runs on the same back end.
+The official [NotesSession (JavaScript)](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_Session.html) page describes `getDatabase` as "Creates a NotesDatabase object that represents the database located at the server and file name you specify," and "opens the database, if possible." Note that last clause — "if possible." As in Java, a failed open doesn't always throw on the spot; get in the habit of checking `isOpen()`. Java's "returned an object but didn't open" trap is covered in detail in [the Java Database piece](/domino-news/en/posts/java-database/), and SSJS runs on the same back end.
 
 ## The real question: whose rights is this code running with?
 
@@ -103,12 +103,12 @@ There's a safety net worth knowing too: the XPages SSJS interpreter polices "res
 
 ## What about recycle?
 
-Standalone Java has to count its own `recycle()` calls and release handles (those rules are in [Rewrote LotusScript in Java and memory blew up](/domino-news/posts/java-recycle-memory/)). In the XPages request lifecycle, `database` and `session` are **request-scope globals the framework provides**; their lifetime is owned by the XPages runtime, and you don't need to — and generally shouldn't — recycle them. Extra objects you open yourself via `session.getDatabase(...)` live within the one request; the heavy manual per-object recycling Java forces on you is comparatively rare in XPages. One less thing to carry is a real advantage SSJS has over Java.
+Standalone Java has to count its own `recycle()` calls and release handles (those rules are in [Rewrote LotusScript in Java and memory blew up](/domino-news/en/posts/java-recycle-memory/)). In the XPages request lifecycle, `database` and `session` are **request-scope globals the framework provides**; their lifetime is owned by the XPages runtime, and you don't need to — and generally shouldn't — recycle them. Extra objects you open yourself via `session.getDatabase(...)` live within the one request; the heavy manual per-object recycling Java forces on you is comparatively rare in XPages. One less thing to carry is a real advantage SSJS has over Java.
 
 ## What about Java and LotusScript?
 
 The same `NotesDatabase`, but "getting it" and "rights" differ a lot across the three:
 
 - **LotusScript**: `session.GetDatabase(server, file)` then `db.Open`, returning `Nothing` on failure; rights are usually just the agent's run identity (signer or a designated runtime user) — there's no `sessionAsSigner`-style "switch identity within the same code" mechanism.
-- **Java**: get a Session first, then `getDatabase`, and mind the `isOpen` trap and the `recycle` chain — see [Opening a Notes Database in Java](/domino-news/posts/java-database/).
-- **The SSJS-specific part** is exactly this piece's subject: `database` is ready-made, and `sessionAsSigner` / `sessionAsSignerWithFullAccess` let you switch to the signer's rights within the same script. For how SSJS reaches the back-end document (`document1` vs the back-end `NotesDocument`), see [XPages has two documents](/domino-news/posts/ssjs-backend-document/).
+- **Java**: get a Session first, then `getDatabase`, and mind the `isOpen` trap and the `recycle` chain — see [Opening a Notes Database in Java](/domino-news/en/posts/java-database/).
+- **The SSJS-specific part** is exactly this piece's subject: `database` is ready-made, and `sessionAsSigner` / `sessionAsSignerWithFullAccess` let you switch to the signer's rights within the same script. For how SSJS reaches the back-end document (`document1` vs the back-end `NotesDocument`), see [XPages has two documents](/domino-news/en/posts/ssjs-backend-document/).

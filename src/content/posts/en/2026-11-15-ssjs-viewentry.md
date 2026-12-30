@@ -53,7 +53,7 @@ while (entry != null) {
 
 Here's a detail that has bitten plenty of people. The [`NotesViewEntryCollection`](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_ViewEntryCollection.html) that `getAllEntries` returns is defined as "Represents a collection of view entries **of type document** sorted in view order." — **it holds document rows only.**
 
-But a view's rows come in three types: document, category, total. If your view is categorized and you want to handle the category rows (the category headings) too, `getAllEntries` can't give them to you — it filters category and total out. To reach category rows, use a `ViewNavigator`, which gives you all three; then test each row with `isCategory()` / `isDocument()`. The walking and performance of ViewNavigator are in [the Java ViewNavigator piece](/domino-news/posts/java-viewnavigator/) (SSJS's `NotesViewNavigator` is created and walked the same way).
+But a view's rows come in three types: document, category, total. If your view is categorized and you want to handle the category rows (the category headings) too, `getAllEntries` can't give them to you — it filters category and total out. To reach category rows, use a `ViewNavigator`, which gives you all three; then test each row with `isCategory()` / `isDocument()`. The walking and performance of ViewNavigator are in [the Java ViewNavigator piece](/domino-news/en/posts/java-viewnavigator/) (SSJS's `NotesViewNavigator` is created and walked the same way).
 
 One-line rule: **for a list of document rows use `getAllEntries`; to handle category headings too, use a ViewNavigator.**
 
@@ -68,5 +68,5 @@ One thing still holds, though: walking a big view is an expensive operation — 
 The same `ViewEntry`:
 
 - **LotusScript**: `NotesViewEntry`, with `ColumnValues`, `GetDocument`, `IsCategory` — same behavior.
-- **Java**: `ViewEntry`, same API, but each entry needs a manual `recycle()` when done; the performance of walking a big view (`goto` vs `get`, CacheSize) is in [the Java ViewNavigator piece](/domino-news/posts/java-viewnavigator/).
+- **Java**: `ViewEntry`, same API, but each entry needs a manual `recycle()` when done; the performance of walking a big view (`goto` vs `get`, CacheSize) is in [the Java ViewNavigator piece](/domino-news/en/posts/java-viewnavigator/).
 - **What's SSJS-specific** isn't the API (the methods are shared) — it's **how you use it in XPages**: reading `getColumnValues` straight into a typeahead / JSON without opening documents, a request-managed lifecycle with no recycle, and keeping a big-view walk off the partial-refresh path.

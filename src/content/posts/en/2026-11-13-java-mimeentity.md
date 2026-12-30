@@ -68,7 +68,7 @@ In plain terms: **once you `save` that Document (or `computeWithForm`, `sign`…
 
 A related caution: **don't use Item access and MIMEEntity access on the same document at the same time.** To switch from MIME mode back to ordinary Item operations, `closeMIMEEntities` first.
 
-When done, the MIMEEntity and the document are back-end handles — `recycle()` them in Java; the full discipline is in [the Java recycle blow-up piece](/domino-news/posts/java-recycle-memory/).
+When done, the MIMEEntity and the document are back-end handles — `recycle()` them in Java; the full discipline is in [the Java recycle blow-up piece](/domino-news/en/posts/java-recycle-memory/).
 
 ## A complete example
 
@@ -106,6 +106,6 @@ try {
 
 The same `MIMEEntity`:
 
-- **LotusScript**: `NotesMIMEEntity`, with the same `NotesSession.ConvertMIME = False` (or the method) then `GetMIMEEntity` — identical flow; the full usage is in [the NotesMIMEEntity piece](/domino-news/posts/notes-mime-entity/).
+- **LotusScript**: `NotesMIMEEntity`, with the same `NotesSession.ConvertMIME = False` (or the method) then `GetMIMEEntity` — identical flow; the full usage is in [the NotesMIMEEntity piece](/domino-news/en/posts/notes-mime-entity/).
 - **SSJS / XPages**: `NotesMIMEEntity`, same `session.setConvertMIME(false)` first; comes up when reading inbound mail or assembling a MIME reply in XPages.
 - **The Java-specific part** isn't the API (the methods are shared) — it's the two things Java developers most often miss: the `setConvertMIME` spelling and its session-level side effect (restore it when done), and that strong typing won't catch "the handle is invalid after save" — the code compiles whether or not that MIMEEntity is still valid.

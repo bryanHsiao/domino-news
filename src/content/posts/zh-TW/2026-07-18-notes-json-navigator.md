@@ -119,4 +119,4 @@ Print nav.Stringify()                            ' => {"variable1":"value1","cou
 
 ## 同類別在其他語言
 
-Domino API 裡**沒有直接對應物**，這點值得直說。`lotus.domino` 沒有 `JSONNavigator` 類別 — Java 開發者會拿標準函式庫（`com.google.gson`、`org.json`、或 `com.ibm.commons.util.io.json`）。SSJS/XPages 也沒有 `JSONNavigator` 物件；它用全域的 `fromJson()` / `toJson()` 輔助函式。所以這裡 `relatedJava` 與 `relatedSsjs` 留空 — `NotesJSONNavigator` 是 LotusScript 的便利、沒有 1:1 對映，這也是對慣常「LS 是窮親戚」框架的一個漂亮反轉：在 JSON 這塊，LotusScript 拿到了一個專門打造的原生 parser，另外兩個反而靠通用函式庫。（本文是 [JSON element/array/object 深度文](/domino-news/zh-TW/posts/notes-json-array-element-object)的姊妹篇。）
+Domino API 裡**沒有直接對應物**，這點值得直說。`lotus.domino` 沒有 `JSONNavigator` 類別 — Java 開發者會拿標準函式庫（`com.google.gson`、`org.json`、或 `com.ibm.commons.util.io.json`）。SSJS/XPages 也沒有 `JSONNavigator` 物件；它用全域的 `fromJson()` / `toJson()` 輔助函式。所以這裡 `relatedJava` 與 `relatedSsjs` 留空 — `NotesJSONNavigator` 是 LotusScript 的便利、沒有 1:1 對映，這也是對慣常「LS 是窮親戚」框架的一個漂亮反轉：在 JSON 這塊，LotusScript 拿到了一個專門打造的原生 parser，另外兩個反而靠通用函式庫。（本文是 [JSON element/array/object 深度文](/domino-news/posts/notes-json-array-element-object/)的姊妹篇。）

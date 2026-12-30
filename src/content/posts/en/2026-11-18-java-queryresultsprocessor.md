@@ -61,12 +61,12 @@ With sources and columns defined, execution goes two ways:
 - **referencename must be unique**: two sources under the same name in one processor, and later references won't line up.
 - **the results view expires**: executeToView's output vanishes after 24h by default; set a lifetime if you need it around, or recompute each time.
 - **cap it**: a cross-database merge over big databases can be heavy — use `setMaxEntries` / `setTimeoutSec` so a runaway query doesn't drag the server down.
-- QRP, the collections you feed it, and the DominoQuery are back-end handles — `recycle()` them when done; the discipline is in [the Java recycle blow-up piece](/domino-news/posts/java-recycle-memory/).
+- QRP, the collections you feed it, and the DominoQuery are back-end handles — `recycle()` them when done; the discipline is in [the Java recycle blow-up piece](/domino-news/en/posts/java-recycle-memory/).
 
 ## What about LotusScript and SSJS?
 
 The same `QueryResultsProcessor`:
 
-- **LotusScript**: `NotesQueryResultsProcessor`, with `AddCollection` / `AddColumn` / `ExecuteToView` / `ExecuteToJSON` — same behavior; the full usage is in [the NotesQueryResultsProcessor piece](/domino-news/posts/notes-query-results-processor/).
-- **SSJS / XPages**: there is **no** direct QueryResultsProcessor — like DQL, XPages has to run QRP through a Java bean (the DQL-in-XPages approach is in [DQL in production](/domino-news/posts/dql-production/)).
+- **LotusScript**: `NotesQueryResultsProcessor`, with `AddCollection` / `AddColumn` / `ExecuteToView` / `ExecuteToJSON` — same behavior; the full usage is in [the NotesQueryResultsProcessor piece](/domino-news/en/posts/notes-query-results-processor/).
+- **SSJS / XPages**: there is **no** direct QueryResultsProcessor — like DQL, XPages has to run QRP through a Java bean (the DQL-in-XPages approach is in [DQL in production](/domino-news/en/posts/dql-production/)).
 - **The Java-specific part**, beyond the API, is that this server-side cross-database merge is a natural fit to wrap as a reusable Java service — many collections in, JSON out to a front end — a useful piece when Domino is the data back end.

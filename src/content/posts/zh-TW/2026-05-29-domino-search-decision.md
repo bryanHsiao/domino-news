@@ -22,7 +22,7 @@ cover: "/covers/domino-search-decision.webp"
 coverStyle: "pencil-sketch"
 ---
 
-Domino 14 之後、文件搜尋有三條技術路徑：[FTSearch](/domino-news/zh-TW/posts/lotusscript-ftsearch) 走文字索引、[db.Search](/domino-news/zh-TW/posts/lotusscript-db-search) 走 `@Formula` 暴力掃描、[DQL](/domino-news/zh-TW/posts/dql-getting-started) 走結構化 query 計畫。三條都能把符合條件的文件抓出來、但效能模型、index 成本、適合的資料規模差幾個數量級 — 選對的省下幾小時 batch / 幾百毫秒 request、選錯的就算把 formula 寫到最簡 也救不回來。
+Domino 14 之後、文件搜尋有三條技術路徑：[FTSearch](/domino-news/posts/lotusscript-ftsearch/) 走文字索引、[db.Search](/domino-news/posts/lotusscript-db-search/) 走 `@Formula` 暴力掃描、[DQL](/domino-news/posts/dql-getting-started/) 走結構化 query 計畫。三條都能把符合條件的文件抓出來、但效能模型、index 成本、適合的資料規模差幾個數量級 — 選對的省下幾小時 batch / 幾百毫秒 request、選錯的就算把 formula 寫到最簡 也救不回來。
 
 哪一條適合手上的問題？「庫多大」「條件偏文字還是結構化」「查詢頻率」這三個問題的答案組合決定路徑。
 
@@ -32,7 +32,7 @@ Domino 14 之後、文件搜尋有三條技術路徑：[FTSearch](/domino-news/z
 
 ## 重點摘要
 
-- **Domino 14 之後有三條搜尋路徑**：[FTSearch](/domino-news/zh-TW/posts/lotusscript-ftsearch)（FT index）、[db.Search](/domino-news/zh-TW/posts/lotusscript-db-search)（@Formula 全掃）、[DQL](/domino-news/zh-TW/posts/dql-getting-started)（catalog + NIF + bulk readers）
+- **Domino 14 之後有三條搜尋路徑**：[FTSearch](/domino-news/posts/lotusscript-ftsearch/)（FT index）、[db.Search](/domino-news/posts/lotusscript-db-search/)（@Formula 全掃）、[DQL](/domino-news/posts/dql-getting-started/)（catalog + NIF + bulk readers）
 - **三者本質差異**：FTSearch 走文字索引（適合「找含某字的」）、db.Search 走逐文 evaluate（適合「條件複雜但庫小」）、DQL 走結構化 query plan（適合「庫大、條件需高效」）
 - **Domino 14 把 FTSearch 整合進 DQL** — 用 [`@FTSearch('query')` term](https://help.hcl-software.com/dom_designer/14.5.0/basic/dql_fulltextsearch.html) 在 DQL 裡寫全文條件、跟其他結構化 term 用 Boolean operator 串
 - **沒有「全勝」選項** — 三者各有強項弱項、選錯成本可能差幾個數量級
@@ -78,7 +78,7 @@ Domino 14 之後、文件搜尋有三條技術路徑：[FTSearch](/domino-news/z
 - **弱**：catalog 維護、有 Domino 12+ 版本門檻、某些 @function 不支援、調效能需要懂 explain plan
 - **甜蜜點**：高頻結構化查詢、REST API 後端、大型 NSF（百萬份文件等級）
 
-DQL 本身的細節在 [DQL 三部曲（入門 / 踩雷 / 上 production）](/domino-news/zh-TW/posts/dql-getting-started)有完整三篇深入、本文不重複。
+DQL 本身的細節在 [DQL 三部曲（入門 / 踩雷 / 上 production）](/domino-news/posts/dql-getting-started/)有完整三篇深入、本文不重複。
 
 ---
 
@@ -203,7 +203,7 @@ Set docs = db.Search( _
 有時候應該重新檢視「要不要 search」這個前提：
 
 - **如果是固定 key 查單筆** — 用 `db.GetDocumentByUNID()` 或 `view.GetDocumentByKey()`、別 search
-- **如果是 view 已經 sort / filter 好的列表** — 直接走 view navigator / view entry collection、`NotesViewNavigator` 那條更快（見 [NotesViewNavigator 文章](/domino-news/zh-TW/posts/notes-view-navigator)）
+- **如果是 view 已經 sort / filter 好的列表** — 直接走 view navigator / view entry collection、`NotesViewNavigator` 那條更快（見 [NotesViewNavigator 文章](/domino-news/posts/notes-view-navigator/)）
 - **如果是要走 REST API、又不是 Domino REST API** — 上層 wrap 一層 cache 可能比每次都 search 更務實
 
 Search 不是越用越好 — 每多一層 search 就是一次「掃 NoteID 集合」的成本。本系列三篇是「真的需要 search 時、怎麼選」的指南、不是「凡事都 search」的鼓勵。
@@ -212,15 +212,15 @@ Search 不是越用越好 — 每多一層 search 就是一次「掃 NoteID 集�
 
 ## 系列結語
 
-這套搜尋三部曲跟之前的 [DQL 三部曲](/domino-news/zh-TW/posts/dql-getting-started)放在一起、Domino 文件搜尋的 surface 就算完整覆蓋了：
+這套搜尋三部曲跟之前的 [DQL 三部曲](/domino-news/posts/dql-getting-started/)放在一起、Domino 文件搜尋的 surface 就算完整覆蓋了：
 
 | 系列 | 主題 |
 |---|---|
-| [Part 1: FTSearch](/domino-news/zh-TW/posts/lotusscript-ftsearch) | 文字索引的三層 API |
-| [Part 2: db.Search](/domino-news/zh-TW/posts/lotusscript-db-search) | @Formula 暴力搜尋 |
+| [Part 1: FTSearch](/domino-news/posts/lotusscript-ftsearch/) | 文字索引的三層 API |
+| [Part 2: db.Search](/domino-news/posts/lotusscript-db-search/) | @Formula 暴力搜尋 |
 | **Part 3: 三選一決策**（本篇）| 對比 + 決策樹 + DQL `@FTSearch` 整合 |
-| [DQL 入門](/domino-news/zh-TW/posts/dql-getting-started) | SQL-like query 語法 |
-| [DQL 踩雷](/domino-news/zh-TW/posts/dql-pitfalls) | 寫 query 時 6 個細節 |
-| [DQL Production](/domino-news/zh-TW/posts/dql-production) | catalog / permissions / `sessionAsSigner` |
+| [DQL 入門](/domino-news/posts/dql-getting-started/) | SQL-like query 語法 |
+| [DQL 踩雷](/domino-news/posts/dql-pitfalls/) | 寫 query 時 6 個細節 |
+| [DQL Production](/domino-news/posts/dql-production/) | catalog / permissions / `sessionAsSigner` |
 
 寫對的 search、效能差幾個數量級 — 選錯、就算優化 formula 也救不回來。本系列三篇加 DQL 三篇是把每條路的細節都攤開、實戰時依手上條件對表查就好。

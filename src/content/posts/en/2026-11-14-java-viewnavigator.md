@@ -45,7 +45,7 @@ The smaller the scope, the fewer entries to walk. Don't reach for `createViewNav
 
 This is the heart of it — the defaults aren't kind to a big view, and three places need a hand:
 
-**1. Set `IsAutoUpdate` to false.** The docs say auto-update will "degrade performance and may invalidate entries in the navigator." Meaning: if you're walking while someone else edits the view, the default auto-update not only slows you down, it can invalidate the entries you're holding. Turn it off before you walk, and call refresh yourself when you actually want fresh data. This is the same lesson as `setAutoUpdate(false)` in [the Java View piece](/domino-news/posts/java-view/).
+**1. Set `IsAutoUpdate` to false.** The docs say auto-update will "degrade performance and may invalidate entries in the navigator." Meaning: if you're walking while someone else edits the view, the default auto-update not only slows you down, it can invalidate the entries you're holding. Turn it off before you walk, and call refresh yourself when you actually want fresh data. This is the same lesson as `setAutoUpdate(false)` in [the Java View piece](/domino-news/en/posts/java-view/).
 
 **2. Set `CacheSize` for remote operations.** The docs say "ViewNavigator caches entries" and "You can set the cache size and should set it to try to minimize server access." When your Java reaches the server remotely (IIOP), the navigator caches entries; a larger CacheSize fetches more rows per trip and cuts the network round-trips. On a local agent running on the server this matters little; on a remote client it matters a lot.
 
@@ -78,12 +78,12 @@ while (entry != null) {
 nav.recycle();
 ```
 
-The full recycle discipline (why you grab next before recycling current) is in [the Java recycle blow-up piece](/domino-news/posts/java-recycle-memory/).
+The full recycle discipline (why you grab next before recycling current) is in [the Java recycle blow-up piece](/domino-news/en/posts/java-recycle-memory/).
 
 ## What about LotusScript and SSJS?
 
 The same `ViewNavigator`:
 
-- **LotusScript**: `NotesViewNavigator`, with the `CreateViewNav` family, `GetFirst` / `GetNext`, `CacheSize`, `AutoUpdate` — same behavior, no recycle; the full usage is in [the NotesViewNavigator piece](/domino-news/posts/notes-view-navigator/).
+- **LotusScript**: `NotesViewNavigator`, with the `CreateViewNav` family, `GetFirst` / `GetNext`, `CacheSize`, `AutoUpdate` — same behavior, no recycle; the full usage is in [the NotesViewNavigator piece](/domino-news/en/posts/notes-view-navigator/).
 - **SSJS / XPages**: `NotesViewNavigator`, same creation and walking; in XPages it's often used to control the expansion of hierarchical data yourself, with the request managing the lifecycle.
 - **The Java-specific part** isn't the API (the methods are shared) — it's that the `goto`-doesn't-create-a-`ViewEntry` distinction bites hardest in strongly-typed, hand-recycled Java: on a big view, reaching for `get` where `goto` would do means building a pile of objects you then have to recycle for nothing.

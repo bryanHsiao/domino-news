@@ -20,7 +20,7 @@ cover: "/covers/notes-dom-text-node.webp"
 coverStyle: "paper-craft"
 ---
 
-[上一篇](/domino-news/zh-TW/posts/notes-dom-document-node)講了在解析後的 DOM 裡四處走動 —— document、元素、node list。但元素多半只是骨架；*資料*在葉子上：標籤裡的文字、屬性的值、一段註解、一塊 CDATA。這些是承載內容的節點，而它們的 LotusScript 繫結有一個大到足以讓你第一次嘗試就壞掉的意外。
+[上一篇](/domino-news/posts/notes-dom-document-node/)講了在解析後的 DOM 裡四處走動 —— document、元素、node list。但元素多半只是骨架；*資料*在葉子上：標籤裡的文字、屬性的值、一段註解、一塊 CDATA。這些是承載內容的節點，而它們的 LotusScript 繫結有一個大到足以讓你第一次嘗試就壞掉的意外。
 
 如果你從 JavaScript 或 Java 過來，你會去找 `.data`、`.length`、`.name`、`.value` —— 它們一個都不存在。Domino 的 LotusScript DOM 是透過繼承來的 **`NodeValue`** 來讀字元內容、透過 **`AttributeName` / `AttributeValue`** 來讀屬性名稱與值。用 W3C 的名字，程式編不過。
 
@@ -102,7 +102,7 @@ Set tail = textNode.SplitText(5)
 
 `SplitText` 是 Text 獨有（並由 CDATASection 繼承）的方法 —— Comment 節點沒有它，因為把一段註解切成兩半在樹的語意上沒有意義。
 
-這是 Domino DOM 節點類別三篇系列的第二篇 —— [第一篇](/domino-news/zh-TW/posts/notes-dom-document-node)講導覽，[第三篇](/domino-news/zh-TW/posts/notes-dom-xmldecl-node)講 DTD/宣告層與 SAX 錯誤處理。
+這是 Domino DOM 節點類別三篇系列的第二篇 —— [第一篇](/domino-news/posts/notes-dom-document-node/)講導覽，[第三篇](/domino-news/posts/notes-dom-xmldecl-node/)講 DTD/宣告層與 SAX 錯誤處理。
 
 ## 同類別在其他語言
 

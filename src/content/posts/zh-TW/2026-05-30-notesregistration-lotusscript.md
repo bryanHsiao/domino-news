@@ -242,7 +242,7 @@ End Sub
 
 ### `RegisterNewUser` 不會自動加群組
 
-新使用者建好後、預設**只有 Person 文件**、沒有加進任何群組。要靠額外的 [`NotesACL`](/domino-news/zh-TW/posts/notes-acl-entry) 操作或目錄裡的群組維護程式碼補上。實務常見作法：註冊完馬上呼叫一段輔助函式把使用者加進預設群組（譬如 `AllEmployees` 跟部門群組）。
+新使用者建好後、預設**只有 Person 文件**、沒有加進任何群組。要靠額外的 [`NotesACL`](/domino-news/posts/notes-acl-entry/) 操作或目錄裡的群組維護程式碼補上。實務常見作法：註冊完馬上呼叫一段輔助函式把使用者加進預設群組（譬如 `AllEmployees` 跟部門群組）。
 
 ---
 
@@ -266,7 +266,7 @@ End Sub
 
 - 報到 → `RegisterNewUser`
 - 改名 / 換部門 → `Recertify`
-- 離職 → 改 Person 文件狀態 + 從群組移除（用 [`NotesACL`](/domino-news/zh-TW/posts/notes-acl-entry) / `NotesDocument` 改、不是這個 class 處理）
+- 離職 → 改 Person 文件狀態 + 從群組移除（用 [`NotesACL`](/domino-news/posts/notes-acl-entry/) / `NotesDocument` 改、不是這個 class 處理）
 - 留停 → 設 `Expiration` 屬性然後 `Recertify` 把 ID 改成短效期
 
 ---

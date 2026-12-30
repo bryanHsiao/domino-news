@@ -727,6 +727,15 @@ from *earlier, unrelated* questions.
 
 ## Recent fixes worth remembering
 
+- **Internal post links have exactly two shapes** (fixed 2026-12-30): zh
+  `/domino-news/posts/<slug>/`, en `/domino-news/en/posts/<slug>/`. Astro
+  doesn't rewrite body links, and two mistakes had piled up unnoticed —
+  110 zh links as `/domino-news/zh-TW/posts/<slug>` (404 live) and 124 en
+  links missing `/en/` (opened the Chinese page), plus one dead slug.
+  `npm run check:links` (`scripts/check-internal-links.ts`) now checks
+  format + slug existence across posts and `_pending/`; it runs on push via
+  `check-internal-links.yml`, deliberately not in `deploy.yml`.
+
 - **`_pending/` frontmatter is NOT validated by local `npm run build`.**
   Astro's content collection only reads `src/content/posts/`, so a broken
   frontmatter YAML in a staged `_pending/` file passes every local build —

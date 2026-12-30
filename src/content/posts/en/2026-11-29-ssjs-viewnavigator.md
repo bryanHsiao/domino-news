@@ -97,5 +97,5 @@ The typical tree-build logic: try `getChild`, if no child try `getNextSibling`, 
 The same `ViewNavigator`:
 
 - **LotusScript**: `NotesViewNavigator`, with `CreateViewNav` / `CreateViewNavFromCategory`, `GetNext` / `GotoNext`, `CacheSize` / `MaxLevel` — same "goto builds no entry", same "turn off the parent view's AutoUpdate."
-- **Java**: `ViewNavigator`, the same API plus recycle (recycle each entry when done); the full treatment is in [the Java ViewNavigator piece](/domino-news/posts/java-viewnavigator/).
+- **Java**: `ViewNavigator`, the same API plus recycle (recycle each entry when done); the full treatment is in [the Java ViewNavigator piece](/domino-news/en/posts/java-viewnavigator/).
 - **What's SSJS-specific** isn't the API (the methods are shared) — it's the setting: in XPages, views default to live, so `setAutoUpdate(false)` on a navigator's base is close to mandatory; and XPages doesn't need you to recycle each entry. "Turn off IsAutoUpdate" and "use goto for navigation-only" are what keep an XPages navigator from breaking and from crawling.

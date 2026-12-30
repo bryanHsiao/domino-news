@@ -57,7 +57,7 @@ Think of it as unwrapping a parcel: `NotesGPS` is the counter where you ask the 
 
 ## Step 1: Get NotesGPS from NotesSession
 
-`NotesGPS` isn't created with `New` — it's vended by `NotesSession`, the same factory-method pattern as all the `CreateXxx` calls covered in the earlier [`NotesSession`](/domino-news/posts/notes-session/) piece:
+`NotesGPS` isn't created with `New` — it's vended by `NotesSession`, the same factory-method pattern as all the `CreateXxx` calls covered in the earlier [`NotesSession`](/domino-news/en/posts/notes-session/) piece:
 
 ```lotusscript
 Dim session As New NotesSession
@@ -108,7 +108,7 @@ Set pos = gps.GetCurrentPosition()
 | `TimeStamp` | `NotesDateTime` (read) | When this position was measured |
 | `Update()` | method | "Requests the platform to update the current NotesGPSPosition" — re-measure into the same object |
 
-`TimeStamp` returns the familiar [`NotesDateTime`](/domino-news/posts/notes-datetime/), so you can compare it against other time fields on the document or compute an age. Its purpose is to judge whether a fix is still fresh enough — if you've been holding a `NotesGPSPosition` for a while, rather than re-running the whole chain you can call `pos.Update()` to refresh the same object in place.
+`TimeStamp` returns the familiar [`NotesDateTime`](/domino-news/en/posts/notes-datetime/), so you can compare it against other time fields on the document or compute an age. Its purpose is to judge whether a fix is still fresh enough — if you've been holding a `NotesGPSPosition` for a while, rather than re-running the whole chain you can call `pos.Update()` to refresh the same object in place.
 
 ## Step 3: Read the coordinates
 

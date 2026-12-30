@@ -38,7 +38,7 @@ You could assemble the HTML and stuff in the doclinks yourself — but Domino ha
 
 ## Creating it: feed it a collection
 
-`NotesNewsletter`'s input is a [`NotesDocumentCollection`](/domino-news/posts/notes-document-collection/) — however you assemble that collection is up to you (FTSearch, view selection, UnprocessedDocuments…):
+`NotesNewsletter`'s input is a [`NotesDocumentCollection`](/domino-news/en/posts/notes-document-collection/) — however you assemble that collection is up to you (FTSearch, view selection, UnprocessedDocuments…):
 
 ```lotusscript
 Dim newsletter As NotesNewsletter
@@ -68,7 +68,7 @@ If ( collection.Count > 0 ) Then
 End If
 ```
 
-The flow is clear: [`FTSearch`](/domino-news/posts/lotusscript-ftsearch/) gets the matching collection → [`FormatMsgWithDoclinks`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_FORMATMSGWITHDOCLINKS_METHOD.html) produces a document with doclinks → set it to the `Memo` form, give it a subject → `Send`. The recipient clicks a link in the email and jumps back to the source document.
+The flow is clear: [`FTSearch`](/domino-news/en/posts/lotusscript-ftsearch/) gets the matching collection → [`FormatMsgWithDoclinks`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_FORMATMSGWITHDOCLINKS_METHOD.html) produces a document with doclinks → set it to the `Memo` form, give it a subject → `Send`. The recipient clicks a link in the email and jumps back to the source document.
 
 ## FormatDocument: render one at a time
 

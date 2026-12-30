@@ -23,7 +23,7 @@ coverStyle: "collage"
 
 你想擋住使用者硬刪紀錄 —— 留一條稽核軌跡，或翻一個 `Deleted` 旗標、而不是真的把 note 移掉。於是你開始找地方掛鉤，而問題是 Notes client 裡的「刪除」不是單一路徑。使用者可以在任何 view 按 Delete 鍵、剪下一份文件、把它拖進垃圾桶、或從一個你沒守的 view 刪。守每個 view 的事件，代表要守全部、永遠，包含明年某人新加的那些。
 
-有一個 chokepoint 看得見每一條路：`NotesUIDatabase` 與它的 `QueryDocumentDelete` 事件。它在任何東西被標記刪除之前，整個資料庫觸發一次 —— 不管是哪個 view、哪個手勢觸發的。這是那個前端資料庫類別的實測報告：[`NotesUIView`](/domino-news/zh-TW/posts/notes-ui-view) 的姊妹，範圍是整個資料庫而不是單一 view，也是刪除與封存守衛的自然歸宿。
+有一個 chokepoint 看得見每一條路：`NotesUIDatabase` 與它的 `QueryDocumentDelete` 事件。它在任何東西被標記刪除之前，整個資料庫觸發一次 —— 不管是哪個 view、哪個手勢觸發的。這是那個前端資料庫類別的實測報告：[`NotesUIView`](/domino-news/posts/notes-ui-view/) 的姊妹，範圍是整個資料庫而不是單一 view，也是刪除與封存守衛的自然歸宿。
 
 ---
 
@@ -76,7 +76,7 @@ End Sub
 
 ## 那個姊妹，與那條邊界
 
-`NotesUIDatabase` 與 `NotesUIView` 是同一個想法的兩種範圍。[view 類別](/domino-news/zh-TW/posts/notes-ui-view)掌管選取與單一 view 的互動 ——「使用者反白了什麼、正在開什麼」。資料庫類別掌管整個資料庫的生命週期 ——「這裡面任何地方，有沒有東西正在被刪、被封存、被拖走」。當一個守衛必須不分畫面上是哪個 view 都成立時 —— 刪除就是教科書案例 —— 它屬於資料庫。當它是關於此刻使用者面前那幾列時，它屬於 view。
+`NotesUIDatabase` 與 `NotesUIView` 是同一個想法的兩種範圍。[view 類別](/domino-news/posts/notes-ui-view/)掌管選取與單一 view 的互動 ——「使用者反白了什麼、正在開什麼」。資料庫類別掌管整個資料庫的生命週期 ——「這裡面任何地方，有沒有東西正在被刪、被封存、被拖走」。當一個守衛必須不分畫面上是哪個 view 都成立時 —— 刪除就是教科書案例 —— 它屬於資料庫。當它是關於此刻使用者面前那幾列時，它屬於 view。
 
 兩者共用同一條硬邊界：它們需要一個執行中的 Notes client。web request 或 agent 裡沒有「目前的資料庫」，所以兩個類別在那裡都不存在，這樣建的刪除守衛只保護 client。如果同一批紀錄能從 web 碰到，那條路需要它自己的守衛 —— web agent 或 XPages 邏輯裡的一個後端檢查 —— 因為 `QueryDocumentDelete` 對它永遠不會觸發。
 
