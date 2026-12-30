@@ -96,3 +96,7 @@ updated: 2026-12-30
   - 來源改「第二版」後匯出、REPLACE_ELSE_CREATE＋預設 True 匯入複本 → 錯誤 4522，log id='7016' 中文訊息；複本文件維持第一版、NewCopyTest 文件數 1
   - 審查第 4 項推論證實 → 文章問題三改以 New Copy 為 4522 實務情境，UniversalID 手設改為附帶說明；實務建議加一條 New Copy 會 4522
   - 第一版程式 New NotesDatabase("", fname) 找本機而失敗，改 db.Server
+- 2026-12-30 第六輪（dxl-newreplica-test-6.lss，12.0.2 FP5，伺服器 LDAT05/TheNet）：File → Replication → New Replica（立即建立）
+  - 來源與新抄本 ReplicaID 皆 48258ED7004CD944；測試文件 UNID DA4117CE4512A49348258EDD00143037 在抄本裡存在（第一版，NoteID 952）
+  - 來源改第二版後匯出、REPLACE_ELSE_CREATE＋預設 True 匯入抄本 → 成功、匯入 1 筆、UNID 相同、NoteID 不變（原地取代）、Subject=第二版、文件數 1
+  - 補上先前缺口：「有同 UNID、Replica ID 相同 → 原地取代」原本只在同一個庫驗證，現在以獨立抄本檔案驗證；文章問題三 replica 段加一句實測

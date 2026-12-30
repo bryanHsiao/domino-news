@@ -141,7 +141,7 @@ If Not stream.Open(path, "UTF-8") Then ...
 
 既然目標庫沒有這份文件時一定換 UNID，要原地取代，目標庫裡就得**已經有**同 UNID 的文件。UNID 是系統產生的，平常沒辦法自己決定，所以目標庫會有同 UNID 的文件，主要是兩種情況：目標庫是來源的 replica，或是用 New Copy 連文件一起複製出來的庫。
 
-是 replica 的話，文件是抄寫過去的，UNID 跟來源一樣。這時用 `REPLACE_ELSE_CREATE` 匯入就會原地取代，`ReplicaRequiredForReplaceOrUpdate` 維持預設 `True` 就好。
+是 replica 的話，文件是抄寫過去的，UNID 跟來源一樣。這時用 `REPLACE_ELSE_CREATE` 匯入就會原地取代，`ReplicaRequiredForReplaceOrUpdate` 維持預設 `True` 就好。我用 File → Replication → New Replica 建了一個新抄本實測：匯入後文件的 UNID 和 NoteID 都沒變，內容換成新版，文件數還是 1。
 
 是 New Copy 的話就不一樣了。用 File → Application → New Copy、選「Application design and documents」複製出來的庫，實測文件保留了原本的 UNID，Replica ID 卻是新的，也就是「不是 replica、卻有同 UNID 的文件」。注意這跟 `CopyToDatabase` 不同：用它把文件複製到非 replica 的庫，文件會拿到新 UNID。（我一開始是在目標庫建文件、手動把 [UniversalID](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_UNIVERSALID_PROPERTY_DOC.html) 設成跟來源一樣來做這個情境，這個屬性可寫；後來用 New Copy 實測，結果相同。）
 
@@ -231,7 +231,7 @@ End Sub
 
 ## 附錄：測試環境與細節
 
-**測試環境**：Notes 12.0.2 FP5，繁中 Windows 64 位元；Notes 14.5.1 FP2，另一台 Windows 64 位元。前三輪測試在兩台上的結果逐項相同；第四、五輪（replica 目標、`CopyToDatabase`、New Copy）只在 12.0.2 上跑。測試字串是「繁體中文測試 許功蓋」和韓文「한글 테스트」。
+**測試環境**：Notes 12.0.2 FP5，繁中 Windows 64 位元；Notes 14.5.1 FP2，另一台 Windows 64 位元。前三輪測試在兩台上的結果逐項相同；第四到六輪（replica 目標、`CopyToDatabase`、New Copy、New Replica）只在 12.0.2 上跑。測試字串是「繁體中文測試 許功蓋」和韓文「한글 테스트」。
 
 **檔案大小**：同一份 DXL，`Print #` 沒指定 Charset 寫出 660 bytes，`NotesStream` UTF-8 寫出 677 bytes，`Print #` 加 UTF-8 寫出 679 bytes。差距算得出來：9 個中文字在 Big5 每字 2 bytes、UTF-8 每字 3 bytes，差 9；5 個韓文字在 UTF-8 每字 3 bytes、沒指定 Charset 的檔案裡每字只剩 1 byte，差 10；`Print #` 結尾多寫一組換行，加 2。9 + 10 − 2 = 17。韓文每字剩 1 byte 是從大小推算的。三個檔案開頭都沒有 BOM。
 
