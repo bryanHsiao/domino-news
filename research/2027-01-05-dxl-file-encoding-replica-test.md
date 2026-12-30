@@ -1,0 +1,75 @@
+---
+slug: dxl-file-encoding-replica-test
+title: "DXL 存成檔案再匯入別的庫：檔案要用 UTF-8 寫，取代要看 replica ID（Notes 12.0.2／14.5.1 實測）"
+lang: zh-TW · en
+pubDate: 2027-01-05T07:30:00+08:00
+tags: ["LotusScript", "Migration", "Tutorial"]
+status: staged
+requester: 使用者（讀 IT Precinct 文後要求「獨立寫一篇帶有驗證的」）
+author_model: Opus 5.5
+review_model: Opus 5.5（general-purpose 獨立 fact-check subagent，未參與寫作）
+review_result: 獨立 fact-check VERDICT：ISSUES（11 項 minor/nit，已處理）；humanizer 自審
+created: 2026-12-30
+updated: 2026-12-30
+---
+
+# Research trail — dxl-file-encoding-replica-test (2026-12-30)
+
+**Topic**: DXL 匯出成檔案、匯入別的庫的兩個前提，以使用者 client 實測佐證：(1) 寫檔編碼（Print # 不指定 Charset → 平台 code page）；(2) REPLACE 需同 replica（ReplicaRequiredForReplaceOrUpdate / 4522）。附 stale handle 實測。起點是 IT Precinct 文；也補上舊文 dxl-round-trip-pitfalls 沒寫的 replica 前提。
+
+## 研究來源
+
+- **NotebookLM**：LS notebook https://notebooklm.google.com/notebook/bb543ae4-7f16-4048-aee2-93d31543543e ｜ 問句存於 session scratchpad（nblm-dxl-enc.txt：DXL 匯出寫檔編碼、Open Charset、NotesStream charset、匯入器如何判斷輸入編碼、ReplicaRequiredForReplaceOrUpdate 行為）｜ ⚠️ 答非所問（回了陣列刪除的內容，疑似腳本抓到前一題答案或 chat 污染，未清除，依規定清除前須先問使用者）→ 改走官方頁。
+- **官方頁（curl 驗證非 404，逐字取引述）**：
+  - LSAZ_OPEN_STATEMENT.html — Charset 未指定用 platform code page、BOM 例外（逐字引用）
+  - H_OPEN_METHOD_STREAM.html — charset$ 預設 "System"、檔案不存在會建立
+  - H_WRITETEXT_METHOD_STREAM.html — 只有 Unicode/UTF-16/UTF-16BE/UTF-16LE 寫 BOM
+  - H_CHARSET_PROPERTY_STREAM.html — 新 stream 的 Charset 是 Unicode（未入文）
+  - H_IMPORT_METHOD_IMPORTER.html — 已讀寫過的檔案 stream 要關掉重開才能當輸入
+  - H_EXPORT_METHOD_EXPORTER.html — Export 回傳 String
+  - H_REPLICAREQUIREDFORREPLACEORUPDATE_PROPERTY_IMPORTER.html — 預設 True、4522 與 log 訊息（逐字）
+  - H_DOCUMENTIMPORTOPTION_PROPERTY_IMPORTER.html — 相符＝replica ID＋UNID（逐字）
+  - H_UNIVERSALID_PROPERTY_DOC.html — Read-write（測試用來預放同 UNID 文件）
+  - H_TRUNCATE_METHOD_STREAM.html — 範例用 Truncate，確認存在
+  - H_REPLICAREQUIREDFORREPLACEORUPDATE_PROPERTY_IMPORTER_JAVA.html — Java get/set，預設 true
+  - reference/r_domino_DxlImporter_ReplicaRequiredForReplaceOrUpdate.html — SSJS 屬性
+  - https://www.w3.org/TR/xml/ 4.3.3 — 非 UTF-8/16 須有 encoding 宣告（逐字）
+  - H_OUTPUTXMLDECL_PROPERTY_EXPORTER.html → 404，未使用
+- **實測（使用者 client：Notes 12.0.2 FP5、Windows 64、繁中）**：
+  - 第一輪 dxl-encoding-replica-test.lss：DXL 開頭 `<?xml version='1.0'?>`（無 encoding）；檔案 A=660 B=677 C=679；開頭位元組皆 3C 3F 78；A 兩種讀法中韓皆錯，B/C 兩種讀法皆正確；CREATE 同庫 UNID 換新；R1（空目標 True）、R2（空目標 False）皆成功且新 UNID；R3/R4 前提不成立（目標無同 UNID）。
+  - 第二輪 dxl-replica-test-2.lss：預放同 UNID 成功；P1 非 replica True → 4522，log id 7016 中文訊息，文件維持舊版；P2 False → 原地取代、UNID 同、Subject 第二版、數量 1；P3 同庫 True → 原地取代、NoteID 不變，但讀回 Subject 為第二版（疑 stale handle）。
+  - 第三輪 dxl-stale-handle-test-3.lss：S1 仍持有 src → GetDocumentByUNID 回傳同一 src 物件、讀到第二版，GetDocumentByID 也是第二版；S2 先 Delete src → 兩者皆第一版。證實 P3 讀值是 stale handle。
+  - 14.5.1 FP2（Windows/64，使用者另一台 client）三支全部重跑：結果與 12.0.2 FP5 逐項相同（A=660 B=677 C=679、開頭 3C 3F 78、編碼矩陣、CREATE 換 UNID、R1–R4、P1 4522/id 7016、P2 原地取代、P3 NoteID 不變、S1/S2）。來源 ReplicaID 相同（同一測試庫）。A 檔大小相同 → 推斷寫檔同為 CP950，即繁中 Windows（使用者未明確回覆系統語言）。
+  - 副產品：變數取名 `imp` 編譯失敗 "Unexpected: Imp; Expected: Identifier"（Imp 為運算子）。
+- **推論（文中已標明）**：A 檔韓文每字 1 byte 為大小推算；匯入器為何不受 stream charset 影響（B 用預設也正確）未見文件。
+- **矛盾檢查**：實測與官方一致（4522 只在 replica 不符且有相符 UNID 時出現，與「相符＝replica＋UNID」定義吻合）。舊文 dxl-round-trip-pitfalls 的 REPLACE 範例未提 replica 前提，本文補充並連回，舊文未改。
+
+## 獨立審查 (review)
+
+- reviewer 模型：Opus 5.5（general-purpose subagent，WebFetch 重抓全部 HCL 14.5.1 頁、W3C XML、IT Precinct 文、LSAZ_CALL_STATEMENT）
+- VERDICT：ISSUES（已修）
+- 抓到的問題：(1)「哪種 charset 都救不回來」講過頭（中文位元組仍在，只測了兩種讀法）→ 改「預設或 UTF-8 開都一樣、韓文寫檔時就丟了」；(2) 註解中 B 寫法 `st.Open(path, "UTF-8")` 無 Call 帶括號多參數會編譯失敗 → 加 Call；(3) 14.5.1 那台系統語言是推斷（GBK 也會得到 660）→ 改寫成「另一台 Windows client、結果逐項相同」；(4)「NoteID 也拿到同一物件」未證實 → 改為 UNID 是同一物件、NoteID 讀到舊值；(5)「英文環境不會出事」只在純 ASCII 成立 → 改；(6) SSJS 寫成小寫屬性 → 改 setReplicaRequiredForReplaceOrUpdate(flag)；(7) 官方 4522 句沒提同 UNID → 引述後補說明；(8) WriteText BOM 少「空檔案」條件 → 補；(9) P3 匯入哪一版 → 表格註明第一版 DXL；(10) stale handle 在地化；(11) sidecar 標題與日誌未更新 → 補。
+- 另採納：IT Precinct 範例設了 ReplicaRequiredForReplaceOrUpdate = False 未說明 → 開頭補一句。
+- 確認無誤：所有官方引述逐字、Open Charset 語法、EOL_NONE 使 9+10−2=17 與 C=B+2 自洽、常數名、Truncate、程式碼其餘部分、實測描述與 sidecar 一致、站內 slug。
+
+## 查證 checklist
+
+- [x] NotebookLM → 失敗，改官方頁（原因見上）
+- [x] 交叉驗證無矛盾
+- [x] 所有 URL 非 404
+- [x] inline-link diversity（每語言 11 條，單一 URL 最高 9%）
+- [x] build 通過
+- [x] humanizer-zh-tw
+- [x] 獨立審查
+
+## 標題候選
+
+- [汰除] 問題先行：`DXL 匯出再匯入，中文為什麼變亂碼？` — 只涵蓋一半（replica 沒進標題）
+- [汰除] 驚嚇式：`DXL 搬資料的兩個坑` — 「坑」偏誇張，且不說明是什麼
+- [選定] 條件先行：`DXL 存成檔案再匯入別的庫：檔案要用 UTF-8 寫，取代要看 replica ID（Notes 12.0.2／14.5.1 實測）` — 兩個前提直接寫出、標明實測版本
+
+## 異動日誌
+
+- 2026-12-30 讀 IT Precinct 文比較、使用者要求獨立實測文；官方頁研究；寫三支測試 agent，使用者在 12.0.2 FP5 跑三輪；zh/en 草稿、sidecar（Opus 5.5）
+- 2026-12-30 使用者在 14.5.1 FP2 client 重跑三支，結果逐項相同，補進文章與標題
+- 2026-12-30 獨立審查 ISSUES 11 項→全部處理；build 驗證；進 _pending
