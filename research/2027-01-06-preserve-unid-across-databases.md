@@ -109,7 +109,31 @@ updated: 2026-12-30
 【C2 改既有文件 UNID：前綴全 0】錯誤（存檔）4000 Notes 錯誤: (NSFNoteUpdate: 0 OID field!)，文件數 3 → 3
 ```
 
-→ A1–A3、B、C1、C2 六項跟 12.0.2 FP5 的結果逐項一致。第七輪（M1–M3、L1）沒在 14.5.1 重跑。
+→ A1–A3、B、C1、C2 六項跟 12.0.2 FP5 的結果逐項一致。
+
+### 第七輪 14.5.1 重跑（同一支 unid-copy-test-7.lss，Notes 14.5.1 FP2）
+
+```
+來源 ReplicaID 48258ED7004CD944
+父文件 Created 2026-12-30 16:24:18，附件 unidtest_162419.txt
+回覆 doclink：DbReplicaID ＝來源庫，DocUnID A2526E804A0C966348258EDD002E2BE6
+【M1 CopyToDatabase】目標文件數 2；父文件 UNID 不同；回覆 UNID 不同
+  父文件 Subject=父文件，Created 2026-12-30 16:24:18（來源 16:24:18），附件 unidtest_162419.txt
+  回覆的 $REF 指向的父文件：找得到，Subject=父文件
+  回覆 doclink：DbReplicaID ＝來源庫，DocUnID A2526E804A0C966348258EDD002E2BE6
+【M2 CopyAllItems + 設 UniversalID】目標文件數 2；父文件 UNID 相同；回覆 UNID 相同
+  父文件 Subject=父文件，Created 2026-12-30 16:24:18（來源 16:24:18），附件 unidtest_162419.txt
+  回覆的 $REF 指向的父文件：找得到，Subject=父文件
+  回覆 doclink：DbReplicaID ＝來源庫，DocUnID A2526E804A0C966348258EDD002E2BE6
+【M3 同 UNID 空殼 + DXL 取代】匯入前空殼文件數 2；目標文件數 2；父文件 UNID 相同；回覆 UNID 相同
+  父文件 Subject=父文件，Created 2026-12-30 16:24:18（來源 16:24:18），附件 unidtest_162419.txt
+  回覆的 $REF 指向的父文件：找得到，Subject=父文件
+  回覆 doclink：DbReplicaID 48258EDD002E2F91，DocUnID A2526E804A0C966348258EDD002E2BE6
+【L1 同一個庫存第二份同 UNID 文件】錯誤 4000 Notes 錯誤: 資料庫已含有此 ID (UNID) 的文件，文件數 2 → 2
+【L2 改既有文件的 UNID】錯誤 4000 Notes 錯誤: (NSFNoteUpdate: 0 OID field!)（第 13 行）
+```
+
+→ M1–M3、L1 跟 12.0.2 FP5 一致；L2 一樣是全 0 前半測試值造成（第八輪 C1/C2 已在 14.5.1 釐清）。至此兩輪測試在 12.0.2 FP5、14.5.1 FP2 都跑過。
 
 ### 判讀
 
@@ -126,7 +150,7 @@ updated: 2026-12-30
 - 批次程式整支（CopyKeepUnid 每行測過、HasUnid 的 4091 依官方頁；整支沒跑）
 - 指向其他資料庫的 doclink 在 DXL 匯入時會不會被改
 - Java／SSJS（只在 LotusScript 測）
-- 14.5.1：第八輪已在 14.5.1 FP2 重跑、一致；第七輪（三種做法比較、L1 重複 UNID）仍只在 12.0.2 FP5
+- （14.5.1 已補：第七、八輪都在 14.5.1 FP2 重跑、結果一致，此項移除）
 
 ## 獨立審查 (review)
 
@@ -165,3 +189,4 @@ updated: 2026-12-30
 - 2026-12-30 初稿（zh + en），第七、八輪實測後撰寫。
 - 2026-12-30 套用獨立審查 10 項；1/5 文的 UniversalID 段落加上本篇續篇連結。
 - 2026-12-30 第八輪在 Notes 14.5.1 FP2 重跑，結果一致；正文「做法二」加一句、附錄環境改寫為兩輪各在哪個版本跑。
+- 2026-12-30 第七輪也在 14.5.1 FP2 重跑，結果一致；description、開頭、做法二、附錄改為「12.0.2 和 14.5.1 都測過」。

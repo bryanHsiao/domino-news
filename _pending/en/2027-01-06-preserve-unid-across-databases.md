@@ -1,6 +1,6 @@
 ---
 title: "Moving Notes documents to another database: how do you keep their original UNIDs?"
-description: "External systems, web URLs and other databases all hold on to a document's UNID, yet CopyToDatabase gives every copy a new one. I tested three ways to move documents on Notes 12.0.2: CopyToDatabase, CopyAllItems with UniversalID set before the first save, and a same-UNID placeholder replaced via DXL. The comparison covers UNIDs, parent-response links, attachments, creation dates and doclinks, plus the limits you hit when a migration is re-run."
+description: "External systems, web URLs and other databases all hold on to a document's UNID, yet CopyToDatabase gives every copy a new one. I tested three ways to move documents on Notes 12.0.2 and 14.5.1: CopyToDatabase, CopyAllItems with UniversalID set before the first save, and a same-UNID placeholder replaced via DXL. The comparison covers UNIDs, parent-response links, attachments, creation dates and doclinks, plus the limits you hit when a migration is re-run."
 pubDate: 2027-01-06T07:30:00+08:00
 lang: en
 slug: preserve-unid-across-databases
@@ -31,7 +31,7 @@ You need to move a batch of closed requests from database A into an archive. The
 
 `CopyToDatabase` does the move in a few lines and finishes without an error. But every document in the archive now has a new UNID, and everything that stored the old ones stops matching.
 
-What a UNID is, and how it differs from a NoteID, is covered in [NoteID, UNID, @DocumentUniqueID: What Actually Separates Domino's Three Document IDs](/domino-news/en/posts/notes-document-ids/). Why a DXL move also changes the UNID is in [Moving Notes documents with DXL: why did the Chinese text break and the UNID change?](/domino-news/en/posts/dxl-file-encoding-replica-test/). This piece answers the next question: **when you move only some documents, how do you keep their UNIDs?** I ran three approaches on Notes 12.0.2; the results are below.
+What a UNID is, and how it differs from a NoteID, is covered in [NoteID, UNID, @DocumentUniqueID: What Actually Separates Domino's Three Document IDs](/domino-news/en/posts/notes-document-ids/). Why a DXL move also changes the UNID is in [Moving Notes documents with DXL: why did the Chinese text break and the UNID change?](/domino-news/en/posts/dxl-file-encoding-replica-test/). This piece answers the next question: **when you move only some documents, how do you keep their UNIDs?** I ran three approaches on Notes 12.0.2 and again on 14.5.1, with the same results; they're below.
 
 ---
 
@@ -160,7 +160,7 @@ The [`CopyToDatabase`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H
 - **Doclinks in the body are not rewritten.** They still point at the source database and the parent's old UNID.
 - **Copying the same document into the same database a second time yields a completely different UNID** (both halves change). There's no error; the target simply gets a duplicate. A migration built on `CopyToDatabase` creates duplicates when re-run.
 
-I reran this section's tests on Notes 14.5.1 FP2 and got the same pattern: on the first copy the first half changes and the second half stays, `$REF` is rewritten to match, the creation date is unchanged, and a second copy changes both halves.
+The UNIDs above come from 12.0.2. Rerunning on 14.5.1 gave different values but the same pattern.
 
 ---
 
@@ -204,7 +204,7 @@ One smaller point: when changing an existing document's UNID, a new value whose 
 
 ## Appendix: how the tests were run
 
-**Environment**: Notes 12.0.2 FP5 on Traditional Chinese Windows 64-bit. The tests ran in two rounds. The first compared the three methods and tried saving a second document with the same UNID in one database; it ran on 12.0.2 only. The second looked at how `CopyToDatabase` changes UNIDs, doclinks after a DXL import, and changing an existing document's UNID; it ran once on 12.0.2 FP5 and once on 14.5.1 FP2, with the same results.
+**Environment**: Notes 12.0.2 FP5 on Traditional Chinese Windows 64-bit, and Notes 14.5.1 FP2 on a second 64-bit Windows machine. The tests ran in two rounds. The first compared the three methods and tried saving a second document with the same UNID in one database. The second looked at how `CopyToDatabase` changes UNIDs, doclinks after a DXL import, and changing an existing document's UNID. Both rounds ran once on each version, with the same results.
 
 **Test data**: a parent document in the test database (`Subject`, a rich text body, one attachment) and a response (created with `MakeResponse`, its body holding a doclink back to the parent made with `AppendDocLink`). The moves started a few seconds later so any change to `Created` would show.
 

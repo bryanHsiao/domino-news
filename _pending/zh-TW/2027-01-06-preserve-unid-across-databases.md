@@ -1,6 +1,6 @@
 ---
 title: "把 Notes 文件搬到另一個資料庫，怎麼保留原本的 UNID？"
-description: "外部系統、網頁網址、別的資料庫都記著文件的 UNID，可是用 CopyToDatabase 搬過去，UNID 就全換了。這篇在 Notes 12.0.2 上實測三種搬法：CopyToDatabase、CopyAllItems 加上存檔前設 UniversalID、先放同 UNID 空殼再用 DXL 取代，比較 UNID、父子關係、附件、建立時間和 doclink 的結果，也補上重跑搬移時會撞到的限制。"
+description: "外部系統、網頁網址、別的資料庫都記著文件的 UNID，可是用 CopyToDatabase 搬過去，UNID 就全換了。這篇在 Notes 12.0.2 和 14.5.1 上實測三種搬法：CopyToDatabase、CopyAllItems 加上存檔前設 UniversalID、先放同 UNID 空殼再用 DXL 取代，比較 UNID、父子關係、附件、建立時間和 doclink 的結果，也補上重跑搬移時會撞到的限制。"
 pubDate: 2027-01-06T07:30:00+08:00
 lang: zh-TW
 slug: preserve-unid-across-databases
@@ -31,7 +31,7 @@ relatedSsjs: ["NotesDocument"]
 
 用 `CopyToDatabase` 搬過去，程式很短，跑完也沒報錯。可是封存庫裡每份文件的 UNID 都換了，那些記著舊 UNID 的地方全部對不上。
 
-UNID 是什麼、跟 NoteID 差在哪，〈[NoteID、UNID、@DocumentUniqueID：Domino 文件的三個 ID 到底差在哪](/domino-news/posts/notes-document-ids/)〉講過了；用 DXL 搬為什麼也會換 UNID，見〈[用 DXL 搬 Notes 文件，為什麼中文變亂碼、UNID 也換了？](/domino-news/posts/dxl-file-encoding-replica-test/)〉。這篇回答下一個問題：**只搬一部分文件，又要保留 UNID，該怎麼做？** 我在 Notes 12.0.2 上把三種做法各跑了一遍，結果整理在下面。
+UNID 是什麼、跟 NoteID 差在哪，〈[NoteID、UNID、@DocumentUniqueID：Domino 文件的三個 ID 到底差在哪](/domino-news/posts/notes-document-ids/)〉講過了；用 DXL 搬為什麼也會換 UNID，見〈[用 DXL 搬 Notes 文件，為什麼中文變亂碼、UNID 也換了？](/domino-news/posts/dxl-file-encoding-replica-test/)〉。這篇回答下一個問題：**只搬一部分文件，又要保留 UNID，該怎麼做？** 我在 Notes 12.0.2 和 14.5.1 上把三種做法各跑了一遍，兩個版本結果一樣，整理在下面。
 
 ---
 
@@ -160,7 +160,7 @@ End Sub
 - **內文的 doclink 沒有改寫**，還是指向來源庫和父文件的舊 UNID。
 - **同一份文件再複製到同一個庫一次，會拿到完全不同的 UNID**（前後半都變），不報錯，目標庫就多一份重複的文件。所以用 `CopyToDatabase` 寫的搬移程式，重跑會產生重複文件。
 
-這一節的測試我在 Notes 14.5.1 FP2 上也重跑了一次，規律都一樣：第一次複製時前半換、後半留，`$REF` 跟著改寫，建立時間不變，第二次複製前後半都換。
+上面的 UNID 是在 12.0.2 上測得的。在 14.5.1 上重跑，數值不同，規律一樣。
 
 ---
 
@@ -204,7 +204,7 @@ Call dxi.Import(exporter.Export(doc), dstDb)
 
 ## 附錄：測試怎麼做
 
-**環境**：Notes 12.0.2 FP5，繁中 Windows 64 位元。測試分兩輪：第一輪比較三種做法，並測同一個庫存第二份同 UNID 會怎樣，只在 12.0.2 上跑；第二輪看 `CopyToDatabase` 怎麼換 UNID、DXL 匯入後的 doclink、改既有文件的 UNID，在 12.0.2 FP5 和 14.5.1 FP2 上各跑一次，結果一致。
+**環境**：Notes 12.0.2 FP5，繁中 Windows 64 位元；Notes 14.5.1 FP2，另一台 Windows 64 位元。測試分兩輪：第一輪比較三種做法，並測同一個庫存第二份同 UNID 會怎樣；第二輪看 `CopyToDatabase` 怎麼換 UNID、DXL 匯入後的 doclink、改既有文件的 UNID。兩輪在兩個版本上各跑一次，結果一致。
 
 **測試資料**：在測試庫建一份父文件（`Subject`、rich text 內文、一個附件）和一份回覆文件（用 `MakeResponse` 建立，內文用 `AppendDocLink` 放一個連回父文件的 doclink）。等幾秒再開始搬，這樣才看得出 `Created` 有沒有變。
 
