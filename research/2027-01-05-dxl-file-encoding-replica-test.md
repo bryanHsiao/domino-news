@@ -100,3 +100,10 @@ updated: 2026-12-30
   - 來源與新抄本 ReplicaID 皆 48258ED7004CD944；測試文件 UNID DA4117CE4512A49348258EDD00143037 在抄本裡存在（第一版，NoteID 952）
   - 來源改第二版後匯出、REPLACE_ELSE_CREATE＋預設 True 匯入抄本 → 成功、匯入 1 筆、UNID 相同、NoteID 不變（原地取代）、Subject=第二版、文件數 1
   - 補上先前缺口：「有同 UNID、Replica ID 相同 → 原地取代」原本只在同一個庫驗證，現在以獨立抄本檔案驗證；文章問題三 replica 段加一句實測
+- 2026-12-30 讀者視角審查（peer session「評估在寫作流程加入讀者視角審查」，冷讀者 subagent 只讀 zh 正文、6 題問卷）：需改，主要 3／次要 7。依使用者同意全數處理：
+  - 主要：缺「該怎麼辦」→ 新增〈回到開頭：UNID 要保留怎麼辦？〉：新庫保不住 UNID；要保留就先建 New Replica／New Copy；不保留就用 ImportDxlToDb 回傳 NoteID 寫 OrigUNID 對照欄位；手動設 UniversalID 表態「技術可行、不建議當正式做法」（使用者同意此立場）
+  - 主要：「replica 卻沒有這份文件」補測法說明（replica 先建好、之後才在來源新增、未抄寫）
+  - 主要：問題三改「關鍵在 B 有沒有同 UNID」→ 表格（只留「有同 UNID」3 列，去掉與問題二重複的列）→ New Replica／New Copy 實測佐證；官方句推敲與手設 UniversalID 括號移附錄
+  - 次要：摘要拆 4 點；ReplaceDbProperties／OutputDOCTYPE 補註（已核對官方頁：ReplaceDbProperties False 為預設＝保留目標庫屬性；OutputDOCTYPE False＝不輸出 !DOCTYPE）；id='7016' 說明；補充段去掉測試變數名 src；附錄不再用「輪」改情境名稱；Imp 坑移到修正程式旁；補批次迴圈（標明未另行實測）
+  - 修正程式 ImportDxlToDb 改 Function 回傳 GetFirstImportedNoteID（測試 agent 已實際用過此方法；H_GETFIRSTIMPORTEDNOTEID_METHOD_IMPORTER.html 404，未引用）
+  - 本輪未重跑獨立事實審查：新增的事實主張（ReplaceDbProperties、OutputDOCTYPE）已直接核對官方頁，其餘為重排與既有實測

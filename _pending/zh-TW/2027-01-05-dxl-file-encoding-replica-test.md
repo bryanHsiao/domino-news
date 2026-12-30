@@ -40,8 +40,9 @@ IT Precinct 有一篇 DXL 搬文件的教學 [Automating Document Migration in H
 ## 重點摘要
 
 - 寫 DXL 檔時沒指定編碼，中文會變亂碼。加上 `Charset = "UTF-8"` 就好。
-- 目標庫裡沒有這份文件時，匯入的文件一律拿到新的 UNID，就算目標是 replica、就算把 `ReplicaRequiredForReplaceOrUpdate` 設成 `False` 也一樣。所以同一份 DXL 對同一個庫匯兩次，會變成兩份。
-- 要原地取代，目標庫裡得已經有同一個 UNID 的文件，通常是目標庫是來源的 replica，這時用 `REPLACE_ELSE_CREATE`、`ReplicaRequiredForReplaceOrUpdate` 維持預設，就能原地取代。`ReplicaRequiredForReplaceOrUpdate` 只管「不是 replica 卻有同 UNID」的庫，例如用 New Copy 連文件一起複製出來的庫：`True` 報錯 4522，`False` 直接蓋過去。
+- B 是全新的庫時，DXL 匯入保不住 UNID：匯入的文件一律拿到新的 UNID，把 `ReplicaRequiredForReplaceOrUpdate` 設成 `False` 也一樣。同一份 DXL 匯兩次，就會變成兩份。
+- 要原地取代，B 庫裡得已經有同 UNID 的文件，例如 B 是 A 的 replica。這時用 `REPLACE_ELSE_CREATE` 匯入就行。
+- B 如果是用 New Copy 連文件一起複製出來的（UNID 相同、Replica ID 不同），匯入會報錯 4522。確定要蓋掉，才設 `ReplicaRequiredForReplaceOrUpdate = False`。
 
 ---
 
@@ -70,7 +71,7 @@ importer.ReplicaRequiredForReplaceOrUpdate = False
 Call importer.Import(stream, db)
 ```
 
-這是示範用的程式，路徑寫死、只處理一份文件，用來說明概念沒問題。問題出在兩個它沒講的地方：檔案用什麼編碼寫，以及 `ReplicaRequiredForReplaceOrUpdate = False` 這行到底做了什麼。
+`ReplaceDbProperties = False` 是不拿 DXL 裡的資料庫屬性（標題等）去改目標庫，這也是預設值。這是示範用的程式，路徑寫死、只處理一份文件，用來說明概念沒問題。問題出在兩個它沒講的地方：檔案用什麼編碼寫，以及 `ReplicaRequiredForReplaceOrUpdate = False` 這行到底做了什麼。
 
 ## 問題一：中文為什麼變成亂碼？
 
@@ -121,13 +122,13 @@ If Not stream.Open(path, "UTF-8") Then ...
 
 後兩個設定容易混在一起。IT Precinct 的範例設了 `ReplicaRequiredForReplaceOrUpdate = False`，但沒有設 `DocumentImportOption`，所以匯入模式還是預設的「新增」。[DocumentImportOption](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_DOCUMENTIMPORTOPTION_PROPERTY_IMPORTER.html) 的預設是 `DXLIMPORTOPTION_CREATE`，新增的文件會拿到新的 UNID。這是第一個 UNID 換掉的原因。
 
-原篇也提到，想取代既有文件要改成 `DXLIMPORTOPTION_REPLACE_ELSE_CREATE`。所以我接著測：改成取代模式，目標庫裡還沒有這份文件時，UNID 會不會保留？
+原篇也提到，想取代既有文件要改成 `DXLIMPORTOPTION_REPLACE_ELSE_CREATE`。所以我接著測：改成取代模式，目標庫裡還沒有這份文件時，UNID 會不會保留？第三列的 replica 是在來源新增這份文件之前就建好的，之後也沒有抄寫，所以文件還沒到 replica 裡。
 
 | 目標庫 | 設定 | 結果 |
 |---|---|---|
 | 剛建好的空庫（不是 replica） | `REPLACE_ELSE_CREATE` ＋ 預設 `True` | 新增一份，UNID 是新的 |
 | 剛建好的空庫（不是 replica） | `REPLACE_ELSE_CREATE` ＋ `False` | 新增一份，UNID 還是新的 |
-| A 庫的 replica（Replica ID 相同） | `REPLACE_ELSE_CREATE` ＋ 預設 `True` | 新增一份，UNID 還是新的 |
+| A 庫的 replica，但還沒有這份文件 | `REPLACE_ELSE_CREATE` ＋ 預設 `True` | 新增一份，UNID 還是新的 |
 
 連 replica 都換了新 UNID。只要匯入器走的是「新增」這條路，文件就會拿到新的 UNID。
 
@@ -139,40 +140,34 @@ If Not stream.Open(path, "UTF-8") Then ...
 
 ## 問題三：什麼時候才會原地取代？4522 又是怎麼來的？
 
-既然目標庫沒有這份文件時一定換 UNID，要原地取代，目標庫裡就得**已經有**同 UNID 的文件。UNID 是系統產生的，平常沒辦法自己決定，所以目標庫會有同 UNID 的文件，主要是兩種情況：目標庫是來源的 replica，或是用 New Copy 連文件一起複製出來的庫。
+關鍵在 B 庫裡有沒有同 UNID 的文件。沒有的話，就是問題二的情況，一律新增、換新 UNID。有的話，結果看兩邊的 Replica ID 和 `ReplicaRequiredForReplaceOrUpdate`。用一張請假單舉例，假設它的 UNID 簡寫為 `ABC123`，B 庫裡已經有 `ABC123`，匯入模式都是 `REPLACE_ELSE_CREATE`：
 
-是 replica 的話，文件是抄寫過去的，UNID 跟來源一樣。這時用 `REPLACE_ELSE_CREATE` 匯入就會原地取代，`ReplicaRequiredForReplaceOrUpdate` 維持預設 `True` 就好。我用 File → Replication → New Replica 建了一個新抄本實測：匯入後文件的 UNID 和 NoteID 都沒變，內容換成新版，文件數還是 1。
-
-是 New Copy 的話就不一樣了。用 File → Application → New Copy、選「Application design and documents」複製出來的庫，實測文件保留了原本的 UNID，Replica ID 卻是新的，也就是「不是 replica、卻有同 UNID 的文件」。注意這跟 `CopyToDatabase` 不同：用它把文件複製到非 replica 的庫，文件會拿到新 UNID。（我一開始是在目標庫建文件、手動把 [UniversalID](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_UNIVERSALID_PROPERTY_DOC.html) 設成跟來源一樣來做這個情境，這個屬性可寫；後來用 New Copy 實測，結果相同。）
-
-用一張請假單舉例，假設它的 UNID 簡寫為 `ABC123`，匯入模式都是 `REPLACE_ELSE_CREATE`：
-
-| B 庫已有 `ABC123` | Replica ID | `ReplicaRequiredForReplaceOrUpdate` | 實測結果 |
+| B 庫是什麼 | Replica ID | `ReplicaRequiredForReplaceOrUpdate` | 實測結果 |
 |---|---|---|---|
-| 沒有 | 不同 | `True`（預設） | 新增文件，產生新 UNID |
-| 沒有 | 不同 | `False` | 新增文件，產生新 UNID |
-| 沒有 | 相同 | `True`（預設） | 新增文件，產生新 UNID |
-| 有 | 不同 | `True`（預設） | 錯誤 4522，B 庫的文件不動 |
-| 有 | 不同 | `False` | 原地取代 |
-| 有 | 相同 | `True`（預設） | 原地取代 |
+| A 的 replica（例如 New Replica） | 相同 | `True`（預設） | 原地取代 |
+| 不是 replica、但有同 UNID 文件（例如 New Copy） | 不同 | `True`（預設） | 錯誤 4522，B 庫的文件不動 |
+| 不是 replica、但有同 UNID 文件 | 不同 | `False` | 原地取代 |
 
-第四列的 4522，官方說明寫在 [ReplicaRequiredForReplaceOrUpdate](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_REPLICAREQUIREDFORREPLACEORUPDATE_PROPERTY_IMPORTER.html) 頁面：預設 `True`，Replica ID 不同時，匯入會丟出 4522（`lsERR_NOTES_DXLIMPORTER_PROCESS`）。官方那句只提到 Replica ID 不同，但頁面上記載的 log 訊息寫的是「a matching … note」，跟實測一致：只有目標庫已經有同 UNID 文件時才會發生，表格前三列都不會報錯。
+UNID 是系統產生的，平常沒辦法自己決定，所以 B 庫會有同 UNID 的文件，主要就是表格裡這兩種：
 
-官方頁面寫的 log 訊息是：
+- **New Replica**：我用 File → Replication → New Replica 建了一個新抄本實測。匯入後文件的 UNID 和 NoteID 都沒變，內容換成新版，文件數還是 1。
+- **New Copy**：用 File → Application → New Copy、選「Application design and documents」複製出來的庫，實測文件保留了原本的 UNID，Replica ID 卻是新的，匯入就報 4522。注意這跟 `CopyToDatabase` 不同：用它把文件複製到非 replica 的庫，文件會拿到新 UNID。
+
+4522 是 `lsERR_NOTES_DXLIMPORTER_PROCESS`。[ReplicaRequiredForReplaceOrUpdate](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_REPLICAREQUIREDFORREPLACEORUPDATE_PROPERTY_IMPORTER.html) 頁面記載的 log 訊息是：
 
 > Could not replace/update a matching NoteType note because the ReplicaRequiredForReplaceUpdate property is true and the DXL and database are not replicas.
 
-其中 NoteType 是佔位字，實際會換成 `'document'` 這類文件類型。白話說：匯入器在目標庫找到同 UNID 的文件，但 `ReplicaRequiredForReplaceOrUpdate` 是 `True`，DXL 和目標庫又不是 replica，所以不讓你取代或更新那份文件，`Import` 會丟出錯誤 4522（沒寫錯誤處理的話，程式就停在這一行）。實測時目標庫那份文件維持原樣；DXL 裡有多份文件時其他文件怎麼處理，我沒有測。
+白話說：匯入器在 B 庫找到同 UNID 的文件，但設定要求兩邊是 replica，DXL 和 B 庫又不是，所以不讓你取代那份文件，`Import` 丟出錯誤 4522（沒寫錯誤處理的話，程式就停在這一行）。
 
-中文版 Notes 的 `importer.Log` 裡，這段訊息會是中文：「無法更新/置換相符的 'document' 文件，因為 ReplicaRequiredForReplaceUpdate 內容為真而且 DXL 及資料庫不是抄本。」所以拿英文原文去搜會找不到，搜錯誤碼 4522 或 log 裡的 `id='7016'` 比較快。
+中文版 Notes 的 `importer.Log` 裡，這段訊息會是中文：「無法更新/置換相符的 'document' 文件，因為 ReplicaRequiredForReplaceUpdate 內容為真而且 DXL 及資料庫不是抄本。」所以拿英文原文去搜會找不到。這條錯誤在 log 裡標的編號是 `id='7016'`，搜 4522 或 7016 比較快。
 
-所以 `ReplicaRequiredForReplaceOrUpdate = False` 只在一種情況用得到：目標庫是 New Copy 這類不是 replica、卻有同 UNID 文件的庫，而你確定要蓋掉裡面的文件。原篇設了它，但它沒有讓 UNID 保留下來，也沒有防止重複。
+所以 `ReplicaRequiredForReplaceOrUpdate = False` 只在一種情況用得到：B 庫是 New Copy 這類不是 replica、卻有同 UNID 文件的庫，而你確定要蓋掉裡面的文件。原篇設了它，但它沒有讓 UNID 保留下來，也沒有防止重複。
 
 ## 補充：明明取代成功，為什麼讀到舊值？
 
-表格最後一列（同 replica、原地取代）我第一次測的時候，讀回來的還是舊內容，看起來像沒取代成功。
+我第一次測原地取代時，讀回來的還是舊內容，看起來像沒取代成功。
 
-原因是測試程式在匯入前就用變數 `src` 抓著那份文件。匯入後在同一個程式裡用 `GetDocumentByUNID` 重抓，拿回來的就是記憶體裡那個 `src` 物件，內容還是匯入前的；用 `GetDocumentByID` 讀到的也是舊值。匯入前先 `Delete src` 再重抓，就讀到正確的新內容。
+原因是匯入前，程式已經用一個 `NotesDocument` 變數拿著這份文件。匯入後在同一個程式裡用 `GetDocumentByUNID` 重抓，拿回來的就是記憶體裡那個舊物件，內容還是匯入前的；用 `GetDocumentByID` 讀到的也是舊值。匯入前先用 `Delete` 釋放那個變數，再重抓，就讀到正確的新內容。
 
 [NotesDocument 類別說明](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESDOCUMENT_CLASS.html)有寫到這個快取：
 
@@ -180,26 +175,15 @@ If Not stream.Open(path, "UTF-8") Then ...
 
 這跟 DXL 本身無關，但驗證匯入結果時很容易被誤導。〈[DXL round-trip 陷阱](/domino-news/posts/dxl-round-trip-pitfalls/)〉也提過同樣的情況。
 
-## 實務建議
-
-搬移之前，先確認這幾件事：
-
-- **寫檔和讀檔都指定 UTF-8。** 不管資料現在有沒有中文，寫上去不會有副作用。
-- **決定要不要保留 UNID。** 目標庫裡沒有這份文件時，匯入後 UNID 一定會換。有程式或 doclink 靠 UNID 找文件的話，要先想好怎麼對應。
-- **目標庫原本沒有這份文件時，不要重複匯入同一份 DXL。** 第一次匯入後 UNID 已經換了，再匯一次只會多一份。
-- **要原地取代，目標庫應該是來源的 replica。** 這時用 `REPLACE_ELSE_CREATE` 就能取代，`ReplicaRequiredForReplaceOrUpdate` 不用改。
-- **目標庫是 New Copy 複製出來的，匯入會報 4522。** 確定要蓋掉裡面的文件，才設 `ReplicaRequiredForReplaceOrUpdate = False`。
-- **驗證結果前，先 `Delete` 匯入前抓著的文件物件。**
-
 ## 修正後的程式
 
-照原篇的兩支程式改寫，改成不依賴畫面、可以在 agent 裡呼叫：
+照原篇的兩支程式改寫，改成不依賴畫面、可以在 agent 裡呼叫。匯入那支改成 function，回傳新文件的 NoteID，方便後面對照：
 
 ```lotusscript
 Sub ExportDocToDxl(session As NotesSession, doc As NotesDocument, path As String)
 	Dim exporter As NotesDXLExporter, st As NotesStream
 	Set exporter = session.CreateDXLExporter
-	exporter.OutputDOCTYPE = False
+	exporter.OutputDOCTYPE = False    ' 不輸出 <!DOCTYPE> 宣告
 	Set st = session.CreateStream
 	If Not st.Open(path, "UTF-8") Then    ' 指定 UTF-8；檔案不存在會自動建立
 		Error 1000, "無法開啟 " & path
@@ -209,35 +193,78 @@ Sub ExportDocToDxl(session As NotesSession, doc As NotesDocument, path As String
 	Call st.Close
 End Sub
 
-Sub ImportDxlToDb(session As NotesSession, db As NotesDatabase, path As String)
+Function ImportDxlToDb(session As NotesSession, db As NotesDatabase, path As String) As String
 	Dim importer As NotesDXLImporter, st As NotesStream
 	Set st = session.CreateStream
 	If Not st.Open(path, "UTF-8") Then
 		Error 1000, "無法開啟 " & path
 	End If
 	Set importer = session.CreateDXLImporter
-	importer.ReplaceDbProperties = False
+	importer.ReplaceDbProperties = False    ' 不改目標庫的資料庫屬性
 	importer.DocumentImportOption = DXLIMPORTOPTION_REPLACE_ELSE_CREATE
 	' 目標庫是 New Copy 這類非 replica、又要蓋掉同 UNID 的文件時，才打開下一行
 	' importer.ReplicaRequiredForReplaceOrUpdate = False
 	Call importer.Import(st, db)
 	Call st.Close
-End Sub
+	ImportDxlToDb = importer.GetFirstImportedNoteID    ' 匯入的文件的 NoteID
+End Function
 ```
 
 寫檔改用 `NotesStream`，跟原篇的 `Print #` 加 `Charset = "UTF-8"` 效果一樣，兩種都實測過。
+
+變數名稱別取 `imp`。我測試時把匯入器取名 `imp`，Designer 報 "Unexpected: Imp; Expected: Identifier"：`Imp` 是 LotusScript 的邏輯運算子，不能當變數名稱。
+
+## 回到開頭：UNID 要保留怎麼辦？
+
+開頭的情境是 B 庫查不到原本的 UNID。先講結論：**B 是全新的庫時，用 DXL 匯入保不住 UNID，上面修正後的程式也一樣。** `REPLACE_ELSE_CREATE` 只在 B 庫已經有同 UNID 文件時才會取代，B 是空的就是新增。
+
+所以要看你需不需要原本的 UNID：
+
+- **需要保留 UNID**：不要先建空庫再匯入。先把 B 建成 A 的 New Replica 或 New Copy，文件連同 UNID 一起過去。之後要用 DXL 更新內容時，New Replica 照預設設定就會原地取代；New Copy 會報 4522，要設 `ReplicaRequiredForReplaceOrUpdate = False`。
+- **不需要保留，但要能對照**：一次匯入一份，用 `ImportDxlToDb` 回傳的 NoteID 找到新文件，把來源的 UNID 寫進一個欄位，之後靠這個欄位對照。
+- **手動設 `UniversalID`**：[這個屬性](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_UNIVERSALID_PROPERTY_DOC.html)可寫，技術上能把新文件的 UNID 改回原本的值，我測試時也是這樣做出「有同 UNID 文件」的情境。但我不建議拿它當正式的搬移做法；要保留 UNID，請用 New Replica 或 New Copy。
+
+開頭說要搬「一批」申請單。修正後的程式一次處理一份，批次時對 view 或 collection 逐份呼叫即可，順便寫入對照欄位：
+
+```lotusscript
+Set doc = col.GetFirstDocument
+Do Until doc Is Nothing
+	Call ExportDocToDxl(session, doc, path)
+	nid = ImportDxlToDb(session, targetDb, path)
+	If nid <> "" Then
+		Set newDoc = targetDb.GetDocumentByID(nid)
+		Call newDoc.ReplaceItemValue("OrigUNID", doc.UniversalID)
+		Call newDoc.Save(True, False)
+	End If
+	Set doc = col.GetNextDocument(doc)
+Loop
+```
+
+這段批次迴圈是把前面的程式組起來，我沒有另外實測；`OrigUNID` 是自己取的欄位名稱。
+
+## 實務建議
+
+搬移之前，先確認這幾件事：
+
+- **寫檔和讀檔都指定 UTF-8。** 不管資料現在有沒有中文，寫上去不會有副作用。
+- **決定要不要保留 UNID。** 有程式或 doclink 靠 UNID 找文件的話，B 不能是全新的庫，要先建成 New Replica 或 New Copy。
+- **B 庫原本沒有這份文件時，不要重複匯入同一份 DXL。** 第一次匯入後 UNID 已經換了，再匯一次只會多一份。
+- **B 是 New Copy 複製出來的，匯入會報 4522。** 確定要蓋掉裡面的文件，才設 `ReplicaRequiredForReplaceOrUpdate = False`。
+- **驗證結果前，先 `Delete` 匯入前拿著的文件物件。**
 
 ---
 
 ## 附錄：測試環境與細節
 
-**測試環境**：Notes 12.0.2 FP5，繁中 Windows 64 位元；Notes 14.5.1 FP2，另一台 Windows 64 位元。前三輪測試在兩台上的結果逐項相同；第四到六輪（replica 目標、`CopyToDatabase`、New Copy、New Replica）只在 12.0.2 上跑。測試字串是「繁體中文測試 許功蓋」和韓文「한글 테스트」。
+**測試環境**：Notes 12.0.2 FP5，繁中 Windows 64 位元；Notes 14.5.1 FP2，另一台 Windows 64 位元。編碼測試、空庫匯入、手動設 UniversalID 的取代測試，以及讀到舊值的情況，兩台結果逐項相同；replica 目標、`CopyToDatabase`、New Copy、New Replica 這幾項只在 12.0.2 上測。New Copy 和 New Replica 都建在同一台 Domino 伺服器上。測試字串是「繁體中文測試 許功蓋」和韓文「한글 테스트」。
+
+**問題三表格各列怎麼測的**：第一列用 New Replica；第二列用 New Copy，也用「在空庫建文件、手動把 `UniversalID` 設成跟來源一樣」各測一次，結果都是 4522；第三列（`False`）只用手動設 `UniversalID` 的方式測過。另外，匯回同一個資料庫（Replica ID 當然相同）也是原地取代。
+
+**官方說明怎麼寫 4522**：ReplicaRequiredForReplaceOrUpdate 頁面那句只說預設 `True` 時 Replica ID 不同就會丟出 4522，沒提要有同 UNID；但同頁記載的 log 訊息寫的是 "a matching … note"，跟實測一致，空庫匯入不會報錯。log 訊息裡的 NoteType 是佔位字，實際會換成 `'document'` 這類文件類型。DXL 裡有多份文件、其中一份報 4522 時其他文件怎麼處理，我沒有測。
 
 **檔案大小**：同一份 DXL，`Print #` 沒指定 Charset 寫出 660 bytes，`NotesStream` UTF-8 寫出 677 bytes，`Print #` 加 UTF-8 寫出 679 bytes。差距算得出來：9 個中文字在 Big5 每字 2 bytes、UTF-8 每字 3 bytes，差 9；5 個韓文字在 UTF-8 每字 3 bytes、沒指定 Charset 的檔案裡每字只剩 1 byte，差 10；`Print #` 結尾多寫一組換行，加 2。9 + 10 − 2 = 17。韓文每字剩 1 byte 是從大小推算的。三個檔案開頭都沒有 BOM。
 
 **為什麼 DXL 要用 UTF-8**：匯出的 DXL 開頭是 `<?xml version='1.0'?>`，沒有宣告 encoding。照 [XML 規格](https://www.w3.org/TR/xml/)第 4.3.3 節，UTF-8 和 UTF-16 以外的編碼必須在開頭宣告，所以沒宣告的檔案應該當 UTF-8 讀。另外，用 [NotesStream.Open](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_OPEN_METHOD_STREAM.html) 讀 UTF-8 檔時，不指定 charset（預設 "System"）實測也能正確匯入，但文件沒說明原因，所以建議還是明確寫 `"UTF-8"`。
-
-**變數名稱**：測試時我把匯入器變數取名 `imp`，Designer 報 "Unexpected: Imp; Expected: Identifier"。`Imp` 是 LotusScript 的邏輯運算子，不能當變數名稱。
 
 ## 同類別在其他語言
 
