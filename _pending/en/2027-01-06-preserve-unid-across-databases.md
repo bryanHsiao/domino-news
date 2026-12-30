@@ -160,6 +160,8 @@ The [`CopyToDatabase`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H
 - **Doclinks in the body are not rewritten.** They still point at the source database and the parent's old UNID.
 - **Copying the same document into the same database a second time yields a completely different UNID** (both halves change). There's no error; the target simply gets a duplicate. A migration built on `CopyToDatabase` creates duplicates when re-run.
 
+I reran this section's tests on Notes 14.5.1 FP2 and got the same pattern: on the first copy the first half changes and the second half stays, `$REF` is rewritten to match, the creation date is unchanged, and a second copy changes both halves.
+
 ---
 
 ## Approach 3: a same-UNID placeholder, then a DXL replace
@@ -202,7 +204,7 @@ One smaller point: when changing an existing document's UNID, a new value whose 
 
 ## Appendix: how the tests were run
 
-**Environment**: Notes 12.0.2 FP5 on Traditional Chinese Windows 64-bit. These tests ran on 12.0.2 only.
+**Environment**: Notes 12.0.2 FP5 on Traditional Chinese Windows 64-bit. The tests ran in two rounds. The first compared the three methods and tried saving a second document with the same UNID in one database; it ran on 12.0.2 only. The second looked at how `CopyToDatabase` changes UNIDs, doclinks after a DXL import, and changing an existing document's UNID; it ran once on 12.0.2 FP5 and once on 14.5.1 FP2, with the same results.
 
 **Test data**: a parent document in the test database (`Subject`, a rich text body, one attachment) and a response (created with `MakeResponse`, its body holding a doclink back to the parent made with `AppendDocLink`). The moves started a few seconds later so any change to `Created` would show.
 

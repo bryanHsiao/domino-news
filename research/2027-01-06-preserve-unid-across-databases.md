@@ -84,6 +84,33 @@ updated: 2026-12-30
 【C2 改既有文件 UNID：前綴全 0】錯誤（存檔）4000 Notes 錯誤: (NSFNoteUpdate: 0 OID field!)，文件數 3 → 3
 ```
 
+### 第八輪 14.5.1 重跑（同一支 unid-copy-test-8.lss，Notes 14.5.1 FP2，November 18, 2026）
+
+```
+來源庫 ReplicaID 48258ED7004CD944
+來源 父 UNID 5A70480904E1771A48258EDD002DF5A4
+來源 回覆 UNID E373CC91EE89E0EB48258EDD002DF5A6
+來源 回覆 $REF 5A70480904E1771A48258EDD002DF5A4
+【A1 父＋回覆 CopyToDatabase 到同一庫】
+  複本 父 UNID 48258EDD002DF68D48258EDD002DF5A4（前半不同、後半相同）
+  複本 回覆 UNID 48258EDD002DF68D48258EDD002DF5A6（前半不同、後半相同）
+  複本 回覆 $REF 48258EDD002DF68D48258EDD002DF5A4 → $REF ＝複本父文件的新 UNID
+  複本 父 Created 2026-12-30 16:22:00（來源 16:22:00）
+【A2 只複製回覆到另一庫】
+  複本 回覆 UNID 48258EDD002DF76F48258EDD002DF5A6（前半不同、後半相同）
+  複本 回覆 $REF 48258EDD002DF76F48258EDD002DF5A4 → $REF 變了（前半不同、後半相同）；目標庫文件數 1
+【A3 同一份父文件第二次複製到同一庫】
+  第二份 UNID F4291BB2621E19A048258EDD002DFA51 → 跟第一份複本不同，文件數 2 → 3
+【B DXL 匯入後的 doclink】
+  目標庫 ReplicaID 48258EDD002DF8A1
+  匯出的 DXL：<doclink document='5A70480904E1771A48258EDD002DF5A4' view='D2F69F4C33FEF28D48258ED7004CD946' database='48258ED7004CD944' description='父文件' server='CN=…（略）
+  匯入後 doclink DbReplicaID 48258EDD002DF8A1 → ＝目標庫
+【C1 改既有文件 UNID：前綴 AAAABBBBCCCCDDDD】存檔成功，文件數 1 → 2；原 UNID 還在；新 UNID 找得到
+【C2 改既有文件 UNID：前綴全 0】錯誤（存檔）4000 Notes 錯誤: (NSFNoteUpdate: 0 OID field!)，文件數 3 → 3
+```
+
+→ A1–A3、B、C1、C2 六項跟 12.0.2 FP5 的結果逐項一致。第七輪（M1–M3、L1）沒在 14.5.1 重跑。
+
 ### 判讀
 
 - CopyToDatabase：新 UNID＝新前半＋原後半；同一目標庫前半相同（A1 父、子皆 …ECED5）；$REF 用同規則改寫（A1、A2）。A3：第二次複製前後半都變（後半 ECF4D 是新的），不報錯，多一份。
@@ -99,7 +126,7 @@ updated: 2026-12-30
 - 批次程式整支（CopyKeepUnid 每行測過、HasUnid 的 4091 依官方頁；整支沒跑）
 - 指向其他資料庫的 doclink 在 DXL 匯入時會不會被改
 - Java／SSJS（只在 LotusScript 測）
-- 14.5.1（這兩輪只在 12.0.2 FP5）
+- 14.5.1：第八輪已在 14.5.1 FP2 重跑、一致；第七輪（三種做法比較、L1 重複 UNID）仍只在 12.0.2 FP5
 
 ## 獨立審查 (review)
 
@@ -137,3 +164,4 @@ updated: 2026-12-30
 
 - 2026-12-30 初稿（zh + en），第七、八輪實測後撰寫。
 - 2026-12-30 套用獨立審查 10 項；1/5 文的 UniversalID 段落加上本篇續篇連結。
+- 2026-12-30 第八輪在 Notes 14.5.1 FP2 重跑，結果一致；正文「做法二」加一句、附錄環境改寫為兩輪各在哪個版本跑。

@@ -160,6 +160,8 @@ End Sub
 - **內文的 doclink 沒有改寫**，還是指向來源庫和父文件的舊 UNID。
 - **同一份文件再複製到同一個庫一次，會拿到完全不同的 UNID**（前後半都變），不報錯，目標庫就多一份重複的文件。所以用 `CopyToDatabase` 寫的搬移程式，重跑會產生重複文件。
 
+這一節的測試我在 Notes 14.5.1 FP2 上也重跑了一次，規律都一樣：第一次複製時前半換、後半留，`$REF` 跟著改寫，建立時間不變，第二次複製前後半都換。
+
 ---
 
 ## 做法三：先放同 UNID 空殼，再用 DXL 取代
@@ -202,7 +204,7 @@ Call dxi.Import(exporter.Export(doc), dstDb)
 
 ## 附錄：測試怎麼做
 
-**環境**：Notes 12.0.2 FP5，繁中 Windows 64 位元。這篇的測試只在 12.0.2 上跑過。
+**環境**：Notes 12.0.2 FP5，繁中 Windows 64 位元。測試分兩輪：第一輪比較三種做法，並測同一個庫存第二份同 UNID 會怎樣，只在 12.0.2 上跑；第二輪看 `CopyToDatabase` 怎麼換 UNID、DXL 匯入後的 doclink、改既有文件的 UNID，在 12.0.2 FP5 和 14.5.1 FP2 上各跑一次，結果一致。
 
 **測試資料**：在測試庫建一份父文件（`Subject`、rich text 內文、一個附件）和一份回覆文件（用 `MakeResponse` 建立，內文用 `AppendDocLink` 放一個連回父文件的 doclink）。等幾秒再開始搬，這樣才看得出 `Created` 有沒有變。
 
