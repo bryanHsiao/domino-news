@@ -1,6 +1,6 @@
 ---
 title: "GetDocumentByUNID 沒報錯，文件就在嗎？寫一支能重跑的 Notes 搬移程式"
-description: "保留 UNID 的批次搬移程式，重跑前要先查目標庫有沒有這份文件。實測發現 GetDocumentByUNID 在兩種情況不報 4091 而是回傳物件：刪除後留下的 deletion stub，以及回覆文件先存進來時父文件 UNID 上的空物件。這篇給出改過的判斷、整支批次程式，以及搬完後把 doclink 改指目標庫的做法。重跑判斷在 Notes 12.0.2 和 14.5.1 上實測，doclink 改指只測了 12.0.2。"
+description: "保留 UNID 的批次搬移程式，重跑前要先查目標庫有沒有這份文件。實測發現 GetDocumentByUNID 在兩種情況不報 4091 而是回傳物件：刪除後留下的 deletion stub，以及回覆文件先存進來時父文件 UNID 上的空物件。這篇給出改過的判斷、整支批次程式，以及搬完後把 doclink 改指目標庫的做法，在 Notes 12.0.2 和 14.5.1 上實測。"
 pubDate: 2027-01-07T07:30:00+08:00
 lang: zh-TW
 slug: rerunnable-unid-migration
@@ -31,7 +31,7 @@ relatedSsjs: ["NotesDatabase", "NotesDocument", "NotesRichTextDoclink"]
 
 重跑的關鍵是存檔前先查目標庫有沒有這份文件，因為同一個庫裡 UNID 不能重複，存第二份會報錯 4000。官方說 `GetDocumentByUNID` 找不到會報 4091，所以我一開始的判斷就是「報 4091 才算沒有」。實際跑整支批次程式，這個判斷漏掉了文件：目標庫明明是空的，卻有一份被當成已經搬過而跳過。
 
-這篇從那裡講起：`GetDocumentByUNID` 會回哪幾種結果、判斷要怎麼改、整支批次程式長什麼樣，最後是 doclink 改指。重跑判斷的測試在 Notes 12.0.2 和 14.5.1 上都跑過，doclink 改指只在 12.0.2 上跑過。
+這篇從那裡講起：`GetDocumentByUNID` 會回哪幾種結果、判斷要怎麼改、整支批次程式長什麼樣，最後是 doclink 改指。測試在 Notes 12.0.2 和 14.5.1 上都跑過，結果一致。
 
 ---
 
@@ -40,7 +40,7 @@ relatedSsjs: ["NotesDatabase", "NotesDocument", "NotesRichTextDoclink"]
 - **`GetDocumentByUNID` 沒報錯，不代表文件在。** 刪除後留下的 deletion stub、回覆文件比父文件先存進來時父文件 UNID 上的空物件，兩種情況都會回傳物件，不報 4091。
 - **只看 4091 的判斷會漏搬。** 回覆先搬時，父文件會被當成已經存在而跳過；目標庫刪過的文件，重跑時也補不回來。
 - **拿到物件後再看三件事**：`IsValid` 是 True、`IsDeleted` 是 False、`Size` 大於 0，才算真的有這份文件。改過之後，子文件先搬、重跑、刪除後補搬都正確。
-- **doclink 改指**：把指向來源庫的 doclink 的 `DbReplicaID` 改成目標庫，存檔後就指向目標庫裡的同一份文件（12.0.2 實測）。`ServerHint` 不會跟著改。
+- **doclink 改指**：把指向來源庫的 doclink 的 `DbReplicaID` 改成目標庫，存檔後就指向目標庫裡的同一份文件。`ServerHint` 不會跟著改。
 
 ---
 
@@ -189,19 +189,19 @@ End Function
 | 連到第三個庫的 doclink | 指向第三個庫 | 沒變 |
 | 父文件 doclink 的 `ServerHint` | 來源庫的伺服器 | **沒變**，還是來源庫的伺服器 |
 
-改連結那幾行實測過；`itemName` 參數、找不到欄位就跳出、有改才存檔，是整理成函式時加的。我沒有在 Notes 用戶端實際點開改過的連結，「找得到」是用 `OpenByReplicaID` 加 `GetDocumentByUNID` 確認的。這部分只在 12.0.2 上測過。
+改連結那幾行實測過；`itemName` 參數、找不到欄位就跳出、有改才存檔，是整理成函式時加的。我沒有在 Notes 用戶端實際點開改過的連結，「找得到」是用 `OpenByReplicaID` 加 `GetDocumentByUNID` 確認的。
 
 [`ServerHint`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_SERVERHINT_PROPERTY_RTDOCLINK.html) 是連結記的伺服器名稱，也是 Read-write，官方說明寫本機資料庫時是空字串。目標庫跟來源庫在不同伺服器上的話，可能要一併改成目標庫的伺服器；這一步我沒有測。
 
 另外，這只處理搬過去的文件裡的連結。其他沒搬的資料庫裡，如果有文件連到來源庫，那些連結不會被改到。
 
-對照一下：用保留 UNID 那篇的 DXL 做法（同 UNID 空殼加 DXL 取代）搬，匯入時指向來源庫的 doclink 會自動改成目標庫；這次多測了一個指向第三個庫的 doclink，DXL 匯入後沒有變（這條也只在 12.0.2 測過）。
+對照一下：用保留 UNID 那篇的 DXL 做法（同 UNID 空殼加 DXL 取代）搬，匯入時指向來源庫的 doclink 會自動改成目標庫；這次多測了一個指向第三個庫的 doclink，DXL 匯入後沒有變。
 
 ---
 
 ## 附錄：測試怎麼做
 
-**環境**：Notes 12.0.2 FP5，繁中 Windows 64 位元；Notes 14.5.1 FP2，另一台 Windows 64 位元。`GetDocumentByUNID` 的四種狀態、新舊判斷、整支批次程式，兩個版本都跑過，結果一致。doclink 改指、DXL 匯入對第三個庫連結的影響，只在 12.0.2 上跑過。
+**環境**：Notes 12.0.2 FP5，繁中 Windows 64 位元；Notes 14.5.1 FP2，另一台 Windows 64 位元。`GetDocumentByUNID` 的四種狀態、新舊判斷、整支批次程式、doclink 改指、DXL 匯入對第三個庫連結的影響，兩個版本都跑過，結果一致。
 
 **測試資料**：在測試庫建「父文件」、用 `MakeResponse` 建它的「回覆」、再建「回覆」的「回覆的回覆」。doclink 測試另外建一份文件，內文用 `AppendDocLink` 放兩個連結，一個連到父文件，一個連到第三個資料庫裡的文件。
 

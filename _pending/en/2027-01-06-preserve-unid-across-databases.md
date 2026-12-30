@@ -90,7 +90,7 @@ What the test showed:
 - **The parent-response link** survives. A response records its parent in the `$REF` item, which holds the parent's UNID. `CopyAllItems` copies `$REF` as is, and the parent keeps its UNID, so the two still match. This assumes the parent is moved too.
 - **The attachment** survives.
 - **The creation date (`Created`)** matches the source. The new document was created seconds later, yet it reports the source's creation time. The Created reference page doesn't mention this; going by the `CopyToDatabase` results in the next section, `Created` appears to follow the second half of the UNID.
-- **Doclinks in the body** still point at the source database. If you retire the source later, those links break. `NotesRichTextDocLink`'s [`DbReplicaID`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_DBREPLICAID_PROPERTY_RTDOCLINK.html) is documented as Read-write. In testing, setting it to the target's replica ID and saving made the link point at the same document in the target (tested on 12.0.2 only, and checked with `OpenByReplicaID` and `GetDocumentByUNID` rather than by clicking the link in the client).
+- **Doclinks in the body** still point at the source database. If you retire the source later, those links break. `NotesRichTextDocLink`'s [`DbReplicaID`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_DBREPLICAID_PROPERTY_RTDOCLINK.html) is documented as Read-write. In testing, setting it to the target's replica ID and saving made the link point at the same document in the target (tested on 12.0.2 and 14.5.1, and checked with `OpenByReplicaID` and `GetDocumentByUNID` rather than by clicking the link in the client).
 
 **For a batch move that has to be re-runnable**, check the target before each save, because a UNID can't repeat within one database (see "Two limits" below). Be careful: [`GetDocumentByUNID`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_GETDOCUMENTBYUNID_METHOD.html) not raising an error doesn't mean the document is there. In testing, a deleted document left a deletion stub, and when a response was saved before its parent, the parent's UNID already returned an empty object (the docs don't mention this). In both cases you get an object back instead of error 4091. Check `IsValid`, `IsDeleted` and `Size` as well.
 
@@ -141,7 +141,7 @@ Doclinks behave differently from the other two approaches. In the exported DXL, 
   database='48258ED7004CD944' description='父文件' ...>
 ```
 
-`database` is the source's replica ID. Reading the doclink after import, `DbReplicaID` had become the **target's** replica ID. With the UNID kept as well, those two values make the link point at the parent inside the target (I didn't open the link to confirm). The docs don't mention this behavior. A later test on 12.0.2 showed a doclink to a third database left unchanged by the import.
+`database` is the source's replica ID. Reading the doclink after import, `DbReplicaID` had become the **target's** replica ID. With the UNID kept as well, those two values make the link point at the parent inside the target (I didn't open the link to confirm). The docs don't mention this behavior. A later test on 12.0.2 and 14.5.1 showed a doclink to a third database left unchanged by the import.
 
 This approach takes more steps and brings DXL's encoding issue along (specify UTF-8 when writing DXL to a file; see the DXL piece). Doclinks can also be handled after approach 1 by changing `DbReplicaID`, so in most cases approach 1 is less work.
 
@@ -159,7 +159,7 @@ One smaller point: when changing an existing document's UNID, a new value whose 
 
 ## Appendix: how the tests were run
 
-**Environment**: Notes 12.0.2 FP5 on Traditional Chinese Windows 64-bit, and Notes 14.5.1 FP2 on a second 64-bit Windows machine. The tests ran in two rounds. The first compared the three methods and tried saving a second document with the same UNID in one database. The second looked at how `CopyToDatabase` changes UNIDs, doclinks after a DXL import, and changing an existing document's UNID. Both rounds ran once on each version, with the same results. Two things were tested later: changing a doclink's `DbReplicaID` (on 12.0.2 only), and what `GetDocumentByUNID` returns after a deletion or when a response is saved before its parent (on both versions, with the same results).
+**Environment**: Notes 12.0.2 FP5 on Traditional Chinese Windows 64-bit, and Notes 14.5.1 FP2 on a second 64-bit Windows machine. The tests ran in two rounds. The first compared the three methods and tried saving a second document with the same UNID in one database. The second looked at how `CopyToDatabase` changes UNIDs, doclinks after a DXL import, and changing an existing document's UNID. Both rounds ran once on each version, with the same results. Two things were tested later: changing a doclink's `DbReplicaID`, and what `GetDocumentByUNID` returns after a deletion or when a response is saved before its parent. Both ran on both versions with the same results.
 
 **Test data**: a parent document in the test database (`Subject`, a rich text body, one attachment) and a response (created with `MakeResponse`, its body holding a doclink back to the parent made with `AppendDocLink`). The moves started a few seconds later so any change to `Created` would show.
 

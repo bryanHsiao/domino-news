@@ -1,6 +1,6 @@
 ---
 title: "GetDocumentByUNID didn't fail, so the document is there? Writing a Notes migration you can re-run"
-description: "A batch move that keeps UNIDs has to check the target before each save if it's going to be re-run. Testing showed GetDocumentByUNID returning an object instead of raising 4091 in two cases: a deletion stub left by a deleted document, and an empty object on a parent's UNID when a response was saved first. This piece gives a corrected check, the full batch program, and how to repoint doclinks at the target afterwards. The re-run check was tested on Notes 12.0.2 and 14.5.1; doclink repointing on 12.0.2 only."
+description: "A batch move that keeps UNIDs has to check the target before each save if it's going to be re-run. Testing showed GetDocumentByUNID returning an object instead of raising 4091 in two cases: a deletion stub left by a deleted document, and an empty object on a parent's UNID when a response was saved first. This piece gives a corrected check, the full batch program, and how to repoint doclinks at the target afterwards, tested on Notes 12.0.2 and 14.5.1."
 pubDate: 2027-01-07T07:30:00+08:00
 lang: en
 slug: rerunnable-unid-migration
@@ -31,7 +31,7 @@ relatedSsjs: ["NotesDatabase", "NotesDocument", "NotesRichTextDoclink"]
 
 Re-running depends on checking the target before each save, because a UNID can't repeat within one database and saving a second copy raises error 4000. The docs say `GetDocumentByUNID` raises 4091 when nothing matches, so my first check was simply "4091 means it isn't there." When I ran the whole batch program, that check lost a document: the target was empty, yet one document was treated as already moved and skipped.
 
-This piece starts there: what `GetDocumentByUNID` actually returns, how to fix the check, the full batch program, and finally repointing doclinks. The re-run tests ran on Notes 12.0.2 and 14.5.1; the doclink tests on 12.0.2 only.
+This piece starts there: what `GetDocumentByUNID` actually returns, how to fix the check, the full batch program, and finally repointing doclinks. The tests ran on Notes 12.0.2 and 14.5.1 with the same results.
 
 ---
 
@@ -40,7 +40,7 @@ This piece starts there: what `GetDocumentByUNID` actually returns, how to fix t
 - **`GetDocumentByUNID` not raising an error doesn't mean the document exists.** A deletion stub left behind by a deleted document, and an empty object on a parent's UNID when its response was saved first, both come back as objects instead of error 4091.
 - **A check that only looks for 4091 misses documents.** When responses move first, the parent is treated as already present and skipped; a document deleted from the target is never restored on a re-run.
 - **Once you have an object, check three things**: `IsValid` is True, `IsDeleted` is False, and `Size` is greater than 0. With that, child-first order, re-runs and re-copying after a deletion all come out right.
-- **Repointing doclinks**: set `DbReplicaID` on links that point at the source to the target's replica ID and save; the link then points at the same document in the target (tested on 12.0.2). `ServerHint` doesn't change with it.
+- **Repointing doclinks**: set `DbReplicaID` on links that point at the source to the target's replica ID and save; the link then points at the same document in the target. `ServerHint` doesn't change with it.
 
 ---
 
@@ -189,19 +189,19 @@ The test document's body had two doclinks, one to the parent in the source and o
 | Doclink to the third database | Points at the third database | Unchanged |
 | `ServerHint` of the parent doclink | The source's server | **Unchanged**, still the source's server |
 
-The lines that change the link were tested; the `itemName` parameter, the early exit when the item is missing, and saving only when something changed were added when I turned it into a function. I didn't click the changed links in the Notes client; "finds" was checked with `OpenByReplicaID` and `GetDocumentByUNID`. This part was tested on 12.0.2 only.
+The lines that change the link were tested; the `itemName` parameter, the early exit when the item is missing, and saving only when something changed were added when I turned it into a function. I didn't click the changed links in the Notes client; "finds" was checked with `OpenByReplicaID` and `GetDocumentByUNID`.
 
 [`ServerHint`](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_SERVERHINT_PROPERTY_RTDOCLINK.html) is the server name stored in the link, also Read-write; the docs say it's an empty string for a local database. If the target lives on a different server from the source, you may need to set it to the target's server as well. I didn't test that.
 
 This also only covers links inside the documents you moved. Documents in other databases that link to the source aren't touched.
 
-For comparison: with the UNID-preserving piece's DXL approach (a same-UNID placeholder replaced via DXL), doclinks pointing at the source are rewritten to the target during import. This time I added a doclink to a third database, and the DXL import left it unchanged (also tested on 12.0.2 only).
+For comparison: with the UNID-preserving piece's DXL approach (a same-UNID placeholder replaced via DXL), doclinks pointing at the source are rewritten to the target during import. This time I added a doclink to a third database, and the DXL import left it unchanged.
 
 ---
 
 ## Appendix: how the tests were run
 
-**Environment**: Notes 12.0.2 FP5 on Traditional Chinese Windows 64-bit, and Notes 14.5.1 FP2 on a second 64-bit Windows machine. The four `GetDocumentByUNID` states, the old and new checks, and the batch program ran on both versions with the same results. Repointing doclinks, and how a DXL import treats a link to a third database, ran on 12.0.2 only.
+**Environment**: Notes 12.0.2 FP5 on Traditional Chinese Windows 64-bit, and Notes 14.5.1 FP2 on a second 64-bit Windows machine. The four `GetDocumentByUNID` states, the old and new checks, the batch program, repointing doclinks, and how a DXL import treats a link to a third database all ran on both versions with the same results.
 
 **Test data**: a "parent" in the test database, a "response" to it created with `MakeResponse`, and a "response to the response". For the doclink test, a separate document whose body had two links added with `AppendDocLink`, one to the parent and one to a document in a third database.
 
