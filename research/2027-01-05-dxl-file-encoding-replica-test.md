@@ -107,3 +107,4 @@ updated: 2026-12-30
   - 次要：摘要拆 4 點；ReplaceDbProperties／OutputDOCTYPE 補註（已核對官方頁：ReplaceDbProperties False 為預設＝保留目標庫屬性；OutputDOCTYPE False＝不輸出 !DOCTYPE）；id='7016' 說明；補充段去掉測試變數名 src；附錄不再用「輪」改情境名稱；Imp 坑移到修正程式旁；補批次迴圈（標明未另行實測）
   - 修正程式 ImportDxlToDb 改 Function 回傳 GetFirstImportedNoteID（測試 agent 已實際用過此方法；H_GETFIRSTIMPORTEDNOTEID_METHOD_IMPORTER.html 404，未引用）
   - 本輪未重跑獨立事實審查：新增的事實主張（ReplaceDbProperties、OutputDOCTYPE）已直接核對官方頁，其餘為重排與既有實測
+- 2026-12-30 修正「手動設 UniversalID 不建議當正式做法」：此立場無出處，且官方 H_UNIVERSALID_PROPERTY_DOC.html 明定 Read-write、範例即新建文件時指定 UNID（H_EXAMPLES_UNIVERSALID_PROPERTY_DOC.html），Usage 寫明 "If you modify the UNID of an existing document, it becomes a new document. Saving a document with the same UNID as an existing document raises lsERR_NOTES_ERROR (4000)." → 改中性敘述＋限制（同庫重複報 4000）＋指向續篇（保留 UNID 搬移，預定 2027-01-06；續篇 staged 後補站內連結）
