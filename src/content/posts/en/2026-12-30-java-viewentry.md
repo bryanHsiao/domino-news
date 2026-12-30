@@ -22,6 +22,8 @@ relatedSsjs: []
 coversClass:
   - "ViewEntry"
 apiLang: "java"
+cover: "/covers/java-viewentry.webp"
+coverStyle: "art-deco"
 ---
 
 You write a Java agent to add up the quantity of every order in the "Orders" view. The quantity column shows 3, 12, 40 in the view, which look like integers, so you write `(Integer) cols.elementAt(2)`, and the first run throws `ClassCastException`.

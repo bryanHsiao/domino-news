@@ -22,6 +22,8 @@ relatedSsjs: []
 coversClass:
   - "ViewEntry"
 apiLang: "java"
+cover: "/covers/java-viewentry.webp"
+coverStyle: "art-deco"
 ---
 
 你寫了一支 Java agent，要把「Orders」view 裡每張訂單的數量加總。數量那欄在 view 裡顯示成 3、12、40，看起來是整數，於是你寫 `(Integer) cols.elementAt(2)`，一跑就丟 `ClassCastException`。
