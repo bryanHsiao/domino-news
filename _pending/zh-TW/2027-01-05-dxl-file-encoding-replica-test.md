@@ -222,7 +222,7 @@ End Function
 
 - **需要保留 UNID**：不要先建空庫再匯入。先把 B 建成 A 的 New Replica 或 New Copy，文件連同 UNID 一起過去。之後要用 DXL 更新內容時，New Replica 照預設設定就會原地取代；New Copy 會報 4522，要設 `ReplicaRequiredForReplaceOrUpdate = False`。
 - **不需要保留，但要能對照**：一次匯入一份，用 `ImportDxlToDb` 回傳的 NoteID 找到新文件，把來源的 UNID 寫進一個欄位，之後靠這個欄位對照。
-- **手動設 `UniversalID`**：[這個屬性](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_UNIVERSALID_PROPERTY_DOC.html)官方明定可寫，可以在新文件存檔前指定成原本的 UNID，我測試時也是這樣做出「有同 UNID 文件」的情境。限制是同一個庫裡 UNID 不能重複，官方寫明存檔會報錯 4000。拿它搬移時的完整做法和要注意的地方，內容比較多，留給續篇。
+- **手動設 `UniversalID`**：[這個屬性](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_UNIVERSALID_PROPERTY_DOC.html)官方明定可寫，可以在新文件存檔前指定成原本的 UNID，我測試時也是這樣做出「有同 UNID 文件」的情境。限制是同一個庫裡 UNID 不能重複，官方寫明存檔會報錯 4000。拿它搬移時的完整做法和要注意的地方，寫在續篇〈[把 Notes 文件搬到另一個資料庫，怎麼保留原本的 UNID？](/domino-news/posts/preserve-unid-across-databases/)〉。
 
 開頭說要搬「一批」申請單。修正後的程式一次處理一份，批次時對 view 或 collection 逐份呼叫即可，順便寫入對照欄位：
 
