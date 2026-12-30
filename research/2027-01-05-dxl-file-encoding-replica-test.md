@@ -76,3 +76,23 @@ updated: 2026-12-30
 - 2026-12-30 使用者在 14.5.1 FP2 client 重跑三支，結果逐項相同，補進文章與標題
 - 2026-12-30 獨立審查 ISSUES 11 項→全部處理；build 驗證；進 _pending
 - 2026-12-30 使用者反映難讀；依外部讀者視角分析重寫 zh：標題改問題導向「用 DXL 搬 Notes 文件，為什麼中文變亂碼、UNID 也換了？」、情境開頭、三點摘要、問題一二三＋補充＋實務建議＋修正程式、細節移附錄；補引 H_NOTESDOCUMENT_CLASS.html「NotesDocument objects are cached in RAM…」。en 待第四輪（dxl-unid-test-4：同 replica 無同 UNID、CopyToDatabase 是否保留 UNID）結果後一併改寫
+- 2026-12-30 第四輪測試（dxl-unid-test-4.lss，只在 12.0.2 FP5 跑；前三輪兩版逐項相同，使用者問要不要跑 14 版，判斷不需要）：
+  - T1 目標＝來源的 replica（ReplicaID 48258ED7004CD944 相同）、目標沒有這份文件，REPLACE_ELSE_CREATE 預設 True → 成功、匯入 1 筆、新 UNID，目標無同 UNID 文件
+  - T2 同上改 CREATE → 新 UNID
+  - T3 CopyToDatabase 到非 replica 空白複本（CreateCopy，ReplicaID 48258EDD00127EC6）→ 複製過去的文件 UNID 不同（前綴為目標庫產生）；改來源後匯入（REPLACE_ELSE_CREATE 預設 True）→ 成功、新 UNID、無 4522
+  - 結論：「新增」路徑一律換 UNID（含 replica）；CopyToDatabase 不保留 UNID，「new copy 保留 UNID」這個實務例子不成立
+- 2026-12-30 依使用者意見（UNID 無法自己決定，同 UNID 實務上就是 replica）改寫問題三：同 replica 用預設即可原地取代為主軸；「非 replica 卻有同 UNID」寫成少見情況、註明是手動設 UniversalID 才做出來；ReplicaRequired=False 一般搬移用不到。zh 表格加一列（沒有/相同/True→新 UNID），修正「第三列」→「第四列」。en 依同架構重寫（標題 "Moving Notes documents with DXL: why did the Chinese text break and the UNID change?"）
+- 2026-12-30 補 4522 官方英文 log 訊息引述＋白話中文說明（使用者要求）
+- 2026-12-30 改寫版獨立審查（general-purpose subagent）VERDICT：ISSUES，0 blocker／6 minor／3 nit：
+  1. 「預設設定就能取代」易被讀成 DocumentImportOption 也預設（預設是 CREATE）→ 改寫成「REPLACE_ELSE_CREATE＋ReplicaRequired 維持預設」✅
+  2. 「整個匯入就停在這裡」過度宣稱 → 改「Import 丟 4522、沒錯誤處理就停在這行；多文件 DXL 其他文件未測」✅
+  3. 「官方那句沒提要有同 UNID」與同頁 log 訊息 "a matching … note" 衝突 → 改為 log 訊息與實測一致 ✅
+  4. New Copy（含文件）可能保留 UNID、replica ID 不同＝4522 實務情境（審查者推論、無官方佐證）→ 寫 dxl-newcopy-test-5.lss 待使用者實測；CopyToDatabase 敘述限定「複製到非 replica 的庫」✅
+  5. 「原篇說取代模式可避免重複」比原文強（原文："mass import operations can cause document duplication if DocumentImportOption is not carefully configured"）→ 改「言下之意」✅
+  6. sidecar 缺第四輪與 1→2→3→4 測試模式 → 已補第四輪；1→2→3→4 為第一輪：非 replica 空庫、REPLACE_ELSE_CREATE，同一份 DXL 重複匯入 ✅
+  7. nit NoteType 佔位字 → 加註 ✅；8. nit 匯出側 st.Open 未檢查回傳 → 改 If Not … Error ✅；9. nit「不要重複匯入」缺前提 → 加「目標庫原本沒有這份文件時」✅
+- 2026-12-30 第五輪（dxl-newcopy-test-5.lss，12.0.2 FP5，測試庫與複本都在伺服器 LDAT05/TheNet）：File → Application → New Copy（Application design and documents）
+  - 來源 ReplicaID 48258ED7004CD944、複本 48258EDD001376A3（不同）；測試文件 UNID 41D94F26FF936C5348258EDD00134D6B 在複本裡存在（Subject=第一版）→ New Copy 保留 UNID
+  - 來源改「第二版」後匯出、REPLACE_ELSE_CREATE＋預設 True 匯入複本 → 錯誤 4522，log id='7016' 中文訊息；複本文件維持第一版、NewCopyTest 文件數 1
+  - 審查第 4 項推論證實 → 文章問題三改以 New Copy 為 4522 實務情境，UniversalID 手設改為附帶說明；實務建議加一條 New Copy 會 4522
+  - 第一版程式 New NotesDatabase("", fname) 找本機而失敗，改 db.Server

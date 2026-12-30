@@ -1,6 +1,6 @@
 ---
-title: "Saving DXL to a file and importing it elsewhere: write UTF-8, and mind the replica ID (tested on Notes 12.0.2 and 14.5.1)"
-description: "Exporting documents to a DXL file and importing them into another database is a common way to move data. This piece tests two preconditions on Windows with Notes 12.0.2 FP5 (Traditional Chinese) and 14.5.1 FP2: write the file with Print # and no Charset, and Chinese and Korean text come back corrupted, while NotesStream with UTF-8 or Open with Charset works; and REPLACE_ELSE_CREATE only replaces in place when the target shares the DXL's replica ID, otherwise a matching UNID raises 4522, and with no matching UNID the importer silently creates a new document with a new UNID. It ends with the stale-value trap you hit while verifying, plus the test code."
+title: "Moving Notes documents with DXL: why did the Chinese text break and the UNID change?"
+description: "You export documents with NotesDXLExporter to a file and import them into another database with NotesDXLImporter. The code runs without errors, but the Chinese text is garbled and the original UNID finds nothing. Starting from a common DXL migration snippet, this piece tests three problems: no UTF-8 when writing the file causes the garbling, a document the target doesn't already hold always gets a new UNID (even with ReplicaRequiredForReplaceOrUpdate = False), and when error 4522 actually appears. It ends with a corrected version of the code."
 pubDate: 2027-01-05T07:30:00+08:00
 lang: en
 slug: dxl-file-encoding-replica-test
@@ -9,248 +9,242 @@ tags:
   - "Migration"
   - "Tutorial"
 sources:
+  - title: "Automating Document Migration in HCL Notes with DXL Export and Import (IT Precinct, the starting point for this piece)"
+    url: "https://www.itprecinct.com/blog/automating-document-migration-in-hcl-notes-with-dxl-export-and-import"
   - title: "Open statement (Charset: platform code page when omitted) — HCL Domino Designer Help"
     url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/LSAZ_OPEN_STATEMENT.html"
   - title: "Open method (NotesStream) (charset$ defaults to System) — HCL Domino Designer Help"
     url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_OPEN_METHOD_STREAM.html"
-  - title: "WriteText method (NotesStream) (BOM only for Unicode/UTF-16) — HCL Domino Designer Help"
-    url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_WRITETEXT_METHOD_STREAM.html"
-  - title: "Import method (NotesDXLImporter) (close and reopen a used stream) — HCL Domino Designer Help"
-    url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMPORT_METHOD_IMPORTER.html"
+  - title: "DocumentImportOption (NotesDXLImporter) (default CREATE; a match = replica ID + UNID) — HCL Domino Designer Help"
+    url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_DOCUMENTIMPORTOPTION_PROPERTY_IMPORTER.html"
   - title: "ReplicaRequiredForReplaceOrUpdate (NotesDXLImporter) (default True, 4522) — HCL Domino Designer Help"
     url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_REPLICAREQUIREDFORREPLACEORUPDATE_PROPERTY_IMPORTER.html"
-  - title: "DocumentImportOption (NotesDXLImporter) (a match = replica ID + UNID) — HCL Domino Designer Help"
-    url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_DOCUMENTIMPORTOPTION_PROPERTY_IMPORTER.html"
   - title: "UniversalID (NotesDocument) (Read-write) — HCL Domino Designer Help"
     url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_UNIVERSALID_PROPERTY_DOC.html"
+  - title: "NotesDocument class (NotesDocument objects are cached in RAM) — HCL Domino Designer Help"
+    url: "https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESDOCUMENT_CLASS.html"
   - title: "Extensible Markup Language (XML) 1.0 — 4.3.3 Character Encoding in Entities (W3C)"
     url: "https://www.w3.org/TR/xml/"
-  - title: "Automating Document Migration in HCL Notes with DXL Export and Import (IT Precinct, the starting point for this piece)"
-    url: "https://www.itprecinct.com/blog/automating-document-migration-in-hcl-notes-with-dxl-export-and-import"
 relatedJava: ["DxlImporter", "Stream"]
 relatedSsjs: ["NotesDxlImporter", "NotesStream"]
 ---
 
-A common way to move a batch of documents from database A to database B: export them with `NotesDXLExporter`, write the DXL to a file, then import it into B with `NotesDXLImporter`. IT Precinct's [Automating Document Migration in HCL Notes with DXL Export and Import](https://www.itprecinct.com/blog/automating-document-migration-in-hcl-notes-with-dxl-export-and-import) walks through exactly that flow, writing the file with `Open ... For Output` and `Print #` and no Charset; its import example sets `ReplicaRequiredForReplaceOrUpdate` to `False` without saying why.
+Say you need to move a batch of request forms from database A to database B. The approach is simple: export them with `NotesDXLExporter` to a DXL file, then import the file into B with `NotesDXLImporter`. The code runs without errors and the document count is right.
 
-Two things in this flow are documented but easy to miss: which encoding the file is written in, and whether B is a replica of A. The first doesn't show up while the data is English only; the second only shows up when B already holds a document with the same UNID. So I wrote three test agents and ran them on Notes 12.0.2 FP5 on Traditional Chinese Windows, and on Notes 14.5.1 FP2 on another Windows machine. Both versions produced identical results, down to the file sizes, so the numbers below hold for both.
+Then you open a document and the Chinese text is garbled. You look up the original UNID in B, and the document you just imported isn't there.
 
-This piece reports the results. The earlier [DXL round-trip pitfalls](/domino-news/en/posts/dxl-round-trip-pitfalls/) covered `DocumentImportOption` defaulting to create and switching to `REPLACE_ELSE_CREATE` for in-place updates, but it left out the replica precondition. That gets filled in here.
+IT Precinct has a tutorial on moving documents with DXL, [Automating Document Migration in HCL Notes with DXL Export and Import](https://www.itprecinct.com/blog/automating-document-migration-in-hcl-notes-with-dxl-export-and-import), that walks through exactly this flow. I ran its approach on Notes 12.0.2 and 14.5.1 and wrote down the problems I hit and how to fix them.
 
 ---
 
 ## TL;DR
 
-- **Test setup**: Notes 12.0.2 FP5 on 64-bit Traditional Chinese Windows; 14.5.1 FP2 on another 64-bit Windows client. Results matched item for item, including file A's 660 bytes. Test strings are Chinese 「繁體中文測試 許功蓋」 and Korean 「한글 테스트」; the Korean is outside the CP950 character set.
-- **`Print #` without a Charset breaks the text**: Chinese and Korean both come back garbled, whether the stream is opened with its default charset or `"UTF-8"`; the Korean is already lost at write time. The docs say that without one, file I/O uses the platform code page, which is CP950 on Traditional Chinese Windows.
-- **Two ways that work**: `NotesStream.Open(path, "UTF-8")` with `WriteText`, or `Open path For Output As fn Charset = "UTF-8"` with `Print #`. Both keep the Chinese and Korean intact.
-- **Replacing depends on the replica ID**: `ReplicaRequiredForReplaceOrUpdate` defaults to `True`. When the target isn't a replica and already has a document with the same UNID, `Import` raises error 4522 and leaves the document alone; set it to `False` to replace in place.
-- **No matching UNID, no error**: with `True` or `False`, the importer simply creates a new document with a new UNID. So the first move into a new database never shows 4522, and the original UNIDs don't come along either.
-- **Don't verify through pre-import variables**: a `NotesDocument` object you still hold from before the import keeps the old values, and even `GetDocumentByUNID` hands back that same object.
+- If you write the DXL file without naming an encoding, Chinese text comes back garbled. Adding `Charset = "UTF-8"` fixes it.
+- When the target database doesn't already hold the document, the imported copy always gets a new UNID, even if the target is a replica and even with `ReplicaRequiredForReplaceOrUpdate = False`. Import the same DXL into the same database twice and you get two copies.
+- To replace in place, the target must already hold a document with the same UNID, which usually means the target is a replica of the source; with `REPLACE_ELSE_CREATE` and `ReplicaRequiredForReplaceOrUpdate` left at its default, it replaces in place. `ReplicaRequiredForReplaceOrUpdate` only matters for a non-replica that holds the same UNID, such as a database made with New Copy including documents: `True` raises error 4522, `False` overwrites it.
 
 ---
 
-## Precondition one: the file's encoding
+## The basic DXL migration flow
 
-### What the docs say
+There are three steps:
 
-The LotusScript [Open statement](https://help.hcl-software.com/dom_designer/14.5.1/basic/LSAZ_OPEN_STATEMENT.html) takes a `Charset` argument, documented as:
+1. Turn the document into a DXL string with `NotesDXLExporter.Export`.
+2. Write the string to a file.
+3. Open the file with `NotesStream` and pass it to `NotesDXLImporter.Import` for the target database.
 
-> If no character set is provided, file I/O is done in the platform code page with the following exceptions: If a UTF-16 or UTF-8 byte order mark (BOM) is detected at the beginning of the file, the file I/O is done in the code page specified by the BOM.
-
-So without `Charset`, the operating system's code page is used. That's harmless while the data is all ASCII. Characters such as é or ü on English Windows, or Chinese on Traditional Chinese Windows, are written in the platform code page; on Traditional Chinese Windows that is CP950.
-
-The exported DXL starts like this (as read in this test):
-
-```xml
-<?xml version='1.0'?>
-<document xmlns='http://www.lotus.com/dxl' ...
-```
-
-There's no `encoding` declaration. Section 4.3.3 of the [XML specification](https://www.w3.org/TR/xml/) says a file in anything other than UTF-8 or UTF-16 must declare its encoding:
-
-> In the absence of external character encoding information (such as MIME headers), parsed entities which are stored in an encoding other than UTF-8 or UTF-16 MUST begin with a text declaration (see 4.3.1 The Text Declaration) containing an encoding declaration
-
-With no declaration, the spec says to read it as UTF-8, yet `Print #` wrote CP950. The two don't line up.
-
-### The test
-
-The same DXL string was written to a file three ways, then each file was imported through a `NotesStream` opened two ways:
-
-| Write method | File size | Stream default | Stream `"UTF-8"` |
-|---|---|---|---|
-| A: `Open ... For Output` + `Print #`, no Charset | 660 | Chinese wrong, Korean wrong | Chinese wrong, Korean wrong |
-| B: `NotesStream.Open(path, "UTF-8")` + `WriteText` | 677 | correct | correct |
-| C: `Open ... Charset = "UTF-8"` + `Print #` | 679 | correct | correct |
-
-All three files start with the bytes `3C 3F 78` (that is, `<?x`): no BOM. B having no BOM matches the docs: [WriteText](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_WRITETEXT_METHOD_STREAM.html) writes one only when the stream is opened on an empty file and the charset is Unicode, UTF-16, UTF-16BE or UTF-16LE.
-
-The file sizes add up. A is 17 bytes smaller than B:
-
-- 9 Chinese characters: 2 bytes each in CP950, 3 in UTF-8, so A is 9 bytes shorter.
-- 5 Korean characters: 3 bytes each in UTF-8 and only 1 each in A, so 10 bytes shorter. Judging from the size, characters CP950 can't represent were replaced by a single character each; that part is an inference.
-- `Print #` adds a line ending (CR LF) at the end, so A gains 2 bytes.
-
-9 + 10 − 2 = 17. C is 2 bytes larger than B for the same line ending; its content is UTF-8 like B's.
-
-The Korean result shows this isn't just "picked the wrong charset when reading". The characters were already lost when the file was written, and no way of reading it brings them back.
-
-### A safer way to write it
-
-Name UTF-8 explicitly when writing and when reading:
+The IT Precinct example looks roughly like this (excerpt):
 
 ```lotusscript
-' Write
-Dim st As NotesStream
-Set st = session.CreateStream
-Call st.Open(path, "UTF-8")      ' creates the file if it doesn't exist
-Call st.Truncate                  ' empty it if it already exists
-Call st.WriteText(dxl)
-Call st.Close
+' Export
+dxl = exporter.Export(doc)
+fileNum = Freefile
+Open "D:\Temp\SelectedDoc.dxl" For Output As fileNum
+Print #fileNum, dxl
+Close fileNum
 
-' Read and import (with a fresh stream object)
-Dim inSt As NotesStream
-Set inSt = session.CreateStream
-Call inSt.Open(path, "UTF-8")
-Call importer.Import(inSt, targetDb)
-Call inSt.Close
+' Import
+If Not stream.Open("D:\Temp\SelectedDoc.dxl") Then ...
+importer.ReplaceDbProperties = False
+importer.ReplicaRequiredForReplaceOrUpdate = False
+Call importer.Import(stream, db)
 ```
 
-Two details:
+It's demo code: a hard-coded path and a single document, which is fine for explaining the idea. The trouble is in two things it doesn't explain: which encoding the file is written in, and what the `ReplicaRequiredForReplaceOrUpdate = False` line actually does.
 
-- B also imported correctly with the stream's default charset, but [NotesStream.Open](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_OPEN_METHOD_STREAM.html) says the charset defaults to "System", and the docs don't explain why the importer wasn't affected. That's undocumented behavior; writing `"UTF-8"` explicitly is safer.
-- Don't import from the same stream you just wrote. The [Import](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_IMPORT_METHOD_IMPORTER.html) docs say a stream tied to a file that has been read or written must be closed and reopened before it can be used as XML input. The example opens a separate stream.
+## Problem 1: why is the Chinese text garbled?
 
-## Precondition two: the target's replica ID
-
-### What the docs say
-
-[DocumentImportOption](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_DOCUMENTIMPORTOPTION_PROPERTY_IMPORTER.html) defines a match with two conditions:
-
-> For purposes of replacement, two documents match if: The replica ID of the output database matches the replica ID of the incoming DXL. The universal IDs of the two documents match.
-
-[ReplicaRequiredForReplaceOrUpdate](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_REPLICAREQUIREDFORREPLACEORUPDATE_PROPERTY_IMPORTER.html) defaults to `True`, and when the replica IDs differ:
-
-> If this property is True and the replica IDs do not match, the import operation raises lsERR_NOTES_DXLIMPORTER_PROCESS (4522) and adds the following message to the log: "Could not replace/update a matching NoteType note because the ReplicaRequiredForReplaceUpdate property is true and the DXL and database are not replicas."
-
-That sentence doesn't mention a matching UNID, but the log message refers to a matching note, and in testing 4522 only appeared when the target already held a document with the same UNID.
-
-### The test
-
-`DocumentImportOption` was `DXLIMPORTOPTION_REPLACE_ELSE_CREATE` throughout. The target was an empty database made with `NotesDatabase.Create`, so its replica ID differs from the source.
-
-Round one imported straight into it:
-
-| Case | Result |
-|---|---|
-| Empty target, default `True` | success, a new document **with a new UNID** |
-| Empty target, `False` | success, a new document, **still a new UNID** |
-
-Even `False` produced a new UNID, so the next case in round one, "target already has the same UNID", never actually happened: the target never held a document with that UNID. Round two first put an "old version" document with the source's UNID into the target, then imported the "second version". [NotesDocument.UniversalID](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_UNIVERSALID_PROPERTY_DOC.html) is read-write, which makes that easy:
+The original code:
 
 ```lotusscript
-Set d = targetDb.CreateDocument
-Call d.ReplaceItemValue("Subject", "old version")
-d.UniversalID = srcUnid
-Call d.Save(True, False)
+Open path For Output As fn
+Print #fn, dxl
+Close fn
 ```
 
-Round two:
+Change it to:
 
-| Case | Result |
-|---|---|
-| Not a replica, same UNID present, default `True` | **error 4522**, target document stays "old version" |
-| Not a replica, same UNID present, `False` | success, replaced in place, UNID unchanged, Subject now "second version", still 1 document |
-| First-version DXL imported back into the source database (same replica), default `True` | success, replaced in place, NoteID unchanged |
-
-On the Traditional Chinese client, the 4522 message in `importer.Log` is localized:
-
-```xml
-<error source='NotesInputSource' line='2' column='2' id='7016'>無法更新/置換相符的 'document' 文件，因為 ReplicaRequiredForReplaceUpdate 內容為真而且 DXL 及資料庫不是抄本。</error>
+```lotusscript
+Open path For Output As fn Charset = "UTF-8"
+Print #fn, dxl
+Close fn
 ```
 
-Searching the log for the English text won't find it on a localized client; search for `id='7016'` or the error code 4522.
+And name the encoding on the reading side too:
 
-### Pick the setting for your case
+```lotusscript
+If Not stream.Open(path, "UTF-8") Then ...
+```
 
-- **The target is a replica** (the same database, or one copied as a replica): the default replaces in place.
-- **The target isn't a replica and you want to overwrite same-UNID documents already in it**: set `importer.ReplicaRequiredForReplaceOrUpdate = False`. That tells the importer "I know these aren't replicas, match on UNID anyway", so make sure that's really what you want.
-- **The target isn't a replica and doesn't hold these documents** (a first move into a new database): no error, but every document gets a new UNID. If code or doclinks rely on UNIDs, decide how to handle that before moving.
+Adding `Charset = "UTF-8"` is all it takes. Test results (identical on both versions):
 
-In [DXL round-trip pitfalls](/domino-news/en/posts/dxl-round-trip-pitfalls/), the example `importer.Import(dxlText, targetDb)` updates in place only when `targetDb` is a replica of the DXL's database; for a database with a different replica ID, go back to the three cases above.
-
-## Verifying reads stale values
-
-In round two's same-replica row, the Subject I first read back was "second version", although I had imported the first version. The NoteID hadn't changed, so the replacement did happen; the problem was how I read it back.
-
-Round three ran the same flow twice:
-
-| Case | `GetDocumentByUNID` reads | `GetDocumentByID` reads |
+| How the file was written | Chinese after import | Korean after import |
 |---|---|---|
-| Still holding the source document in variable `src` during the import | second version (stale), and it's the very same `src` object | second version (stale) |
-| `Delete src` before the import | first version (correct) | first version (correct) |
+| `Print #`, no Charset | Garbled | Garbled |
+| `Print #` with `Charset = "UTF-8"` | Correct | Correct |
+| `NotesStream.Open(path, "UTF-8")` + `WriteText` | Correct | Correct |
 
-As long as the pre-import `NotesDocument` object exists, fetching it again by UNID in the same session returns that same in-memory object, and fetching by NoteID also reads the stale values; neither re-reads the database. [DXL round-trip pitfalls](/domino-news/en/posts/dxl-round-trip-pitfalls/) mentioned this stale-handle problem; this run reproduces it. Before verifying an import, `Delete` the pre-import object and fetch again.
+The cause: when the LotusScript [Open statement](https://help.hcl-software.com/dom_designer/14.5.1/basic/LSAZ_OPEN_STATEMENT.html) has no Charset, "file I/O is done in the platform code page". On Traditional Chinese Windows that's Big5 (CP950), but the DXL gets read as UTF-8, so the two don't match. With all-English data the bytes are the same in both encodings, which is why an English environment never shows the problem.
 
-## Run it yourself
+The Korean column shows something else: Big5 has no Korean characters, so they're already lost when the file is written, and no way of reading the file brings them back.
 
-The three rounds above were three agents (Action menu, Target None). The core of it is below and can be pasted into a test database as is. To test encodings, swap `ZH` and `KO` for text your environment will actually see:
+## Problem 2: why did the UNID change?
+
+First, four terms:
+
+| Term | In plain words |
+|---|---|
+| UNID | A document's identifier, 32 hex characters |
+| Replica ID | A database's identifier; all replicas of a database share it |
+| `DocumentImportOption` | Whether the import creates, replaces or updates documents |
+| `ReplicaRequiredForReplaceOrUpdate` | Whether replace and update require both sides to have the same replica ID |
+
+The last two are easy to mix up. The IT Precinct example sets `ReplicaRequiredForReplaceOrUpdate = False` but never sets `DocumentImportOption`, so the import mode is still the default, create. [DocumentImportOption](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_DOCUMENTIMPORTOPTION_PROPERTY_IMPORTER.html) defaults to `DXLIMPORTOPTION_CREATE`, and created documents get new UNIDs. That's the first reason the UNID changes.
+
+The original article also says that to replace existing documents you switch to `DXLIMPORTOPTION_REPLACE_ELSE_CREATE`. So I tested that next: in replace mode, with the document not yet in the target, does the UNID survive?
+
+| Target | Setting | Result |
+|---|---|---|
+| Freshly created empty database (not a replica) | `REPLACE_ELSE_CREATE` + default `True` | A new copy, with a new UNID |
+| Freshly created empty database (not a replica) | `REPLACE_ELSE_CREATE` + `False` | A new copy, still a new UNID |
+| A replica of database A (same replica ID) | `REPLACE_ELSE_CREATE` + default `True` | A new copy, still a new UNID |
+
+Even the replica got a new UNID. Whenever the importer takes the "create" path, the document gets a new UNID.
+
+This is the point worth remembering from the whole piece:
+
+> Setting `ReplicaRequiredForReplaceOrUpdate` to `False` does not make the import keep the source document's UNID.
+
+In practice, importing the same DXL into the same database twice leaves two copies in B. When I imported four times in a row, the document count went 1, 2, 3, 4. The original warns that duplication happens when `DocumentImportOption` isn't configured carefully, implying replace mode avoids it; that only holds when the target already has a document with the same UNID.
+
+## Problem 3: when does it replace in place, and where does 4522 come from?
+
+If a document the target doesn't hold always gets a new UNID, then replacing in place needs a target that **already has** a document with the same UNID. UNIDs are generated by the system and you normally don't pick them, so a target holding a same-UNID document comes down to two cases: the target is a replica of the source, or it was made with New Copy including documents.
+
+If it's a replica, the documents got there by replication and carry the source's UNIDs. In that case `REPLACE_ELSE_CREATE` replaces in place, with `ReplicaRequiredForReplaceOrUpdate` left at its default `True`.
+
+New Copy is different. A database made with File → Application → New Copy and "Application design and documents" kept the documents' original UNIDs in testing, but got a new replica ID: a non-replica that holds same-UNID documents. Note that `CopyToDatabase` behaves differently: copying a document to a non-replica database with it gives the document a new UNID. (I first built this case by creating a document in the target and setting its [UniversalID](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_UNIVERSALID_PROPERTY_DOC.html) to match the source, since the property is writable; the New Copy test later gave the same result.)
+
+Take a leave request with a UNID abbreviated as `ABC123`. The import mode is `REPLACE_ELSE_CREATE` throughout:
+
+| B already has `ABC123` | Replica ID | `ReplicaRequiredForReplaceOrUpdate` | Result |
+|---|---|---|---|
+| No | Different | `True` (default) | Creates a document with a new UNID |
+| No | Different | `False` | Creates a document with a new UNID |
+| No | Same | `True` (default) | Creates a document with a new UNID |
+| Yes | Different | `True` (default) | Error 4522; B's document is unchanged |
+| Yes | Different | `False` | Replaced in place |
+| Yes | Same | `True` (default) | Replaced in place |
+
+The 4522 in the fourth row is documented on the [ReplicaRequiredForReplaceOrUpdate](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_REPLICAREQUIREDFORREPLACEORUPDATE_PROPERTY_IMPORTER.html) page: it defaults to `True`, and when the replica IDs differ the import raises 4522 (`lsERR_NOTES_DXLIMPORTER_PROCESS`). That sentence only mentions differing replica IDs, but the log message documented on the same page says "a matching … note", which fits the tests: it only happened when the target already had a same-UNID document, and the first three rows of the table raise no error.
+
+The documented log message is:
+
+> Could not replace/update a matching NoteType note because the ReplicaRequiredForReplaceUpdate property is true and the DXL and database are not replicas.
+
+NoteType is a placeholder; in practice it reads `'document'` or a similar note type. In plain terms: the importer found a document with the same UNID in the target, but `ReplicaRequiredForReplaceOrUpdate` is `True` and the DXL and the target aren't replicas, so it refuses to replace or update that document, and `Import` raises error 4522 (without an error handler, the code stops on that line). In testing the target's document stayed as it was; I didn't test what happens to the other documents when the DXL holds several.
+
+On a Chinese-language Notes client the message in `importer.Log` is in Chinese, so searching for the English text finds nothing there. Search for error 4522 or for `id='7016'` in the log instead.
+
+So `ReplicaRequiredForReplaceOrUpdate = False` has one use: the target is a non-replica holding same-UNID documents, such as a New Copy, and you mean to overwrite them. The original sets it, but it neither keeps the UNID nor prevents duplicates.
+
+## Aside: the replace worked, so why does it read the old value?
+
+The first time I tested the last row of the table (same replica, replaced in place), I read back the old content, and it looked as if the replace had failed.
+
+The test code had been holding the document in a variable, `src`, since before the import. After the import, fetching it again in the same code with `GetDocumentByUNID` returned that same in-memory `src` object, still holding the pre-import content; `GetDocumentByID` read the old value too. With `Delete src` before the import and a fresh fetch afterwards, I read the correct new content.
+
+The [NotesDocument class page](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_NOTESDOCUMENT_CLASS.html) mentions this cache:
+
+> NotesDocument objects are cached in RAM for better performance. When you're done with them you should use the Delete statement to remove them from cache to recover the memory.
+
+It has nothing to do with DXL itself, but it's easy to be misled by it while checking an import. The [DXL round-trip pitfalls](/domino-news/en/posts/dxl-round-trip-pitfalls/) piece covers the same situation.
+
+## Before you migrate
+
+Check these first:
+
+- **Name UTF-8 when writing and when reading.** Whether or not the data has Chinese today, it costs nothing.
+- **Decide whether you need to keep UNIDs.** When the target doesn't already hold a document, the import gives it a new UNID. If code or doclinks find documents by UNID, plan how to map old to new.
+- **When the target didn't already hold the document, don't import the same DXL into it twice.** The first import already changed the UNID, so a second one just adds another copy.
+- **To replace in place, the target should be a replica of the source.** `REPLACE_ELSE_CREATE` then replaces, and `ReplicaRequiredForReplaceOrUpdate` can stay as it is.
+- **If the target was made with New Copy, the import raises 4522.** Set `ReplicaRequiredForReplaceOrUpdate = False` only if you mean to overwrite its documents.
+- **Before checking results, `Delete` any document objects you held from before the import.**
+
+## The corrected code
+
+This follows the original's two procedures, reworked so they don't depend on the UI and can be called from an agent:
 
 ```lotusscript
-Option Public
-Option Declare
-
-Const ZH = "繁體中文測試 許功蓋"
-Const KO = "한글 테스트"
-
-Sub Initialize
-	Dim session As New NotesSession
-	Dim db As NotesDatabase, src As NotesDocument, d As NotesDocument
-	Dim exporter As NotesDXLExporter, importer As NotesDXLImporter
-	Dim st As NotesStream, dxl As String, path As String, fn As Integer
-
-	Set db = session.CurrentDatabase
-	Set src = db.CreateDocument
-	Call src.ReplaceItemValue("Form", "DxlTest")
-	Call src.ReplaceItemValue("Subject", ZH)
-	Call src.ReplaceItemValue("Korean", KO)
-	Call src.Save(True, False)
-
+Sub ExportDocToDxl(session As NotesSession, doc As NotesDocument, path As String)
+	Dim exporter As NotesDXLExporter, st As NotesStream
 	Set exporter = session.CreateDXLExporter
-	dxl = exporter.Export(src)
-
-	' To compare with method B: Set st = session.CreateStream: Call st.Open(path, "UTF-8"): Call st.WriteText(dxl): Call st.Close
-	path = Environ("TEMP") & "\dxltest_print.dxl"
-	fn = Freefile
-	Open path For Output As fn
-	Print #fn, dxl
-	Close fn
-
-	Set importer = session.CreateDXLImporter
-	importer.DocumentImportOption = DXLIMPORTOPTION_CREATE
+	exporter.OutputDOCTYPE = False
 	Set st = session.CreateStream
-	Call st.Open(path, "UTF-8")
+	If Not st.Open(path, "UTF-8") Then    ' UTF-8; the file is created if it doesn't exist
+		Error 1000, "Cannot open " & path
+	End If
+	Call st.Truncate                ' empty the file if it already exists
+	Call st.WriteText(exporter.Export(doc))
+	Call st.Close
+End Sub
+
+Sub ImportDxlToDb(session As NotesSession, db As NotesDatabase, path As String)
+	Dim importer As NotesDXLImporter, st As NotesStream
+	Set st = session.CreateStream
+	If Not st.Open(path, "UTF-8") Then
+		Error 1000, "Cannot open " & path
+	End If
+	Set importer = session.CreateDXLImporter
+	importer.ReplaceDbProperties = False
+	importer.DocumentImportOption = DXLIMPORTOPTION_REPLACE_ELSE_CREATE
+	' Uncomment only when the target is a non-replica such as a New Copy
+	' and you mean to overwrite its same-UNID documents
+	' importer.ReplicaRequiredForReplaceOrUpdate = False
 	Call importer.Import(st, db)
 	Call st.Close
-
-	Set d = db.GetDocumentByID(importer.GetFirstImportedNoteID)
-	Messagebox "Read back: " & d.GetItemValue("Subject")(0) & " | " & d.GetItemValue("Korean")(0)
-
-	Call d.Remove(True)
-	Call src.Remove(True)
-	Kill path
 End Sub
 ```
 
-For the replica part, follow "Precondition two": create a new database with `NotesDatabase.Create`, put in a document with the same UNID via `UniversalID`, then import with `REPLACE_ELSE_CREATE`, once with `True` and once with `False`. Don't name the importer variable `imp`: `Imp` is a LotusScript logical operator, and Designer reports "Unexpected: Imp; Expected: Identifier".
+Writing with `NotesStream` has the same effect as the original's `Print #` with `Charset = "UTF-8"`; I tested both.
 
-These results cover Notes 12.0.2 FP5 and 14.5.1 FP2 on these two Windows clients only. English Windows has a different code page, so `Print #` with Chinese text behaves differently there; an agent running on a server uses the server operating system's code page.
+---
+
+## Appendix: test environment and details
+
+**Environment**: Notes 12.0.2 FP5 on Traditional Chinese Windows 64-bit, and Notes 14.5.1 FP2 on a second Windows 64-bit machine. The first three test rounds gave identical results on both; the fourth and fifth rounds (replica target, `CopyToDatabase`, New Copy) ran on 12.0.2 only. The test strings were "繁體中文測試 許功蓋" and the Korean "한글 테스트".
+
+**File sizes**: the same DXL came out at 660 bytes with `Print #` and no Charset, 677 bytes with `NotesStream` UTF-8, and 679 bytes with `Print #` plus UTF-8. The gaps add up: 9 Chinese characters take 2 bytes each in Big5 and 3 in UTF-8, a difference of 9; 5 Korean characters take 3 bytes each in UTF-8 but only 1 each in the file with no Charset, a difference of 10; `Print #` adds a line break at the end, plus 2. 9 + 10 − 2 = 17. The 1 byte per Korean character is inferred from the sizes. None of the three files starts with a BOM.
+
+**Why DXL wants UTF-8**: the exported DXL starts with `<?xml version='1.0'?>` and declares no encoding. Per section 4.3.3 of the [XML specification](https://www.w3.org/TR/xml/), any encoding other than UTF-8 or UTF-16 must be declared, so an undeclared file should be read as UTF-8. Reading a UTF-8 file with [NotesStream.Open](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_OPEN_METHOD_STREAM.html) without a charset (the default is "System") also imported correctly in testing, but the docs don't explain why, so naming `"UTF-8"` is still the safer choice.
+
+**Variable names**: I first named the importer variable `imp`, and Designer reported "Unexpected: Imp; Expected: Identifier". `Imp` is a LotusScript logical operator and can't be used as a variable name.
 
 ## What about Java and SSJS?
 
-| Language | Classes | Setting the replica condition |
+| Language | Classes | Replica requirement |
 |---|---|---|
 | Java | `DxlImporter`, `Stream` | `setReplicaRequiredForReplaceOrUpdate(boolean)`, default `true` ([Java docs](https://help.hcl-software.com/dom_designer/14.5.1/basic/H_REPLICAREQUIREDFORREPLACEORUPDATE_PROPERTY_IMPORTER_JAVA.html)) |
 | SSJS | `NotesDxlImporter`, `NotesStream` | `setReplicaRequiredForReplaceOrUpdate(flag)`, default `true` ([SSJS docs](https://help.hcl-software.com/dom_designer/14.5.1/reference/r_domino_DxlImporter_ReplicaRequiredForReplaceOrUpdate.html)) |
 
-The replica condition is the importer's own behavior, so it applies in every language. File encoding depends on how you write the file: in Java with `java.io`, name UTF-8 explicitly too rather than relying on the platform default. For the classes in general, see [DXL in Java: Exporting and Importing Domino Data with DxlExporter / DxlImporter](/domino-news/en/posts/java-dxl-exporter-importer/) and [NotesDXLImporter](/domino-news/en/posts/notes-dxl-importer/).
+The UNID and replica rules are the importer's own behaviour, so they apply in every language. In Java, name UTF-8 explicitly when writing the file with `java.io` too. For an overview of both classes, see [DXL on the Java side: DxlExporter / DxlImporter](/domino-news/en/posts/java-dxl-exporter-importer/) and [NotesDXLImporter](/domino-news/en/posts/notes-dxl-importer/).
