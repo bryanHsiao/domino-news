@@ -1,6 +1,6 @@
 ---
 slug: dxl-file-encoding-replica-test
-title: "DXL 存成檔案再匯入別的庫：檔案要用 UTF-8 寫，取代要看 replica ID（Notes 12.0.2／14.5.1 實測）"
+title: "用 DXL 搬 Notes 文件，為什麼中文變亂碼、UNID 也換了？"
 lang: zh-TW · en
 pubDate: 2027-01-05T07:30:00+08:00
 tags: ["LotusScript", "Migration", "Tutorial"]
@@ -66,10 +66,13 @@ updated: 2026-12-30
 
 - [汰除] 問題先行：`DXL 匯出再匯入，中文為什麼變亂碼？` — 只涵蓋一半（replica 沒進標題）
 - [汰除] 驚嚇式：`DXL 搬資料的兩個坑` — 「坑」偏誇張，且不說明是什麼
-- [選定] 條件先行：`DXL 存成檔案再匯入別的庫：檔案要用 UTF-8 寫，取代要看 replica ID（Notes 12.0.2／14.5.1 實測）` — 兩個前提直接寫出、標明實測版本
+- [汰除] 條件先行：`DXL 存成檔案再匯入別的庫：檔案要用 UTF-8 寫，取代要看 replica ID（Notes 12.0.2／14.5.1 實測）` — 兩個前提直接寫出、標明實測版本
+
+- [選定] 問題導向：`用 DXL 搬 Notes 文件，為什麼中文變亂碼、UNID 也換了？` — 讀者視角：標題只講讀者會遇到的現象，版本資訊放內文
 
 ## 異動日誌
 
 - 2026-12-30 讀 IT Precinct 文比較、使用者要求獨立實測文；官方頁研究；寫三支測試 agent，使用者在 12.0.2 FP5 跑三輪；zh/en 草稿、sidecar（Opus 5.5）
 - 2026-12-30 使用者在 14.5.1 FP2 client 重跑三支，結果逐項相同，補進文章與標題
 - 2026-12-30 獨立審查 ISSUES 11 項→全部處理；build 驗證；進 _pending
+- 2026-12-30 使用者反映難讀；依外部讀者視角分析重寫 zh：標題改問題導向「用 DXL 搬 Notes 文件，為什麼中文變亂碼、UNID 也換了？」、情境開頭、三點摘要、問題一二三＋補充＋實務建議＋修正程式、細節移附錄；補引 H_NOTESDOCUMENT_CLASS.html「NotesDocument objects are cached in RAM…」。en 待第四輪（dxl-unid-test-4：同 replica 無同 UNID、CopyToDatabase 是否保留 UNID）結果後一併改寫
