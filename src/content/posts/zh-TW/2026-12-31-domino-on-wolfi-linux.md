@@ -26,6 +26,8 @@ sources:
     url: "https://github.com/aquasecurity/trivy"
 relatedJava: []
 relatedSsjs: []
+cover: "/covers/domino-on-wolfi-linux.webp"
+coverStyle: "bw-grain"
 ---
 
 跑 Domino 容器的人多半看過這種報告：拿弱點掃描工具掃一遍 image，結果幾十上百筆 CVE，大部分落在作業系統套件，跟 Domino 本身無關。要清掉，就得等新版 image，或自己重 build，而用 domino-container 重 build 又得重跑一次 HCL installer。

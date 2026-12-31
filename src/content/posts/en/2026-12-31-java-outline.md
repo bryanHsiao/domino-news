@@ -23,6 +23,8 @@ coversClass:
   - "Outline"
   - "OutlineEntry"
 apiLang: "java"
+cover: "/covers/java-outline.webp"
+coverStyle: "paper-craft"
 ---
 
 Your company has added a department, and in the navigation outline of a few dozen databases you need to put "Reports" under "Sales" as a child entry. You open the Java `OutlineEntry` class page and its property list says "Level through getLevel and setLevel", so you plan to create the entry and then call `setLevel(1)`. It fails to compile: there is no `setLevel` method.

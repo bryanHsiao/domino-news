@@ -26,6 +26,8 @@ sources:
     url: "https://github.com/aquasecurity/trivy"
 relatedJava: []
 relatedSsjs: []
+cover: "/covers/domino-on-wolfi-linux.webp"
+coverStyle: "bw-grain"
 ---
 
 If you run Domino in containers, you have probably seen this kind of report: scan the image and get dozens or hundreds of CVEs, most of them in operating-system packages that have nothing to do with Domino. Clearing them means waiting for a new image or rebuilding your own, and rebuilding with domino-container means running the HCL installer again.

@@ -23,6 +23,8 @@ coversClass:
   - "Outline"
   - "OutlineEntry"
 apiLang: "java"
+cover: "/covers/java-outline.webp"
+coverStyle: "paper-craft"
 ---
 
 公司新增了一個部門，你要在幾十個資料庫的導覽 outline 裡，把「報表」加到「業務」底下當子項目。你打開 Java 版的 `OutlineEntry` 類別頁，看到屬性清單寫著「Level through getLevel and setLevel」，於是打算先建 entry 再 `setLevel(1)`。結果一編譯就失敗：`setLevel` 這個方法不存在。
