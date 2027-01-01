@@ -24,6 +24,8 @@ coversClass:
   - "Outline"
   - "OutlineEntry"
 apiLang: "ssjs"
+cover: "/covers/ssjs-outline.webp"
+coverStyle: "stained-glass"
 ---
 
 一個用了十幾年的 Notes 應用要改成 XPages。左邊的導覽在 Notes 裡是一個 outline，有三層、二十幾個項目，有些項目設了「網頁上隱藏」，有些用 hide formula 依角色隱藏。你不想在 XPages 裡再手刻一份，打算用 SSJS 把這個 outline 讀出來，丟給 repeat 顯示。

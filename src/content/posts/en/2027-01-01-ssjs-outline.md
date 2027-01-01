@@ -24,6 +24,8 @@ coversClass:
   - "Outline"
   - "OutlineEntry"
 apiLang: "ssjs"
+cover: "/covers/ssjs-outline.webp"
+coverStyle: "stained-glass"
 ---
 
 A Notes app that's been in use for over a decade is moving to XPages. Its navigation in Notes is an outline: three levels, twenty-odd entries, some marked hidden on the web, some hidden by role through a hide formula. You don't want to rebuild it by hand in XPages, so you plan to read the outline in SSJS and hand it to a repeat.
