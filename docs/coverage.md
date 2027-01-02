@@ -1,6 +1,6 @@
 # LotusScript Class Coverage
 
-*Generated: 2027-01-01 · Posts scanned: 267 · Classes catalogued: 97*
+*Generated: 2027-01-02 · Posts scanned: 268 · Classes catalogued: 97*
 
 > Source data: [OpenNTF/ls-classmap](https://github.com/OpenNTF/ls-classmap), 14.5.1 catalogue.
 
@@ -143,7 +143,7 @@
 
 **Dedicated** = the class has its own Java / SSJS deep-dive (`coversClass` + `apiLang` frontmatter — the authoritative "already written" list). **Gap** = Java / SSJS counterparts that LS posts point to (via `relatedJava` / `relatedSsjs`) but that do **not** yet have a dedicated article — the natural pool of "topics worth a single-language deep-dive next." A `relatedJava` pointer alone is NOT an article; only `coversClass` + `apiLang` counts as written.
 
-**Summary** — Java: **45** classes have a dedicated article, **7** referenced counterparts still in the gap. SSJS: **36** dedicated, **3** in the gap, plus **13** off-shore island posts (XPages / Java-runtime, not tied to a backend class).
+**Summary** — Java: **46** classes have a dedicated article, **6** referenced counterparts still in the gap. SSJS: **36** dedicated, **3** in the gap, plus **13** off-shore island posts (XPages / Java-runtime, not tied to a backend class).
 
 ### Dedicated Java / SSJS articles
 
@@ -167,7 +167,7 @@
 | `NotesEmbeddedObject` | [java-embeddedobject](https://bryanhsiao.github.io/domino-news/posts/java-embeddedobject/) | [ssjs-embeddedobject](https://bryanhsiao.github.io/domino-news/posts/ssjs-embeddedobject/) |
 | `NotesForm` | [java-form](https://bryanhsiao.github.io/domino-news/posts/java-form/) | [ssjs-form](https://bryanhsiao.github.io/domino-news/posts/ssjs-form/) |
 | `NotesInternational` | [java-international](https://bryanhsiao.github.io/domino-news/posts/java-international/) | [ssjs-international](https://bryanhsiao.github.io/domino-news/posts/ssjs-international/) |
-| `NotesItem` | — | [ssjs-vector-multivalue](https://bryanhsiao.github.io/domino-news/posts/ssjs-vector-multivalue/) |
+| `NotesItem` | [java-item](https://bryanhsiao.github.io/domino-news/posts/java-item/) | [ssjs-vector-multivalue](https://bryanhsiao.github.io/domino-news/posts/ssjs-vector-multivalue/) |
 | `NotesLLMRequest` | [domino-iq-timeout-java-ssjs](https://bryanhsiao.github.io/domino-news/posts/domino-iq-timeout-java-ssjs/) | — |
 | `NotesLog` | [java-log](https://bryanhsiao.github.io/domino-news/posts/java-log/) | — |
 | `NotesMIMEEntity` | [java-mimeentity](https://bryanhsiao.github.io/domino-news/posts/java-mimeentity/) | [ssjs-mimeentity](https://bryanhsiao.github.io/domino-news/posts/ssjs-mimeentity/) |
@@ -216,13 +216,12 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 | [java-notesthread](https://bryanhsiao.github.io/domino-news/posts/java-notesthread/) | Java runtime | java |
 | [java-recycle-memory](https://bryanhsiao.github.io/domino-news/posts/java-recycle-memory/) | Java runtime | java |
 
-### Java counterparts still in the gap (7)
+### Java counterparts still in the gap (6)
 
 | Java class | LS posts that point to it |
 |---|---|
 | `DateRange` | [notes-datetime](https://bryanhsiao.github.io/domino-news/posts/notes-datetime/) |
 | `IDVault` | [notes-id-vault](https://bryanhsiao.github.io/domino-news/posts/notes-id-vault/) |
-| `Item` | [readers-authors-fields](https://bryanhsiao.github.io/domino-news/posts/readers-authors-fields/), [domino-large-summary-field-too-large](https://bryanhsiao.github.io/domino-news/posts/domino-large-summary-field-too-large/) |
 | `MIMEHeader` | [notes-mime-entity](https://bryanhsiao.github.io/domino-news/posts/notes-mime-entity/) |
 | `Property` | [notes-property-broker](https://bryanhsiao.github.io/domino-news/posts/notes-property-broker/) |
 | `PropertyBroker` | [notes-property-broker](https://bryanhsiao.github.io/domino-news/posts/notes-property-broker/) |
@@ -240,6 +239,7 @@ These cover a layer with no LotusScript back-end class in the catalogue, so they
 
 | Post | Classes covered | Java mentions | SSJS mentions |
 |---|---|---|---|
+| [java-item](https://bryanhsiao.github.io/domino-news/posts/java-item/) | — | — | — |
 | [ssjs-outline](https://bryanhsiao.github.io/domino-news/posts/ssjs-outline/) | — | — | — |
 | [domino-on-wolfi-linux](https://bryanhsiao.github.io/domino-news/posts/domino-on-wolfi-linux/) | — | — | — |
 | [java-outline](https://bryanhsiao.github.io/domino-news/posts/java-outline/) | — | — | — |
